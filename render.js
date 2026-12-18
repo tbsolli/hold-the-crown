@@ -40,13 +40,14 @@ context.setTransform(2, 0, 0, 2, 40, 40);
 function paintTerrain() {
   g = context;
   landscape();
-  castle();
+  document.body.style.backgroundImage =
+    "url(" + dusk["map" + maps.indexOf(field)].src + ")";
+
   cachedBanner = banner;
   g = C.getContext("2d");
 }
 let cachedBanner;
-paintTerrain();
-towerIcons();
+
 function render() {
   if (cachedBanner !== banner) paintTerrain();
   g.setTransform(C.width / W, 0, 0, C.height / H, 0, 0);
@@ -166,13 +167,6 @@ function render() {
     );
     rect(65, 74, (290 * boss.hp) / boss.max, 4, "#ffc452");
   }
-  if (paused && !ended) {
-    rect(0, 0, W, H, "#0d1a1477");
-    g.font = "bold 30px Georgia";
-    g.textAlign = "center";
-    g.fillStyle = "#ffe4a5";
-    g.fillText("PAUSED", 210, 265);
-  }
 }
 let hudClock = 0;
 function frame(now) {
@@ -188,5 +182,18 @@ function frame(now) {
   }
   requestAnimationFrame(frame);
 }
-reset();
-requestAnimationFrame(frame);
+loadDusk()
+  .then(() => {
+    paintTerrain();
+    towerIcons();
+    reset();
+    $("loading").remove();
+    $("start").disabled = false;
+    requestAnimationFrame(frame);
+    window.dispatchEvent(new Event("game-ready"));
+  })
+  .catch((error) => {
+    console.error(error);
+    $("loading").textContent =
+      "Could not load the battlefield. Reload to retry.";
+  });
