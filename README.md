@@ -5,8 +5,12 @@ Original mobile-first medieval tower-defense game. Build a fortress, survive ene
 ## Private playtest (v0.1)
 [Open the private Sites playtest](https://hold-the-crown-siege.dancingtune32.chatgpt.site) (ChatGPT sign-in may be required).
 
-## Play v0.4
+## Play v0.5
 [Public GitHub Pages playtest](https://tbsolli.github.io/hold-the-crown/)
+
+Tap **Maps** before a wave to preview Kingswood (three lanes), Frostpass (an early merge) or Cinder Rift (crossing paths). Changing battlefields starts a fresh run. The chosen map is saved locally. Best wave and banner unlocks are shared across maps.
+
+The reward screen and pre-wave **Air incoming** warning show the next wave’s exact flying enemy counts. Build air defenses before starting it.
 
 Use **Update game** in the header to check the latest release. Accepting a new version restarts the run. The best wave and equipped banner stay in browser storage. Checking the current version, declining or failing to connect leaves the run intact. This requires HTTP or HTTPS.
 
@@ -15,7 +19,7 @@ For each Pages release, increment the numeric data-build in index.html and match
 Bats fly straight toward the keep from wave 3, followed by tougher wyverns from wave 7. Cannons only hit ground enemies. Ballistas prioritize flyers and deal double damage to them. Storm lightning jumps up to twice within 82 units per jump, losing 20% damage each time. Archers, Frost and Meteor can hit both groups.
 
 ## Play locally
-Serve the entire `dist/` directory. Keep index.html, combat.js, banners.js, update.js and render.js together for deployment after review. No dependencies or build step.
+Serve the entire `dist/` directory. Keep index.html, combat.js, maps.js, banners.js, update.js and render.js together for deployment after review. No dependencies or build step.
 
 ```sh
 python3 -m http.server 8000 --directory dist
@@ -51,7 +55,7 @@ Every fifth wave the Storm King stops to prepare a strike worth 20 fortress heal
 Run from the repository root on a fresh local origin to isolate the test record.
 
 ```sh
-node --check dist/combat.js && node --check dist/update.js && node --check dist/banners.js && node --check dist/render.js && node --check tests/gameplay.js
+node --check dist/maps.js && node --check dist/combat.js && node --check dist/update.js && node --check dist/banners.js && node --check dist/render.js && node --check tests/gameplay.js
 python3 -m http.server 8001
 ```
 
