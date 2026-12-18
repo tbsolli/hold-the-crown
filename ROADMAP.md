@@ -43,6 +43,20 @@
 - [x] Original Canvas artwork for the three maps, fortress, towers and enemies
 - [ ] Tune new upgrade costs and damage with more late-wave playtests
 
+## v0.8 — Tower Evolution
+- [x] Ten permanent paths across five towers, upgraded again at level five
+- [x] Compare firing speed, reach, base DPS and cumulative damage
+
+## v0.9 — Enemies and wave intel
+- [x] Healers, necromancers, siege rams and three map-dependent boss attacks
+- [x] Exact scheduled unit counts and counters before battle
+
+## v1.0 — Campaign
+- [x] Ten battlefields, three difficulty stars each and an Endless continuation
+- [x] Three heroes and seven permanent campaign rewards
+- [x] Migrate existing map records to Normal
+- [ ] Confirm touch, performance and balance on physical iPhones
+
 ## Later — Fortress progression
 - [ ] More enemy archetypes and map-specific challenges
 - [ ] Fortress building and resource production; keep menus and waiting to a minimum

@@ -153,6 +153,8 @@ def keep():
     for z in [12,24]:box(210,y-22,z,38,2,3,metal)
     for x in [190,230]:torch(x,y-25,28,2200)
 def terrain(level):
+    random.seed(24 + level if level > 2 else 24)
+    biome=[0,1,2,0,1,2,0,0,1,2][level]
     source=open('dist/maps.js').read()
     data=source.split('const maps = ')[1].split(';')[0]
     data=re.sub(r'(\w+):',r'"\1":',data)
@@ -164,8 +166,8 @@ def terrain(level):
         return 210
     def gap(x,y):return min(abs(x-lane(p,y)) for p in field['lanes'])
     camera(420,530,'map'+str(level))
-    box(210,-300,-7,600,1000,7,['516132','bdcfdd','553638'][level])
-    road=[['8e7961','827060','9a876d','a38e70'],['949ba5','788597','a2b5bf'],['935d4e','ae6b4a','815043']][level]
+    box(210,-300,-7,600,1000,7,['516132','bdcfdd','553638','996135','aec6ce','533540','264934','304959','909dc5','462933'][level])
+    road=[['8e7961','827060','9a876d','a38e70'],['949ba5','788597','a2b5bf'],['935d4e','ae6b4a','815043']][biome]
     for j in range(130):
         y=j*4
         for i in range(55):
@@ -180,18 +182,18 @@ def terrain(level):
         if gap(x,v)<31 or any(abs(x-u)<31 and -20<v-w<41 for u,w in field['sites']+homes):continue
         if i<255:
             s=U(.55,1.3)
-            if level==2:
+            if biome==2:
                 cyl(x,y,0,11*s,U(19,46)*s,'382939',6,4,.4)
                 if i%3==0:torch(x+5,y-7,3)
             else:
                 cyl(x,y,0,2,40*s,wood)
                 for j in range(7):
                     r=(14-j*1.5)*s
-                    cyl(x,y,(7+j*5)*s,r,16*s,pick(['1c4531','2b5435','324e32','3b613e']),15,.3,.48)
-                    if level==1:cyl(x,y,(11+j*5)*s,r*.82,13*s,'e2f1fa',12,.3,.32)
+                    cyl(x,y,(7+j*5)*s,r,16*s,pick(['93411e','b55c20','bd8530'] if level==3 else ['215356','1f4652','2a5c58'] if level==7 else ['1c4531','2b5435','324e32','3b613e']),15,.3,.48)
+                    if biome==1:cyl(x,y,(11+j*5)*s,r*.82,13*s,'e2f1fa',12,.3,.32)
         elif i<560:cyl(x,y,0,U(3,8),U(2,9),pick(stone),7,3,.45)
         else:
-            for j in range(5):pole((x,y,0),(x+U(-3,3),y+U(-3,3),U(2,7)),.8,pick(['848a36','9c9a58','415628']) if level!=1 else 'e0e9fa',3,.05)
+            for j in range(5):pole((x,y,0),(x+U(-3,3),y+U(-3,3),U(2,7)),.8,pick(['848a36','9c9a58','415628']) if biome!=1 else 'e0e9fa',3,.05)
     for a in field['lanes']:
         for v in (104,256,355):torch(lane(a,v)+(-26 if a[0]<210 else 26),-v/sy,3,9000)
     keep()

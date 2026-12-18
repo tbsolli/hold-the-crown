@@ -52,6 +52,24 @@ for (const map of maps) {
   } catch {}
 }
 if (!available(field)) field = maps[0];
+function recordKey(map, mode) {
+  return "htc-wave-" + map.name + (mode ? "-" + mode : "");
+}
+for (const map of maps) {
+  map.records = [map.best, 0, 0];
+  for (let mode = 1; mode < 3 && map.records[mode - 1] >= milestone; mode++) {
+    try {
+      const best = Number(localStorage.getItem(recordKey(map, mode)));
+      if (Number.isSafeInteger(best) && best > 0) map.records[mode] = best;
+    } catch {}
+  }
+  map.stars = map.records.filter((v) => v >= milestone).length;
+}
+try {
+  const saved = Number(localStorage.getItem("htc-mode"));
+  if (modes[saved] && saved <= field.stars) difficulty = saved;
+} catch {}
+
 function earned(item) {
   return maps[heroes.indexOf(item)].best >= milestone;
 }
@@ -69,34 +87,46 @@ function equip(item) {
   updateCampaign();
 }
 function recordClear() {
-  if (wave <= field.best) return "";
-  const won = field.best < milestone && wave >= milestone;
-  field.best = wave;
-  try {
-    localStorage.setItem("htc-wave-" + field.name, wave);
-  } catch {}
-  if (!won) return "";
-  const i = maps.indexOf(field);
-  equip(heroes[i]);
+  const i = maps.indexOf(field),
+    prior = difficulty ? field.records[difficulty] : field.best;
+  if (wave > prior) {
+    field.records[difficulty] = wave;
+    if (!difficulty) field.best = wave;
+    try {
+      localStorage.setItem(recordKey(field, difficulty), wave);
+    } catch {}
+  }
+  if (wave !== milestone) return "";
+  const won = prior < milestone;
+  field.stars = Math.max(field.stars, difficulty + 1);
+  if (won && !difficulty && heroes[i]) equip(heroes[i]);
   const next = maps[i + 1];
+  const award = !won
+    ? ""
+    : difficulty
+      ? "New star! "
+      : rewards[i] + " unlocked! ";
   return (
-    (next ? next.name + " unlocked! " : "Campaign complete! ") +
-    hero.name +
-    " joins you. Tap " +
-    hero.skill +
-    " once per wave."
+    "★ " +
+    field.name +
+    " cleared! " +
+    award +
+    (next ? next.name + " available. " : "Campaign complete! ") +
+    "Choose a card for Endless."
   );
 }
 function updateCampaign() {
   const i = maps.indexOf(field);
   const goal =
-    field.best < milestone
-      ? field.best +
-        "/" +
-        milestone +
-        " → " +
-        (maps[i + 1]?.name || heroes[i].name)
-      : "✓ Best wave " + field.best;
+    modes[difficulty] +
+    " · " +
+    field.stars +
+    "/3 ★ · " +
+    (wave > milestone
+      ? "Endless"
+      : field.best < milestone
+        ? field.best + "/5 → " + (maps[i + 1]?.name || "Crown")
+        : "Best " + field.records[difficulty]);
   $("mapButton").textContent = "Maps · " + field.name + " ▾";
   const progress = document.createElement("small");
   progress.textContent = goal;
