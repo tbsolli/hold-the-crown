@@ -1,0 +1,25 @@
+# Roadmap
+
+## v0.1 — Playable foundation (completed)
+- [x] Tower placement and automatic attacks
+- [x] Three tower types, upgrading, gold economy
+- [x] Enemy waves and fortress health
+- [x] Meteor, particle effects and combos
+- [x] Mobile-friendly browser playtest
+
+## v0.2 — Combat feel (next)
+- [ ] Larger, varied enemy hordes without sacrificing mobile performance
+- [ ] Stronger impact feedback: burst effects, projectiles, sounds and readable combo rewards
+- [ ] Distinct visual upgrades for each tower level
+- [ ] Boss encounters every fifth wave, telegraphed attacks and meaningful counterplay
+- [ ] Three randomized upgrade card choices after completed waves; build synergies
+- [ ] Tune difficulty, gold rewards and tower costs through playtesting
+
+## Later — Fortress progression
+- [ ] Permanent unlocks and upgrades across runs
+- [ ] Hero commanders, unique active abilities and synergies
+- [ ] New maps, terrains and enemy archetypes
+- [ ] Fortress building and resource production; keep menus and waiting to a minimum
+
+## Principles
+Short play sessions, satisfying combat, mobile-first, no pay-to-win design, original assets and an independent visual identity.
