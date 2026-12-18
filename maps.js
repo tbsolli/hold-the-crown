@@ -5,6 +5,7 @@ const depths = [0, 90, 160, 240, 315, 385, 445];
 const maps = [
   {
     name: "Kingswood",
+    strength: 1,
     hint: "Three forest roads converge at the gate.",
     ground: "#3f6643",
     flecks: ["#597c4d", "#315738", "#718b55"],
@@ -26,6 +27,7 @@ const maps = [
   },
   {
     name: "Frostpass",
+    strength: 1.15,
     hint: "Two ice trails meet early. Cover the bend with splash damage.",
     ground: "#7cabbc",
     flecks: ["#93c5d4", "#6696ad", "#caf0ef"],
@@ -46,6 +48,7 @@ const maps = [
   },
   {
     name: "Cinder Rift",
+    strength: 1.3,
     hint: "Crossing roads split again. Protect both flanks.",
     ground: "#613d41",
     flecks: ["#814844", "#462f39", "#a05f49"],
@@ -85,6 +88,7 @@ function traceRoad(ctx, route) {
   ctx.lineTo(210, 487);
 }
 function selectMap(map) {
+  if (!available(map) || active) return;
   if (map !== field) {
     if (
       !ended &&
@@ -126,7 +130,25 @@ function openMaps() {
     ctx.fillStyle = "#ffe8a3";
     for (const [x, y] of map.sites) ctx.fillRect(x - 12, y - 12, 24, 24);
     const desc = document.createElement("small");
-    desc.textContent = map.hint;
+    button.disabled = !available(map);
+    const previous = maps[maps.indexOf(map) - 1];
+    desc.textContent = button.disabled
+      ? "Locked · Clear wave " +
+        milestone +
+        " in " +
+        previous.name +
+        " (" +
+        previous.best +
+        "/" +
+        milestone +
+        ")"
+      : "Best " +
+        map.best +
+        (map.strength > 1
+          ? " · +" + Math.round((map.strength - 1) * 100) + "% enemy HP"
+          : "") +
+        " · " +
+        map.hint;
     button.append(preview, map.name, desc);
     button.onclick = () => selectMap(map);
     $("mapList").append(button);
