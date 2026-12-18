@@ -37,6 +37,12 @@
 - [x] Keep local map records and increase enemy health across maps
 - [x] Unlock Rowan, Eira and Kael with one active ability per wave
 
+## v0.7 — Tower workshop (in review)
+- [x] Per-tower damage reports with sold tower attribution
+- [x] Confirmed selling and upgrade previews with level 3 and 5 abilities
+- [x] Original Canvas artwork for the three maps, fortress, towers and enemies
+- [ ] Tune new upgrade costs and damage with more late-wave playtests
+
 ## Later — Fortress progression
 - [ ] More enemy archetypes and map-specific challenges
 - [ ] Fortress building and resource production; keep menus and waiting to a minimum
