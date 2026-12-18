@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nb">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -418,11 +418,11 @@
       <header>
         <div>
           <h1>♛ HOLD THE CROWN</h1>
-          <div class="sub">Beleiringen · v0.2</div>
+          <div class="sub">The Siege · v0.2</div>
         </div>
         <div class="tools">
-          <button class="icon" id="sound" aria-label="Lyd av eller på">♪</button
-          ><button class="icon" id="speed" aria-label="Spillhastighet">
+          <button class="icon" id="sound" aria-label="Toggle sound">♪</button
+          ><button class="icon" id="speed" aria-label="Game speed">
             1×</button
           ><button class="icon" id="pause" aria-label="Pause">Ⅱ</button>
         </div>
@@ -430,15 +430,15 @@
       <div class="hud">
         <div class="stat">
           <span>🛡️</span>
-          <div><small>Festning</small><strong id="hp">100%</strong></div>
+          <div><small>Fortress</small><strong id="hp">100%</strong></div>
         </div>
         <div class="stat">
           <span>🪙</span>
-          <div><small>Gull</small><strong id="gold">160</strong></div>
+          <div><small>Gold</small><strong id="gold">160</strong></div>
         </div>
         <div class="stat">
           <span>⚔️</span>
-          <div><small>Bølge</small><strong id="wave">1</strong></div>
+          <div><small>Wave</small><strong id="wave">1</strong></div>
         </div>
       </div>
       <div class="stage">
@@ -446,47 +446,46 @@
           id="game"
           width="840"
           height="1060"
-          aria-label="Spillkart. Trykk på byggeplass for å plassere eller oppgradere tårn."
+          aria-label="Battlefield. Tap a build site to place a tower or tap a tower to upgrade it."
         ></canvas>
         <div class="wavebar">
-          <span id="count">KLAR TIL KAMP</span>
+          <span id="count">READY</span>
           <div class="track">
             <div id="progress" class="fill" style="width: 0%"></div>
           </div>
-          <span id="kills">0 drept</span>
+          <span id="kills">0 defeated</span>
         </div>
         <div class="toast" id="toast"></div>
         <div id="overlay" class="overlay">
           <div class="modal">
             <div style="font-size: 46px" id="endIcon">♛</div>
-            <h2 id="endTitle">Festningen falt</h2>
+            <h2 id="endTitle">The fortress fell</h2>
             <p id="endText"></p>
-            <button class="primary" id="restart">Spill igjen</button>
+            <button class="primary" id="restart">Play again</button>
           </div>
         </div>
       </div>
       <div class="legend">
-        <strong id="selection">Velg et tårn</strong
-        ><span id="record">Rekord: 0</span>
+        <strong id="selection">Choose a tower</strong
+        ><span id="record">Best wave: 0</span>
       </div>
       <section class="panel">
         <div class="choices">
           <button class="tower active" data-type="arrow">
-            <b>🏹 Bue</b><small>Rask enkeltskade</small><em>50 gull</em></button
+            <b>🏹 Archer</b><small>Rapid fire</small><em>50 gold</em></button
           ><button class="tower" data-type="cannon">
-            <b>💣 Kanon</b><small>Områdeskade</small><em>85 gull</em></button
+            <b>💣 Cannon</b><small>Splash damage</small><em>85 gold</em></button
           ><button class="tower" data-type="frost">
-            <b>❄ Frost</b><small>Sakker horden</small><em>65 gull</em>
+            <b>❄ Frost</b><small>Slows enemies</small><em>65 gold</em>
           </button>
         </div>
       </section>
       <div class="actions">
-        <button class="primary" id="start">START BØLGE 1</button
+        <button class="primary" id="start">START WAVE 1</button
         ><button class="ability" id="meteor">☄️ Meteor</button>
       </div>
       <div class="hint" id="hint">
-        Trykk på en lys byggeplass for å bygge. Trykk på et tårn for å
-        oppgradere.
+        Tap a + to build. Tap a tower to upgrade.
       </div>
     </main>
 

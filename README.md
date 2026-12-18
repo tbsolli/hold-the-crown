@@ -22,7 +22,7 @@ Open `http://localhost:8000` to play locally.
 - Touch-friendly controls and local best-wave record
 
 ## Combat in v0.2
-Waves start at 34 enemies and grow to 150. Every fifth consecutive kill within the combo window awards five extra gold. After each wave, pick one of three distinct cards. Bonuses stack for the run. Try Knusende treff with frost and a cannon to amplify splash damage against chilled enemies.
+Waves start at 34 enemies and grow to 150. Every fifth consecutive kill within the combo window awards five extra gold. After each wave, pick one of three distinct cards. Bonuses stack for the run. Try Shatter with frost and a cannon to amplify splash damage against chilled enemies.
 
 Every fifth wave the Storm King stops to prepare a strike worth 20 fortress health. Save Meteor for the four-second countdown to interrupt and stun him for three seconds. Otherwise Meteor targets the densest group. Its cooldown is 20 game seconds.
 
