@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="700">
+<html lang="en" data-build="701">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -797,15 +797,93 @@
           padding: 5px;
         }
       }
+
+      #loading {
+        position: fixed;
+        inset: 0;
+        z-index: 99;
+        background: #111416;
+        display: grid;
+        place-items: center;
+        color: #f9ca82;
+        font: 20px Georgia;
+      }
+      body {
+        background: radial-gradient(
+          ellipse at top,
+          #352d27,
+          #121416 60%,
+          #0f1012
+        );
+      }
+      h1 {
+        color: #ffdda0;
+        text-shadow: 0 2px 6px #000;
+      }
+      .stat,
+      .icon,
+      #update,
+      #record,
+      .panel,
+      .modal,
+      dialog,
+      .tower,
+      dialog button,
+      #history,
+      #finalStats {
+        background: linear-gradient(#353230, #1d2022);
+        border-color: #675844;
+        box-shadow:
+          inset 0 1px #ffffff14,
+          0 3px 5px #05081540;
+        border-radius: 5px;
+      }
+      .stat small,
+      .hint {
+        color: #d4c4a6;
+      }
+      .stage {
+        border-radius: 6px;
+        border-color: #896e45;
+      }
+      .tower.active {
+        background: linear-gradient(#744127, #43221a);
+        border-color: #e6ae57;
+      }
+      #mapButton,
+      #forecast,
+      #airNotice {
+        background: #181b1cdc;
+        border-color: #a68456;
+        border-radius: 4px;
+      }
+      .primary,
+      .ability {
+        border-radius: 5px;
+      }
+      .primary {
+        background: linear-gradient(#e5b76e, #b78240);
+        border-color: #ffd58f;
+        border-bottom-color: #774320;
+      }
+      .ability {
+        background: linear-gradient(#7f3630, #472020);
+        color: #ffe7bf;
+        border-color: #b77149;
+      }
+      #history {
+        background: #141617d9;
+      }
     </style>
   </head>
   <body>
+    <div id="loading" role="status">Preparing the battlefield…</div>
     <main class="wrap">
       <header>
         <div>
           <h1>♛ HOLD THE CROWN</h1>
           <div class="version">
-            <button id="update">↻ Update game</button> v0.7
+            <button id="update">↻ Update game</button> Dusk
           </div>
         </div>
         <div class="tools">
@@ -949,13 +1027,13 @@
       <div id="standards"></div>
       <button id="dismiss">Close</button>
     </dialog>
-    <script src="combat.js?v=700"></script>
-    <script src="maps.js?v=700"></script>
-    <script src="campaign.js?v=700"></script>
-    <script src="banners.js?v=700"></script>
-    <script src="update.js?v=700"></script>
-    <script src="workshop.js?v=700"></script>
-    <script src="art.js?v=700"></script>
-    <script src="render.js?v=700"></script>
+    <script src="combat.js?v=701"></script>
+    <script src="maps.js?v=701"></script>
+    <script src="campaign.js?v=701"></script>
+    <script src="banners.js?v=701"></script>
+    <script src="update.js?v=701"></script>
+    <script src="workshop.js?v=701"></script>
+    <script src="art.js?v=701"></script>
+    <script src="render.js?v=701"></script>
   </body>
 </html>

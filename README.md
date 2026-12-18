@@ -82,3 +82,20 @@ GitHub is the source of truth for development. Use Codex to create changes and o
 
 ## Next milestone
 See [ROADMAP.md](ROADMAP.md). See [AGENTS.md](AGENTS.md) for coding guidance.
+
+### Dusk visual playtest (style C)
+
+This branch uses original Blender models for the three campaign maps, five tower families at five levels each and eight enemy types. Canvas draws fixed-angle WebP sprites with baked lighting. Moving units use eight frames. The camera cannot rotate. No Blender installation is needed to play.
+
+To rebuild the artwork from the repository root with Blender 4.3 and ImageMagick, run
+
+```sh
+for scene in 0 1 2 towers units; do
+  blender -b -t 2 -P tools/dusk.py -- "$scene"
+done
+for name in map0 map1 map2 towers units; do
+  convert "dist/dusk/$name.png" -quality 88 "dist/dusk/$name.webp"
+done
+```
+
+Only the WebP files are needed in the static build. Serve the repository root to open /dist/ and /tests/.

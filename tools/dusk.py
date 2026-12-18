@@ -1,0 +1,312 @@
+"""Render original campaign terrain and miniature sheets with Blender 4.3.
+Run from the repo root: blender -b -t 2 -P tools/dusk.py -- 0 (or 1, 2, units).
+The orthographic ground projection uses the same coordinates as the simulation.
+"""
+import bpy, math, random, sys, json, os, re
+from math import sin,cos,pi,radians
+from mathutils import Vector
+from random import uniform as U, choice as pick
+random.seed(24)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc=bpy.context.scene
+sc.render.engine='CYCLES'
+sc.cycles.samples=12
+sc.cycles.max_bounces=2
+sc.cycles.use_denoising=False
+sc.render.film_transparent=True
+sc.render.resolution_percentage=100
+sc.view_settings.view_transform='AgX'
+sc.view_settings.look='AgX - Medium High Contrast'
+world=bpy.data.worlds.new('Twilight')
+sc.world=world
+world.color=(.23,.32,.51)
+elev=radians(49)
+sy=sin(elev)
+def camera(w,h,name):
+    bpy.ops.object.camera_add(location=(w/2,-h/2/sy-1250*cos(elev),1250*sy),rotation=(pi/2-elev,0,0))
+    sc.camera=bpy.context.object
+    sc.camera.data.type='ORTHO'
+    sc.camera.data.ortho_scale=max(h,w)
+    sc.camera.data.clip_end=3000
+    sc.render.resolution_x=w*2
+    sc.render.resolution_y=h*2
+    sc.render.filepath=os.path.abspath('dist/dusk/'+name+'.png')
+def light(typ,pos,color,power,r):
+    la=bpy.data.lights.new('light',typ)
+    ob=bpy.data.objects.new('flame',la)
+    sc.collection.objects.link(ob)
+    ob.location=pos
+    la.energy=power
+    la.color=color
+    if typ=='SUN':
+        ob.rotation_euler=(.43,-.82,-.25)
+        la.angle=.14
+    else:la.shadow_soft_size=r
+light('SUN',(0,0,900),(1,.83,.65),2.35,1)
+verts=[];faces=[];indices=[];mats={}
+def surface(c):
+    if c in mats:return mats[c][0]
+    mat=bpy.data.materials.new(c)
+    mat.use_nodes=True
+    nodes=mat.node_tree.nodes
+    bs=nodes.get('Principled BSDF')
+    rgb=tuple((int(c[i:i+2],16)/255)**2.2 for i in (0,2,4))+(1,)
+    bs.inputs['Base Color'].default_value=rgb
+    if c.endswith('+'):
+        mat.cycles.emission_sampling='NONE'
+        bs.inputs['Emission Color'].default_value=rgb
+        bs.inputs['Emission Strength'].default_value=5
+    else:
+        n=nodes.new('ShaderNodeTexNoise')
+        n.inputs['Scale'].default_value=.43
+        n.inputs['Detail'].default_value=3
+        link=mat.node_tree.links.new
+        link(nodes.new('ShaderNodeTexCoord').outputs['Object'],n.inputs['Vector'])
+        mix=nodes.new('ShaderNodeValToRGB')
+        mix.color_ramp.elements[0].position=.22
+        mix.color_ramp.elements[0].color=tuple(v*.38 for v in rgb[:3])+(1,)
+        mix.color_ramp.elements[1].position=.78
+        mix.color_ramp.elements[1].color=tuple(v*1.45 for v in rgb[:3])+(1,)
+        link(n.outputs[0],mix.inputs[0]);link(mix.outputs[0],bs.inputs[0])
+        bump=nodes.new('ShaderNodeBump')
+        bump.inputs['Strength'].default_value=.36
+        link(n.outputs[0],bump.inputs['Height']);link(bump.outputs[0],bs.inputs['Normal'])
+    mats[c]=(len(mats),mat)
+    return len(mats)-1
+def mesh(v,f,c):
+    start=len(verts);verts.extend(v)
+    faces.extend(tuple(start+k for k in face) for face in f)
+    indices.extend([surface(c)]*len(f))
+def box(x,y,z,w,d,h,c,a=0):
+    mesh([(x+u*cos(a)-v*sin(a),y+u*sin(a)+v*cos(a),t) for t in (z,z+h) for u,v in [(-w/2,-d/2),(w/2,-d/2),(w/2,d/2),(-w/2,d/2)]],[(0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],c)
+def pole(p,q,r,c,n=8,end=None,rough=0):
+    P,Q=Vector(p),Vector(q)
+    axis=(Q-P).normalized()
+    u=axis.orthogonal().normalized()
+    v=axis.cross(u)
+    ring=[(cos(i*2*pi/n)*u+sin(i*2*pi/n)*v)*(1+U(-rough,rough)) for i in range(n)]
+    mesh([tuple(P+b*r) for b in ring]+[tuple(Q+b*(r if end==None else end)) for b in ring],[tuple(reversed(range(n))),tuple(range(n,2*n))]+[(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)],c)
+def cyl(x,y,z,r,h,c,n=12,top=None,rough=0):
+    pole((x,y,z),(x,y,z+h),r,c,n,top,rough)
+def finish():
+    m=bpy.data.meshes.new('Dusk');m.from_pydata(verts,[],faces)
+    for _,mat in mats.values():m.materials.append(mat)
+    m.polygons.foreach_set("material_index",indices)
+    sc.collection.objects.link(bpy.data.objects.new('Frontier',m))
+    print(len(verts),'vertices',flush=True)
+    bpy.ops.render.render(write_still=True)
+stone=['898580','b7aa91','777672','999690','aca18e']
+wood='57362a';trim='b18a54';metal='384354';gold='efb343';fire='ff942d+'
+def torch(x,y,z,strength=900):
+    cyl(x,y,z,1.2,6,wood)
+    cyl(x,y,z+5,2,5,fire,7,.3)
+    light('POINT',(x,y,z+9),(1,.29,.04),strength,4)
+def house(x,y,s):
+    w=30*s;d=36*s;h=28*s
+    c=pick(['74413b','3f505f','8c4330'])
+    box(x,y,0,w,d,h,'bda180')
+    for i in [-1,0,1]:box(x+i*(w/2-1),y,0,2,d+2,h,wood)
+    for i in [0,h/2,h-1]:box(x,y,i,w+3,d+3,2,wood)
+    for u in [-.25,.25]:
+        box(x+u*w,y-d/2-1,16*s,6*s,1,7*s,fire)
+        box(x+u*w,y-d/2-2,16*s,1,1,7*s,wood)
+    for i in range(10):
+        width=w*(1-i*.1)
+        z=h+i*1.8*s
+        box(x,y,z,width,d,2*s,'bba487')
+        for k in [-1,1]:
+            box(x+k*width/2,y,z,5*s,d+6,2.3*s,c)
+            box(x+k*width/2,y-d/2-3,z,5*s,2,2.3*s,wood)
+    box(x,y,h+18*s,4,d+8,2,trim)
+    box(x-7*s,y+5,h,6,5,23*s,stone[2])
+def keep():
+    y=-504/sy
+    box(210,y,0,440,27,38,'535359')
+    for j in range(6):
+        for i in range(32):
+            box(i*14+(j%2)*7,y-14,j*6,13.6,2,5.6,pick(stone))
+    for i in range(27):box(i*16,y,38,10,24,9,pick(stone))
+    for x in [38,128,178,242,292,382]:
+        large=x in (38,128,292,382)
+        h=70 if large else 46
+        r=21 if large else 15
+        cyl(x,y,0,r,h,'746f6c',16)
+        for j in range(h//6):
+            for i in range(12):
+                a=(i+j*.5)*pi/6
+                box(x+r*cos(a),y+r*sin(a),j*6,2,r*.51,5.65,pick(stone),a)
+        for j in [h-9,h-4,h]:cyl(x,y,j,r+2,2,wood if j==h-4 else stone[1],16)
+        for k in [-1,0,1]:
+            a=k*.66
+            box(x+r*1.06*sin(a),y-r*1.06*cos(a),h-28,4,1.5,12,fire,a)
+        if large:
+            for i in range(8):cyl(x,y,h+i*6,27-i*3.2,7,'374863' if i%2 else '46516a',12,22-i*3)
+            cyl(x,y,h+48,1,13,gold)
+            box(x+6,y,h+54,12,1,7,'ae2d28')
+        else:
+            for i in range(8):
+                a=i*pi/4
+                box(x+r*cos(a),y+r*sin(a),h,5,7,7,stone[1],a)
+        torch(x,y-25,15,7200)
+    box(210,y-16,0,42,6,41,'27202a')
+    for i in range(9):box(194+i*4,y-20,0,3.7,3,29+8*sin(pi*i/8),wood)
+    for z in [12,24]:box(210,y-22,z,38,2,3,metal)
+    for x in [190,230]:torch(x,y-25,28,2200)
+def terrain(level):
+    source=open('dist/maps.js').read()
+    data=source.split('const maps = ')[1].split(';')[0]
+    data=re.sub(r'(\w+):',r'"\1":',data)
+    field=json.loads(re.sub(r',\s*([}\]])',r'\1',data))[level]
+    depths=[0,90,160,240,315,385,445]
+    def lane(path,y):
+        for i in range(1,len(depths)):
+            if y<=depths[i]:return path[i-1]+(path[i]-path[i-1])*(y-depths[i-1])/(depths[i]-depths[i-1])
+        return 210
+    def gap(x,y):return min(abs(x-lane(p,y)) for p in field['lanes'])
+    camera(420,530,'map'+str(level))
+    box(210,-300,-7,600,1000,7,['516132','bdcfdd','553638'][level])
+    road=[['8e7961','827060','9a876d','a38e70'],['949ba5','788597','a2b5bf'],['935d4e','ae6b4a','815043']][level]
+    for j in range(130):
+        y=j*4
+        for i in range(55):
+            x=i*8+j%2*4;dist=gap(x,y)
+            if dist<22+U(-2,2):box(x,-y/sy,-1,U(7.4,8),5,U(1.4,2.2),pick(road),U(-.07,.07))
+            elif dist<29:cyl(x,-y/sy,0,U(2,4),U(1,3),pick(stone),6,2,.2)
+    homes=[(15,340),(391,362),(55,414),(369,441),(132,81),(279,91)]
+    for x,y in homes:
+        if gap(x,y)>31:house(x,-y/sy,U(.8,1.25))
+    for i in range(1700):
+        x=U(-5,425);v=U(-5,505);y=-v/sy
+        if gap(x,v)<31 or any(abs(x-u)<31 and -20<v-w<41 for u,w in field['sites']+homes):continue
+        if i<255:
+            s=U(.55,1.3)
+            if level==2:
+                cyl(x,y,0,11*s,U(19,46)*s,'382939',6,4,.4)
+                if i%3==0:torch(x+5,y-7,3)
+            else:
+                cyl(x,y,0,2,40*s,wood)
+                for j in range(7):
+                    r=(14-j*1.5)*s
+                    cyl(x,y,(7+j*5)*s,r,16*s,pick(['1c4531','2b5435','324e32','3b613e']),15,.3,.48)
+                    if level==1:cyl(x,y,(11+j*5)*s,r*.82,13*s,'e2f1fa',12,.3,.32)
+        elif i<560:cyl(x,y,0,U(3,8),U(2,9),pick(stone),7,3,.45)
+        else:
+            for j in range(5):pole((x,y,0),(x+U(-3,3),y+U(-3,3),U(2,7)),.8,pick(['848a36','9c9a58','415628']) if level!=1 else 'e0e9fa',3,.05)
+    for a in field['lanes']:
+        for v in (104,256,355):torch(lane(a,v)+(-26 if a[0]<210 else 26),-v/sy,3,9000)
+    keep()
+if sys.argv[-1].isdigit():
+    terrain(int(sys.argv[-1]))
+    finish()
+
+def tower(x,y,tier,kind):
+    h=18+tier*4
+    r=14+tier
+    color=['c9622b','e05025','2facfd','40c681','b352ec'][kind]
+    cyl(x,y,0,r+3,4,'4a4243')
+    cyl(x,y,2,r-1,h,'554a49',16)
+    for j in range(h//4):
+        for i in range(12):
+            a=(i+j*.5)*pi/6
+            box(x+r*cos(a),y+r*sin(a),j*4+2,2,r*.51,3.8,pick(stone),a)
+    for i in range(8):
+        a=i*pi/4
+        X=x+r*cos(a);Y=y+r*sin(a)
+        box(X,Y,2,4,4,h,wood,a)
+        if tier>=3:cyl(X,Y,h,2,10,metal,6,1)
+        if tier==5:cyl(X,Y,h+10,2,7,gold,6,0)
+    cyl(x,y-1,h-11,r+1,3,trim)
+    cyl(x,y,h,r+3,4,wood)
+    cyl(x,y,h+3,r+4,2,gold if tier>=3 else trim)
+    cyl(x,y,h+5,r+1,2,metal)
+    box(x,y-r-1,h-15,9,2,15,color)
+    box(x,y-r-2,h-7,6,1,2,gold)
+    box(x,y-r-2,h-11,2,1,9,gold)
+    for k in [-1,1]:
+        box(x+k*8,y-r,h-13,3,2,8,fire)
+    h+=8
+    if kind==1:
+        for shift in ([-6,6] if tier==5 else [0]):
+            p=Vector((x+shift,y-4,h+5));d=Vector((.78,.57,.38))
+            pole(p-d*10,p+d*21,7,'444956',14,5)
+            for a in (-6,1,17):
+                pole(p+d*a,p+d*(a+2),7 if a<10 else 6,trim if tier<3 else gold,14)
+            pole(p+d*21,p+d*22,4,'140f14')
+        return
+    if kind in [0,3]:
+        if kind==0:
+            for i in range(4):
+                a=i*pi/2
+                cyl(x+9*cos(a),y+9*sin(a),h,1.8,11,wood)
+            for j in range(4):
+                cyl(x,y,h+10+j*4,21-j*4,6,'aa4230',8,14-j*4)
+            cyl(x,y,h+26,2,5,gold,8,0)
+            return
+        for u in [-1,1]:
+            pole((x-9,y-7,h+3),(x+8-10*u,y+4+13*u,h+7),2.5,trim)
+            pole((x+8-10*u,y+4+13*u,h+7),(x+11-9*u,y+7+10*u,h+9),2,color+'+')
+        pole((x-11,y-8,h+4),(x+18,y+14,h+10),2.4,wood)
+        pole((x+13,y+10,h+10),(x+21,y+16,h+12),5,color+'+',4,0)
+        return
+    for i in range(4):
+        a=i*pi/2
+        pole((x+9*cos(a),y+9*sin(a),h),(x+14*cos(a),y+14*sin(a),h+14),3,gold,6,1)
+    if kind==2:
+        for q in [-8,8,0]:
+            cyl(x+q,y,h,2,9,'2369af',5,6)
+            cyl(x+q,y,h+9,6,20 if q==0 else 9,'70daff+' if q==0 else '3d9aec',5,.1)
+    else:
+        cyl(x,y,h,3,11,'7624b8',9,10)
+        cyl(x,y,h+11,10,10,color+'+',9,1)
+        for i in range(14):
+            a=i*pi/7
+            pole((x+12*cos(a),y,h+11+12*sin(a)),(x+12*cos(a+pi/7),y,h+11+12*sin(a+pi/7)),1.3,trim)
+    light('POINT',(x,y-5,h+14),(.2,.65,1) if kind==2 else (.65,.12,1),3800,4)
+
+def warrior(x,y,k,f):
+    beat=sin(f*pi/4)
+    c=['ba3024','1e749c','617432','b94515','7d3429','9f1245','803b82','9d3721'][k]
+    if k>=6:
+        pole((x,y-8,10),(x,y+17,16),5,c,8,0)
+        cyl(x,y-8,8,4,7,'342037')
+        for side in [-1,1]:
+            wing=[(x,y-6,12),(x+side*11,y-8,19+beat*6),(x+side*24,y+5,11+beat*10),(x+side*15,y+4,12+beat*6),(x+side*9,y+11,11+beat*4),(x,y+8,12)]
+            mesh(wing,[(0,1,2,3),(0,3,4,5)],c)
+            for a,b in [(0,1),(1,2),(1,3),(1,4)]:pole(wing[a],wing[b],.9,'814f41',5,.5)
+            cyl(x+side*2,y-12,13,1,1,fire)
+        return
+    for s in [-1,1]:
+        knee=(x+s*3,y-2+s*beat*2,6)
+        foot=(x+s*3,y+s*beat*5,2)
+        pole((x+s*3,y,12),knee,2.5,wood)
+        pole(knee,foot,2.5,metal)
+        box(foot[0],foot[1]-1,0,4,6,3,wood)
+        pole((x+s*6,y,17),(x+s*9,y-s*beat*3,10),2.5,metal)
+        cyl(x+s*6,y,16,4,5,trim if k==5 else '95939c',8,2)
+    cyl(x,y,8,6,11,c,10,7)
+    cyl(x,y,11,6.6,2,wood)
+    cyl(x,y,18,5,7,'313446')
+    cyl(x,y,24,6,6,c if k in [2,3] else 'a5a3a1',10,2)
+    box(x,y-5,22,8,2,1.3,fire)
+    cyl(x,y,24,6.5,1.3,gold if k==5 else trim)
+    if k==5:
+        for i in range(7):cyl(x+5*sin(i*.9),y+5*cos(i*.9),25,2,9,gold,4,0)
+    elif k==4:
+        for s in [-1,1]:pole((x+s*4,y,26),(x+s*10,y,33),3,'e8ddba',7,.1)
+    else:pole((x,y,29),(x,y+6,31),2,c)
+    z=10+beat*2
+    pole((x+9,y-2,z),(x+14,y-4,z+16),1.6,'ebe4d9',4,.3)
+    if k in [1,4,5]:
+        pole((x-7,y-3,14),(x-7,y-7,14),7,gold,10)
+        pole((x-7,y-7,14),(x-7,y-8,14),6,c,10)
+        pole((x-7,y-8,14),(x-7,y-10,14),2,gold)
+if sys.argv[-1]=='units':
+    camera(512,512,'units')
+    for k in range(8):
+        for f in range(8):warrior(f*64+32,-(k*64+46)/sy,k,f)
+    finish()
+if sys.argv[-1]=='towers':
+    camera(480,480,'towers')
+    for k in range(5):
+        for f in range(5):tower(f*96+48,-(k*96+73)/sy,f+1,k)
+    finish()

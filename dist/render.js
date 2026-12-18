@@ -40,13 +40,12 @@ context.setTransform(2, 0, 0, 2, 40, 40);
 function paintTerrain() {
   g = context;
   landscape();
-  castle();
+
   cachedBanner = banner;
   g = C.getContext("2d");
 }
 let cachedBanner;
-paintTerrain();
-towerIcons();
+
 function render() {
   if (cachedBanner !== banner) paintTerrain();
   g.setTransform(C.width / W, 0, 0, C.height / H, 0, 0);
@@ -188,5 +187,18 @@ function frame(now) {
   }
   requestAnimationFrame(frame);
 }
-reset();
-requestAnimationFrame(frame);
+loadDusk()
+  .then(() => {
+    paintTerrain();
+    towerIcons();
+    reset();
+    $("loading").remove();
+    $("start").disabled = false;
+    requestAnimationFrame(frame);
+    window.dispatchEvent(new Event("game-ready"));
+  })
+  .catch((error) => {
+    console.error(error);
+    $("loading").textContent =
+      "Could not load the battlefield. Reload to retry.";
+  });

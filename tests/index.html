@@ -11,6 +11,9 @@
     const script = frame.contentDocument.createElement("script");
     script.src = new URL("gameplay.js", location.href);
     script.onerror = () => (result.textContent = "Failed to load tests");
-    frame.contentDocument.body.append(script);
+    const run = () => frame.contentDocument.body.append(script);
+    if (frame.contentDocument.querySelector("#loading"))
+      frame.contentWindow.addEventListener("game-ready", run, { once: true });
+    else run();
   };
 </script>
