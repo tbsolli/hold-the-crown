@@ -160,8 +160,8 @@ function render() {
       boss.windup > 0
         ? "Use Meteor to interrupt · " + Math.ceil(boss.windup) + " s"
         : boss.stun > 0
-          ? "Storm King stunned"
-          : "Storm King · " + Math.ceil(boss.hp) + " HP",
+          ? ruler()[0] + " stunned"
+          : ruler()[0] + " · " + Math.ceil(boss.hp) + " HP",
       210,
       64,
     );

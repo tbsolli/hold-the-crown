@@ -34,7 +34,7 @@ const unitRows = [
 const dusk = {};
 function loadDusk() {
   return Promise.all(
-    ["map0", "map1", "map2", "towers", "units"].map(async (name) => {
+    [...maps.map((_, i) => "map" + i), "towers", "units"].map(async (name) => {
       const img = new Image();
       img.src = "dusk/" + name + ".webp";
       await img.decode();
@@ -122,17 +122,34 @@ function drawSlot(s, icon = false) {
     line(12 * u, -24 + 12 * v, 21 * u, -24 + 21 * v, c, 2);
   }
   g.restore();
-  if (!icon) {
-    tile(x - 14, y + 2, 28, 15, 5, ink);
-    g.font = "bold 12px system-ui";
-    g.textAlign = "center";
-    g.fillStyle = trim;
-    g.fillText("L" + l, x, y + 14);
-    if (!active) {
-      ellipse(x - 19, y - 21, 10, 10, ink);
-      g.fillStyle = "#ffdc89";
-      g.fillText(slots.indexOf(s) + 1, x - 19, y - 17);
+  if (s.path) {
+    const c = s.path === 1 ? "#ffc06d" : "#91eeff";
+    halo(x, y - 34, 20, c + "70");
+    for (const side of [-1, 1]) {
+      const u = x + side * 19;
+      line(u, y, u, y - 29, "#45342a", 2);
+      poly(
+        [
+          [u, y - 29],
+          [u + side * 10, y - 24],
+          [u, y - 17],
+        ],
+        c,
+      );
     }
+    if (s.level === 5) ellipse(x, y - 53, 4, 4, c);
+  }
+
+  if (icon) return;
+  tile(x - 14, y + 2, 28, 15, 5, ink);
+  g.font = "bold 12px system-ui";
+  g.textAlign = "center";
+  g.fillStyle = trim;
+  g.fillText("L" + l, x, y + 14);
+  if (!active) {
+    ellipse(x - 19, y - 21, 10, 10, ink);
+    g.fillStyle = "#ffdc89";
+    g.fillText(slots.indexOf(s) + 1, x - 19, y - 17);
   }
 }
 const sizes = {
@@ -140,6 +157,9 @@ const sizes = {
   guard: 0.96,
   swarm: 0.57,
   runner: 0.69,
+  healer: 0.95,
+  necro: 1.1,
+  siege: 1.44,
   brute: 1.16,
   boss: 1.94,
   bat: 0.7,
@@ -151,7 +171,9 @@ function drawEnemy(e) {
   const frame = reduced ? 0 : Math.floor(clock * (air ? 15 : 10) + e.phase) % 8;
   const y = e.y - (air ? 16 : 0);
   ellipse(e.x + 2, e.y + 4, 12 * s, 5 * s, "#08132788");
-  const row = unitRows.indexOf(e.kind);
+  const row = unitRows.indexOf(units[e.kind].model || e.kind);
+  if (e.fire) halo(e.x, y - 8, 22, "#ff5414d0");
+  if (e.root) ellipse(e.x, y, 17, 9, "#91efffac");
   if (e.slow > 0) halo(e.x, y - 10, 22 * s, "#55dfffbd");
   if (e.flash > 0) g.globalCompositeOperation = "lighter";
   g.drawImage(
@@ -166,19 +188,47 @@ function drawEnemy(e) {
     76 * s,
   );
   g.globalCompositeOperation = "source-over";
+  if (e.kind === "boss") {
+    const tint = ["#de9fff", "#68efff", "#ff7633"][maps.indexOf(field) % 3];
+    halo(e.x, y - 32, 46, tint + "99");
+    for (let i = 0; i < 5; i++) {
+      const angle = i * Math.PI * 0.4 + (reduced ? 0 : clock * 1.6);
+      const u = e.x + Math.cos(angle) * 31,
+        v = y - 14 + Math.sin(angle) * 12;
+      halo(u, v, 9, tint + "dd");
+      ellipse(u, v, 2, 2, tint);
+    }
+  }
+  if (e.kind === "siege") {
+    tile(e.x - 16, y - 18, 32, 15, 2, "#6e4934");
+    for (const side of [-1, 1]) {
+      ellipse(e.x + side * 13, y - 4, 6, 7, ink);
+      ellipse(e.x + side * 13, y - 4, 3, 4, brass);
+    }
+    line(e.x, y - 17, e.x, y + 6, "#ad835b", 8);
+  }
+  if (e.kind === "healer" || e.kind === "necro" || e.raised) {
+    const c = e.kind === "healer" ? "#76ffab" : "#cf97ff";
+    halo(e.x, y - 13, 20, c + "aa");
+    ellipse(e.x, y - 24, 8, 8, ink);
+    g.fillStyle = c;
+    g.textAlign = "center";
+    g.font = "bold 14px system-ui";
+    g.fillText(e.kind === "healer" ? "+" : "☠", e.x, y - 19);
+  }
   if (e.hp < e.max || e.kind === "boss") {
     const top = y - (air ? 28 : 38) * s;
     rect(e.x - 12 * s, top, 24 * s, 4, ink);
     rect(e.x - 12 * s, top, (24 * s * Math.max(0, e.hp)) / e.max, 3, "#ff645b");
   }
 }
-function portrait(type, level) {
+function portrait(type, level, path = 0) {
   const original = g;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 160;
   g = canvas.getContext("2d");
   g.setTransform(2, 0, 0, 2, 0, 0);
-  drawSlot({ x: 40, y: 66, level, type, kick: 0, angle: -0.65 }, true);
+  drawSlot({ x: 40, y: 66, level, type, path, kick: 0, angle: -0.65 }, true);
   g = original;
   const img = new Image();
   img.alt = "";

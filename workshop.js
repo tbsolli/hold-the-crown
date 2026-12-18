@@ -1,32 +1,69 @@
 "use strict";
 const costs = [0, 60, 95, 150, 235];
-const traits = {
-  arrow: ["Extra arrow at 55% damage", "Extra arrow at full damage"],
-  cannon: ["Blast radius +8", "Blast radius +16"],
-  frost: ["Chill nearby enemies", "Wider chill and 1s longer slow"],
-  ballista: ["Air damage ×2.5", "Air damage ×3"],
-  storm: ["Chain to 4 targets", "Chain to 5 targets"],
+const paths = {
+  arrow: [
+    ["Rapid Fire", "60% faster volleys. At L5, double speed."],
+    ["Sniper", "Double damage, +60 range, slower shots. Triple damage at L5."],
+  ],
+  cannon: [
+    ["Mortar", "Larger blasts and +35 range. Even wider at L5."],
+    ["Inferno", "Blast hits burn twice for 30% each. 50% at L5."],
+  ],
+  frost: [
+    ["Blizzard", "Chill a wide area. Wider and longer at L5."],
+    ["Ice Prison", "Root one foe for 0.45s. 0.65s at L5. Bosses resist."],
+  ],
+  ballista: [
+    ["Dragon Slayer", "3× air damage. 4× at L5."],
+    ["Piercing Bolts", "Hit up to 2 more foes behind the target. 4 at L5."],
+  ],
+  storm: [
+    ["Chain Lightning", "Jump to 5 targets. 7 at L5."],
+    ["Thunderstrike", "One heavy strike for 2.5× damage. 3.5× at L5."],
+  ],
 };
-function stats(type, level) {
+function stats(type, level, path = 0) {
   const t = types[type],
-    tier = Math.floor((level - 1) / 2);
+    max = level === 5;
+  const a = path === 1,
+    b = path === 2;
+  const sniper = type === "arrow" && b,
+    mortar = type === "cannon" && a;
+  const multiplier = sniper
+    ? max
+      ? 3
+      : 2
+    : type === "storm" && b
+      ? max
+        ? 3.5
+        : 2.5
+      : 1;
+  const speed = sniper ? 0.7 : type === "arrow" && a ? (max ? 2 : 1.6) : 1;
   return {
     dmg:
       t.dmg *
+      multiplier *
       (type === "frost" ? 1 : 1 + 0.25 * (perks[type] || 0)) *
       [0, 1, 1.65, 2.35, 3.25, 4.5][level],
     delay:
       t.rate /
+      speed /
       (type === "arrow" ? banner.speed || 1 : 1) /
       (1 + 0.12 * (perks.haste || 0)) /
       Math.pow(1.09, level - 1),
-    range: t.range + level * 6,
-    radius: (banner.splash || 47) + tier * 8,
-    chill: (banner.radius || 0) + [0, 26, 44][tier],
-    slow: 2.3 + (perks.frost || 0) + (tier === 2 ? 1 : 0),
-    air: 2 + tier * 0.5,
-    chain: 3 + tier,
-    second: [0, 0.55, 1][tier],
+    range:
+      t.range +
+      level * 6 +
+      (type === "arrow" && relic(6) ? 8 : 0) +
+      (sniper ? 60 : mortar ? 35 : 0),
+    radius: (banner.splash || 47) + (mortar ? (max ? 34 : 20) : 0),
+    burn: type === "cannon" && b ? (max ? 0.5 : 0.3) : 0,
+    chill: (banner.radius || 0) + (a ? (max ? 70 : 48) : 0),
+    slow: 2.3 + (perks.frost || 0) + (max && a ? 1 : 0),
+    root: b ? (max ? 0.65 : 0.45) : 0,
+    air: a ? (max ? 4 : 3) : 2,
+    pierce: type === "ballista" && b ? (max ? 4 : 2) : 0,
+    chain: b ? 1 : a ? (max ? 7 : 5) : 3,
   };
 }
 let waveTowers = [],
@@ -34,11 +71,13 @@ let waveTowers = [],
   reportWave = 0;
 function registerTower(s, spent) {
   s.spent = spent;
+  s.path = 0;
   s.log = {
     type: s.type,
     site: slots.indexOf(s) + 1,
     level: s.level,
     dmg: 0,
+    total: 0,
     previous: 0,
   };
   if (active) waveTowers.push(s.log);
@@ -62,7 +101,12 @@ function finishTally() {
     : "Tower damage ›";
 }
 function label(t) {
-  return "#" + t.site + " " + types[t.type].name;
+  return (
+    "#" +
+    t.site +
+    " " +
+    (t.path ? paths[t.type][t.path - 1][0] : types[t.type].name)
+  );
 }
 function showReport() {
   $("reportTitle").textContent = "Wave " + reportWave + " · Tower damage";
@@ -87,30 +131,72 @@ for (const id of ["summary", "history", "finalStats"])
   $(id).onclick = showReport;
 $("return").onclick = () => $("report").close();
 
-function inspectTower(s) {
+function inspectTower(s, choice = s.path || 0) {
+  const workshop = $("workshop");
+  const picking = s.level === 2;
+  const options = paths[s.type];
+  const needsChoice = picking && !choice;
+  $("branches").replaceChildren();
+  if (picking)
+    options.forEach(([name], i) => {
+      const btn = document.createElement("button");
+      btn.textContent = name;
+      btn.setAttribute("aria-pressed", choice === i + 1);
+      btn.onclick = () => inspectTower(s, i + 1);
+      $("branches").append(btn);
+    });
+  $("milestones").textContent = choice
+    ? options[choice - 1][1]
+    : picking
+      ? "Choose a permanent path to see its stats."
+      : "Level 3 · " + options.map((o) => o[0]).join(" or ");
+
   const type = s.type,
     t = types[type],
     level = s.level;
-  const now = stats(type, level),
+  const now = stats(type, level, s.path),
     cost = costs[level],
-    next = cost ? stats(type, level + 1) : null;
+    next = cost && !needsChoice ? stats(type, level + 1, choice) : null;
+  const preview = $("coverage");
+  const ctx = preview.getContext("2d");
+  ctx.drawImage(C, 0, 0, W, H);
+  for (const [power, color] of [
+    [next, "#ffda68"],
+    [now, "#b8f7ff"],
+  ]) {
+    if (!power) continue;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, power.range, 0, Math.PI * 2);
+    ctx.fillStyle = color + "30";
+    ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#fff";
+  ctx.beginPath();
+  ctx.arc(s.x, s.y, 6, 0, Math.PI * 2);
+  ctx.fill();
+
   const refund = Math.floor(s.spent * 0.75);
   $("towerTitle").textContent =
     label(s.log) +
     " · Level " +
     level +
-    (next ? " → " + (level + 1) : " · MAX");
+    (cost ? " → " + (level + 1) : " · MAX");
   $("balance").textContent =
     gold +
     " gold · " +
     (active ? "This" : "Last") +
     " wave: " +
     Math.round(active ? s.log.dmg : s.log.previous) +
-    " DMG";
-  $("models").replaceChildren(portrait(type, level));
-  if (next) $("models").append("→", portrait(type, level + 1));
+    " DMG · Total " +
+    Math.round(s.log.total);
+  $("models").replaceChildren(portrait(type, level, s.path));
+  if (next) $("models").append("→", portrait(type, level + 1, choice));
   $("attributes").replaceChildren();
   const attributes = [
+    ["Base DPS", (a) => a.dmg / a.delay],
     ["Hit damage", (a) => a.dmg],
     ["Shots / sec", (a) => 1 / a.delay],
     ["Range", (a) => a.range],
@@ -124,28 +210,22 @@ function inspectTower(s) {
     row.append(val);
     $("attributes").append(row);
   }
-  $("milestones").replaceChildren();
-  traits[type].forEach((text, i) => {
-    const rank = 3 + i * 2;
-    const line = document.createElement("small");
-    line.textContent =
-      (level >= rank ? "✓ " : "") + "Lv " + rank + " · " + text;
-    if (level + 1 >= rank) line.style.color = t.color;
-    $("milestones").append(line);
-  });
   const buy = $("upgrade"),
     sell = $("sell");
-  buy.disabled = !cost || gold < cost;
-  buy.textContent = !cost
-    ? "Max level"
-    : gold < cost
-      ? "Need " + (cost - gold) + " more gold"
-      : "Upgrade · " + cost + " gold";
+  buy.disabled = needsChoice || !cost || gold < cost;
+  buy.textContent = needsChoice
+    ? "Choose path · 95 gold"
+    : !cost
+      ? "Max level"
+      : gold < cost
+        ? "Need " + (cost - gold) + " more gold"
+        : "Upgrade · " + cost + " gold";
   buy.onclick = () => {
-    if (!cost || gold < cost || !$("workshop").open) return;
+    if (needsChoice || !cost || gold < cost || !$("workshop").open) return;
     gold -= cost;
     s.spent += cost;
     s.log.level = ++s.level;
+    s.path = s.log.path = choice;
     s.cd = 0;
     $("workshop").close();
     ring(s.x, s.y, t.color, 54);
@@ -154,11 +234,7 @@ function inspectTower(s) {
     float(s.x, s.y - 40, "LEVEL " + s.level, "#ffe68d");
     tone(520, 0.22, 0.05);
     tone(780, 0.34, 0.04);
-    toast(
-      s.level % 2
-        ? traits[type][(s.level - 3) / 2]
-        : t.name + " · Level " + s.level,
-    );
+    toast((choice ? options[choice - 1][0] : t.name) + " · Level " + s.level);
     updateHUD();
   };
   sell.textContent = "Sell · +" + refund + " gold";
@@ -174,6 +250,7 @@ function inspectTower(s) {
     gold += refund;
     Object.assign(s, {
       type: null,
+      path: 0,
       level: 0,
       spent: 0,
       log: null,
@@ -186,6 +263,6 @@ function inspectTower(s) {
     toast("Sold · +" + refund + " gold");
     updateHUD();
   };
-  $("workshop").showModal();
+  if (!workshop.open) workshop.showModal();
 }
 $("cancelTower").onclick = () => $("workshop").close();

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="702">
+<html lang="en" data-build="1000">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -635,6 +635,153 @@
           line-height: 1;
         }
       }
+
+      #planning {
+        padding: 2px;
+        font-size: 12px;
+      }
+      #planning span {
+        display: block;
+        color: #ffdb95;
+        font-size: 11px;
+      }
+      .compare,
+      #branches,
+      #modes {
+        display: flex;
+        align-items: center;
+        justify-content: space-evenly;
+        gap: 6px;
+      }
+      #branches button,
+      #modes button {
+        flex: 1;
+        font-size: 13px;
+        text-align: center;
+        padding: 4px;
+        min-width: 0;
+      }
+      #branches button[aria-pressed="true"],
+      #modes button[aria-pressed="true"] {
+        background: #694024;
+        border-color: #ffdf93;
+      }
+      #coverage {
+        width: clamp(75px, 15dvh, 124px);
+        border-radius: 7px;
+        margin: 6px 0;
+      }
+      #models {
+        gap: 0;
+      }
+      #models img {
+        width: min(18vw, 70px);
+      }
+      #attributes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        margin: 6px 0;
+      }
+      #attributes div {
+        display: block;
+        margin: 0;
+        padding: 5px;
+        font-size: 12px;
+        background: #151718;
+      }
+      #attributes b {
+        display: block;
+        font-size: 14px;
+      }
+      #milestones,
+      #balance {
+        font-size: 13px;
+        color: #e7d7bb;
+      }
+      #workshop button,
+      #atlas button {
+        margin-top: 6px;
+      }
+      #world {
+        position: relative;
+        aspect-ratio: 2/1;
+        margin: 12px auto;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #243736;
+      }
+      #world svg {
+        width: 100%;
+        height: 100%;
+      }
+      #world button {
+        position: absolute;
+        width: 17%;
+        height: 29%;
+        min-height: 38px;
+        transform: translate(-50%, -50%);
+        margin: 0;
+        padding: 0;
+        border-radius: 50%;
+        text-align: center;
+        font-size: 13px;
+        border-color: #f6c479;
+        background: #262022;
+      }
+      #world button span {
+        display: block;
+        color: #ffcd71;
+        font-size: 10px;
+        line-height: 10px;
+      }
+      #world button[aria-pressed="true"] {
+        outline: 2px solid #fff8c4;
+        background: #874825;
+      }
+      #world button:disabled {
+        background: #15212b;
+        opacity: 0.87;
+        border-color: #868789;
+        color: #acb7b6;
+      }
+      #mapList {
+        text-align: left;
+        min-height: 85px;
+        display: flow-root;
+      }
+      #mapList img {
+        float: left;
+        width: 72px;
+        margin-right: 10px;
+        border-radius: 6px;
+      }
+      #atlas small,
+      #scouts small {
+        font-size: 13px;
+        line-height: 1.35;
+      }
+      #scouts div {
+        padding: 8px;
+        border-bottom: 1px solid #685738;
+        text-align: left;
+      }
+      #scouts {
+        max-height: 65dvh;
+        overflow: auto;
+      }
+      @media (max-height: 620px) {
+        #workshop button {
+          min-height: 40px;
+          margin-top: 4px;
+        }
+        #towerTitle {
+          font-size: 17px;
+        }
+        #coverage {
+          width: 70px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -685,7 +832,9 @@
       </div>
       <div role="status" class="toast" id="toast"></div>
       <footer>
-        <div id="planning"><strong role="status" id="forecast"></strong></div>
+        <button id="planning" aria-haspopup="dialog">
+          <strong id="forecast"></strong><span>Wave intel ›</span>
+        </button>
         <div class="wavebar" id="battleBar">
           <span id="count">READY</span>
           <div class="track">
@@ -747,7 +896,7 @@
       </div>
     </main>
     <dialog id="menu" aria-labelledby="menuTitle">
-      <h1 id="menuTitle">Hold the Crown</h1>
+      <h1 id="menuTitle">Hold the Crown · 1.0</h1>
       <button class="primary" id="resume" autofocus>Return to game</button>
       <button id="mapButton" aria-haspopup="dialog">Maps</button>
       <button id="heroPicker" aria-haspopup="dialog">Heroes</button>
@@ -768,7 +917,16 @@
     </dialog>
     <dialog id="workshop" aria-labelledby="towerTitle">
       <strong id="towerTitle"></strong><small id="balance"></small>
-      <div id="models"></div>
+      <div class="compare">
+        <div id="models"></div>
+        <canvas
+          width="420"
+          height="530"
+          id="coverage"
+          aria-label="Range now in blue and after upgrade in gold"
+        ></canvas>
+      </div>
+      <div id="branches"></div>
       <div id="attributes"></div>
       <div id="milestones"></div>
       <button id="upgrade"></button><button id="sell"></button
@@ -781,9 +939,18 @@
         >Actual damage dealt by towers. Hero and Meteor damage excluded.</small
       ><button id="return">Back</button>
     </dialog>
+    <dialog id="intel" aria-labelledby="intelTitle">
+      <strong id="intelTitle"></strong>
+      <div id="scouts"></div>
+      <button id="closeIntel">Back</button>
+    </dialog>
     <dialog id="atlas" aria-labelledby="mapTitle">
-      <strong id="mapTitle">Choose a battlefield</strong>
+      <strong id="mapTitle">Campaign · Clear wave 5</strong>
+      <div id="world"></div>
       <div id="mapList"></div>
+      <div id="modes"></div>
+      <small id="difficulty"></small>
+      <button class="primary" id="travel">Travel</button>
       <button id="closeMaps">Close</button>
     </dialog>
     <dialog id="heroes" aria-labelledby="heroTitle">
@@ -797,19 +964,20 @@
       <div id="airNotice"></div>
       <button id="summary">Tower damage</button>
       <div id="options"></div>
+      <button id="advance" hidden></button>
     </dialog>
     <dialog id="banners" aria-labelledby="bannerTitle">
       <strong id="bannerTitle">Choose a fortress banner</strong>
       <div id="standards"></div>
       <button id="dismiss">Close</button>
     </dialog>
-    <script src="combat.js?v=702"></script>
-    <script src="maps.js?v=702"></script>
-    <script src="campaign.js?v=702"></script>
-    <script src="banners.js?v=702"></script>
-    <script src="update.js?v=702"></script>
-    <script src="workshop.js?v=702"></script>
-    <script src="art.js?v=702"></script>
-    <script src="render.js?v=702"></script>
+    <script src="combat.js?v=1000"></script>
+    <script src="maps.js?v=1000"></script>
+    <script src="campaign.js?v=1000"></script>
+    <script src="banners.js?v=1000"></script>
+    <script src="update.js?v=1000"></script>
+    <script src="workshop.js?v=1000"></script>
+    <script src="art.js?v=1000"></script>
+    <script src="render.js?v=1000"></script>
   </body>
 </html>
