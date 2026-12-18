@@ -130,7 +130,7 @@ function castle() {
         [x + 15, 400],
         [x, 406],
       ],
-      "#d7ab4f",
+      banner.color,
     );
   }
   rect(185, 516, 50, 5, "#25392a");
@@ -165,7 +165,38 @@ function drawSlot(s) {
   const scale = 1 + 0.09 * (s.level - 1);
   g.scale(scale, scale);
   if (s.level >= 3) ellipse(0, 0, 11, 11, s.level === 5 ? "#ffe08a" : t.color);
-  if (s.type === "arrow") {
+  if (s.type === "ballista") {
+    for (const sign of [-1, 1]) {
+      line(-10, 0, 6, sign * 12, "#473527", 5);
+      line(6, sign * 12, 11, sign * 7, t.color, 3);
+      line(6, sign * 12, -12, 0, "#fffcc9", 1);
+    }
+    line(-11, 0, 16 - 6 * s.kick, 0, "#eefbee", 3);
+    poly(
+      [
+        [20, 0],
+        [11, -5],
+        [11, 5],
+      ],
+      t.color,
+    );
+  } else if (s.type === "storm") {
+    ellipse(0, 0, 11, 11, "#412950");
+    for (let i = 0; i < 3; i++) {
+      g.rotate((2 * Math.PI) / 3);
+      poly(
+        [
+          [6, 0],
+          [12, -5],
+          [16, 0],
+          [12, 5],
+        ],
+        t.color,
+      );
+    }
+    ellipse(0, 0, 6 + s.kick * 3, 6 + s.kick * 3, t.color);
+    ellipse(-1, -2, 3, 3, "#fff");
+  } else if (s.type === "arrow") {
     line(-7, 0, 16 - s.kick * 3, 0, "#d8b56b", 4);
     g.strokeStyle = "#e5c27b";
     g.lineWidth = 2.5;
@@ -201,6 +232,65 @@ function drawSlot(s) {
     rect(s.x - 12, s.y + 4 - i * 3, 24, 2, t.color);
   for (let i = 0; i < s.level; i++)
     ellipse(s.x - (s.level - 1) * 3 + i * 6, s.y + 9, 2.3, 2.3, t.color);
+}
+function drawFlier(e) {
+  const dragon = e.kind === "wyvern";
+  const wing = reduced ? 0 : Math.sin(clock * (dragon ? 7 : 13) + e.phase) * 7;
+  const color =
+    e.flash > 0
+      ? "#fff"
+      : e.slow > 0
+        ? "#68dfff"
+        : dragon
+          ? "#e9724d"
+          : "#c799f4";
+  ellipse(e.x, e.y + 13, dragon ? 15 : 9, 4, "#10251e77");
+  g.save();
+  g.translate(e.x, e.y - 9);
+  if (dragon) g.scale(1.42, 1.42);
+  if (dragon) line(0, 0, 5, -15, color, 3);
+  for (const side of [-1, 1]) {
+    g.save();
+    g.scale(side, 1);
+    poly(
+      [
+        [0, -3],
+        [10, -11 + wing],
+        [21, -6 + wing],
+        [16, 4 + wing],
+        [10, 1],
+        [7, 6],
+        [0, 4],
+      ],
+      "#2c203d",
+    );
+    poly(
+      [
+        [3, -2],
+        [10, -9 + wing],
+        [18, -5 + wing],
+        [10, -1],
+        [6, 3],
+      ],
+      color,
+    );
+    poly(
+      [
+        [1, 0],
+        [6, -7],
+        [5, 3],
+      ],
+      color,
+    );
+    g.restore();
+  }
+  ellipse(0, 3, 5, 7, "#291932");
+  for (const x of [-2, 2]) ellipse(x, 5, 1.3, 1.5, "#ffdf72");
+  g.restore();
+  if (e.hp < e.max) {
+    rect(e.x - 11, e.y - 32, 22, 3, "#301d26");
+    rect(e.x - 11, e.y - 32, (22 * e.hp) / e.max, 3, color);
+  }
 }
 function drawEnemy(e) {
   const n =
@@ -279,6 +369,37 @@ function drawEnemy(e) {
     line(x - 12, y - 14, x - 12, y + 1, "#ffd05e", 3);
   }
   if (e.kind === "swarm") line(x - 5, y - 10, x + 5, y - 10, "#baff80", 3);
+  if (e.kind === "guard") {
+    const offset = e.slow > 0 ? -11 : 0;
+    g.save();
+    g.translate(x + offset, y - 6);
+    if (e.slow > 0) g.rotate(0.75);
+    poly(
+      [
+        [-8, -6],
+        [0, -9],
+        [8, -6],
+        [7, 3],
+        [0, 10],
+        [-7, 3],
+      ],
+      e.slow > 0 ? "#92eaff" : "#f8ce79",
+    );
+    poly(
+      [
+        [-6, -5],
+        [0, -7],
+        [6, -5],
+        [5, 2],
+        [0, 7],
+        [-5, 2],
+      ],
+      "#344860",
+    );
+    line(0, -4, 0, 3, "#fff3b9", 2);
+    line(-3, -1, 3, -1, "#fff3b9", 2);
+    g.restore();
+  }
   if (e.kind === "boss" || e.kind === "brute" || e.hp < e.max) {
     rect(x - 10 * n, y - 25 * n, 20 * n, 3, "#3c302a");
     rect(x - 10 * n, y - 25 * n, (20 * n * e.hp) / e.max, 3, "#f18465");
@@ -334,15 +455,24 @@ function render() {
   let boss;
   for (const e of enemies)
     if (e.kind === "boss") boss = e;
-    else drawEnemy(e);
+    else if (!e.air) drawEnemy(e);
   if (boss) drawEnemy(boss);
   castle();
+  for (const e of enemies) if (e.air) drawFlier(e);
   for (const p of bullets) {
     if (p.type === "beam") {
       g.globalAlpha = p.life / p.max;
-      line(p.x, p.y, p.tx, p.ty, p.color, 4);
+      if (p.color === types.storm.color) {
+        const mx = (p.x + p.tx) / 2 + 7,
+          my = (p.y + p.ty) / 2 - 6;
+        for (const width of [6, 2]) {
+          const c = width === 6 ? "#b159ed" : "#fff";
+          line(p.x, p.y, mx, my, c, width);
+          line(mx, my, p.tx, p.ty, c, width);
+        }
+      } else line(p.x, p.y, p.tx, p.ty, p.color, 4);
       g.globalAlpha = 1;
-    } else if (p.type === "arrow") {
+    } else if (p.type === "arrow" || p.type === "ballista") {
       let a = Math.atan2(p.target.y - p.y, p.target.x - p.x);
       line(
         p.x - Math.cos(a) * 14,
