@@ -405,10 +405,10 @@ function render() {
     g.fillStyle = "#ffedbb";
     g.fillText(
       boss.windup > 0
-        ? "Meteor avbryter slag · " + Math.ceil(boss.windup) + " s"
+        ? "Use Meteor to interrupt · " + Math.ceil(boss.windup) + " s"
         : boss.stun > 0
-          ? "Kongen er lammet"
-          : "Stormkongen · " + Math.ceil(boss.hp) + " liv",
+          ? "Storm King stunned"
+          : "Storm King · " + Math.ceil(boss.hp) + " HP",
       210,
       64,
     );
@@ -419,7 +419,7 @@ function render() {
     g.font = "bold 30px Georgia";
     g.textAlign = "center";
     g.fillStyle = "#ffe4a5";
-    g.fillText("PAUSE", 210, 265);
+    g.fillText("PAUSED", 210, 265);
   }
 }
 let hudClock = 0;

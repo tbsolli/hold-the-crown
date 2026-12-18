@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id),
   clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const types = {
   arrow: {
-    name: "Buetårn",
+    name: "Archer",
     cost: 50,
     range: 150,
     rate: 0.45,
@@ -16,7 +16,7 @@ const types = {
     color: "#f4ce70",
   },
   cannon: {
-    name: "Kanontårn",
+    name: "Cannon",
     cost: 85,
     range: 155,
     rate: 1.37,
@@ -24,7 +24,7 @@ const types = {
     color: "#ff9958",
   },
   frost: {
-    name: "Frosttårn",
+    name: "Frost",
     cost: 65,
     range: 130,
     rate: 0.83,
@@ -76,18 +76,18 @@ const positions = [
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const deck = [
-  ["arrow", "Stålspisser", "Buetårn gjør 25 % mer skade."],
-  ["cannon", "Kruttlager", "Kanoner gjør 25 % mer skade."],
-  ["frost", "Isvind", "Frost sakker i 1 sekund ekstra."],
+  ["arrow", "Steel Tips", "Archers deal 25% more damage."],
+  ["cannon", "Powder Kegs", "Cannons deal 25% more damage."],
+  ["frost", "Icy Wind", "Frost slows enemies for 1 extra second."],
   [
     "shatter",
-    "Knusende treff",
-    "Piler og kanonkuler gjør 50 % ekstra skade mot nedkjølte fiender.",
+    "Shatter",
+    "Arrows and cannonballs deal 50% more damage to chilled enemies.",
   ],
-  ["fire", "Stjerneregn", "Meteor gjør 35 % mer skade."],
-  ["haste", "Krigstrommer", "Alle tårn skyter 12 % raskere."],
-  ["bounty", "Kongens skatt", "Få 90 gull nå."],
-  ["repair", "Murere", "Reparer opptil 25 % av festningen og få 35 gull."],
+  ["fire", "Starfall", "Meteor deals 35% more damage."],
+  ["haste", "War Drums", "All towers fire 12% faster."],
+  ["bounty", "King’s Treasure", "Gain 90 gold now."],
+  ["repair", "Stonemasons", "Restore up to 25% fortress health and gain 35 gold."],
 ];
 let perks;
 $("cards").oncancel = (e) => e.preventDefault();
@@ -95,7 +95,7 @@ function offer() {
   const pool = deck.slice();
   $("options").replaceChildren();
   $("reward").textContent =
-    "Bølge " + wave + " vunnet · +" + (40 + wave * 8) + " gull · Velg ett kort";
+    "Wave " + wave + " cleared · +" + (40 + wave * 8) + " gold · Choose one card";
   for (let i = 0; i < 3; i++) {
     const [[key, title, info]] = pool.splice(
       Math.floor(Math.random() * pool.length),
@@ -177,7 +177,7 @@ function choose(type) {
   document
     .querySelectorAll("[data-type]")
     .forEach((b) => b.classList.toggle("active", b.dataset.type === type));
-  $("selection").textContent = types[type].name + " valgt";
+  $("selection").textContent = types[type].name + " selected";
 }
 document
   .querySelectorAll("[data-type]")
@@ -216,8 +216,8 @@ $("pause").onclick = () => {
   if (ended) return;
   paused = !paused;
   $("pause").textContent = paused ? "▶" : "Ⅱ";
-  $("pause").setAttribute("aria-label", paused ? "Fortsett" : "Pause");
-  if (paused) toast("PAUSE");
+  $("pause").setAttribute("aria-label", paused ? "Resume" : "Pause");
+  if (paused) toast("PAUSED");
 };
 $("start").onclick = () => {
   if (!active && !ended) {
@@ -232,7 +232,7 @@ $("start").onclick = () => {
     spawnTimer = 0.15;
     tone(230, 0.22, 0.05);
     toast(
-      wave % 5 === 0 ? "Spar Meteor til kongens slag!" : "BØLGE " + wave + "!",
+      wave % 5 === 0 ? "Save Meteor for the king’s strike!" : "WAVE " + wave + "!",
     );
     updateHUD();
   }
@@ -247,23 +247,23 @@ C.addEventListener("pointerdown", (e) => {
   if (!s) return;
   if (s.type) {
     if (s.level >= 5) {
-      toast("Maks nivå");
+      toast("Max level");
       return;
     }
     const cost = 35 + 25 * s.level;
     if (gold < cost) {
-      toast("Trenger " + cost + " gull");
+      toast("Requires " + cost + " gold");
       return;
     }
     gold -= cost;
     s.level++;
     burst(s.x, s.y, "#ffe6a0", 20, 70);
     ring(s.x, s.y, "#ffe8a6", 43);
-    toast(types[s.type].name + " · Nivå " + s.level);
+    toast(types[s.type].name + " · Level " + s.level);
   } else {
     const t = types[selected];
     if (gold < t.cost) {
-      toast("Ikke nok gull");
+      toast("Not enough gold");
       return;
     }
     gold -= t.cost;
@@ -272,7 +272,7 @@ C.addEventListener("pointerdown", (e) => {
     s.cd = 0.1;
     burst(s.x, s.y, t.color, 20, 55);
     ring(s.x, s.y, t.color, 35);
-    toast(t.name + " bygget!");
+    toast(t.name + " built!");
   }
   tone(660, 0.13, 0.07);
   updateHUD();
@@ -313,7 +313,7 @@ $("meteor").onclick = () => {
     if (Math.hypot(e.x - x, e.y - y) < 110)
       damage(e, (110 + wave * 8) * (1 + 0.35 * (perks.fire || 0)), "#ffbc6a");
   tone(65, 0.5, 0.17, "sawtooth");
-  toast(boss ? "Angrep avbrutt!" : "METEOR!");
+  toast(boss ? "Strike interrupted!" : "METEOR!");
   updateHUD();
 };
 function burst(x, y, color, num = 8, power = 65) {
@@ -357,7 +357,7 @@ function damage(e, dmg, color) {
     burst(e.x, e.y, "#bd8e72", 7, 55);
     if (combo >= 5 && combo % 5 === 0) {
       gold += 5;
-      float(clamp(e.x, 90, 330), e.y - 24, combo + "× KOMBO +5G", "#fff0a3");
+      float(clamp(e.x, 90, 330), e.y - 24, combo + "× COMBO +5G", "#fff0a3");
       shake = Math.max(shake, 4);
       tone(760, 0.13, 0.065);
     } else tone(460 + rnd(0, 130), 0.065, 0.025);
@@ -418,7 +418,7 @@ function charging(e, dt) {
       hp = Math.max(0, hp - 20);
       shake = 12;
       ring(210, 465, "#ff6453", 90);
-      toast("Festningen truffet −20 %");
+      toast("Fortress hit! −20% HP");
       if (!hp) end();
     }
     return true;
@@ -429,17 +429,17 @@ function updateHUD() {
   $("hp").textContent = Math.ceil(hp) + "%";
   $("gold").textContent = gold;
   $("wave").textContent = wave;
-  $("kills").textContent = kills + " drept";
-  $("record").textContent = "Rekord: bølge " + best;
+  $("kills").textContent = kills + " defeated";
+  $("record").textContent = "Best wave: " + best;
   $("count").textContent = active
-    ? Math.max(0, total - waveKills) + " igjen"
+    ? Math.max(0, total - waveKills) + " left"
     : ended
-      ? "SLUTT"
-      : "KLAR TIL KAMP";
+      ? "GAME OVER"
+      : "READY";
   $("progress").style.width = (active ? (waveKills / total) * 100 : 0) + "%";
   $("start").textContent = active
-    ? "BØLGE " + wave + " PÅGÅR"
-    : "START BØLGE " + wave;
+    ? "WAVE " + wave + " IN PROGRESS"
+    : "START WAVE " + wave;
   $("start").disabled = active || ended;
   $("meteor").disabled = !active || cooldown > 0 || ended || !enemies.length;
   $("meteor").textContent =
@@ -454,13 +454,13 @@ function end() {
       localStorage.setItem("htc-best", best);
     } catch (e) {}
   }
-  $("endTitle").textContent = "Festningen falt";
+  $("endTitle").textContent = "The fortress fell";
   $("endText").textContent =
-    "Du holdt ut til bølge " +
+    "You reached wave " +
     wave +
-    " og beseiret " +
+    " and defeated " +
     kills +
-    " fiender. Bygg en sterkere forsvarslinje neste gang!";
+    (kills === 1 ? " enemy." : " enemies.");
   $("overlay").classList.add("show");
   updateHUD();
 }
