@@ -7,13 +7,14 @@
 - [x] Meteor, particle effects and combos
 - [x] Mobile-friendly browser playtest
 
-## v0.2 — Combat feel (next)
-- [ ] Larger, varied enemy hordes without sacrificing mobile performance
-- [ ] Stronger impact feedback: burst effects, projectiles, sounds and readable combo rewards
-- [ ] Distinct visual upgrades for each tower level
-- [ ] Boss encounters every fifth wave, telegraphed attacks and meaningful counterplay
-- [ ] Three randomized upgrade card choices after completed waves; build synergies
-- [ ] Tune difficulty, gold rewards and tower costs through playtesting
+## v0.2 — Combat feel (implemented, in review)
+- [x] Larger, varied enemy hordes without sacrificing mobile performance
+- [x] Stronger impact feedback: burst effects, projectiles, sounds and readable combo rewards
+- [x] Distinct visual upgrades for each tower level
+- [x] Boss encounters every fifth wave, telegraphed attacks and meaningful counterplay
+- [x] Three randomized upgrade card choices after completed waves; build synergies
+- [ ] Continue tuning difficulty and costs beyond wave five after initial gold adjustments
+- [ ] Verify frame pacing and touch controls on physical iPhone and iPad
 
 ## Later — Fortress progression
 - [ ] Permanent unlocks and upgrades across runs

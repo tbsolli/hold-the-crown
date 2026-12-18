@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Hold the Crown smoke tests</title>
+<pre id="result">Running…</pre>
+<iframe src="../dist/" width="390" height="844"></iframe>
+<script>
+  const frame = document.querySelector("iframe");
+  frame.onload = () => {
+    const result = document.getElementById("result");
+
+    const script = frame.contentDocument.createElement("script");
+    script.src = new URL("gameplay.js", location.href);
+    script.onerror = () => (result.textContent = "Failed to load tests");
+    frame.contentDocument.body.append(script);
+  };
+</script>
