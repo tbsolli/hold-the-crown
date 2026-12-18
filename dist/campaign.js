@@ -1,0 +1,150 @@
+"use strict";
+
+const milestone = 5;
+const heroes = [
+  {
+    name: "Rowan",
+    skill: "Rally",
+    color: "#f8ce76",
+    detail: "All towers fire twice as fast for 5 seconds.",
+    cast() {
+      rally = 5;
+      for (const tower of slots)
+        if (tower.type) ring(tower.x, tower.y, this.color, 28);
+    },
+  },
+  {
+    name: "Eira",
+    skill: "Blizzard",
+    color: "#a9efff",
+    detail: "Chill every enemy on the field for 6 seconds, disabling shields.",
+    cast() {
+      for (const e of enemies) {
+        e.slow = Math.max(e.slow, 6);
+        burst(e.x, e.y, this.color, 3);
+      }
+    },
+  },
+  {
+    name: "Kael",
+    skill: "Wildfire",
+    color: "#ff9977",
+    detail: "Burn every enemy on the field for 30% of its remaining health.",
+    cast() {
+      for (const e of enemies) damage(e, Math.ceil(e.hp * 0.3), this.color);
+    },
+  },
+];
+let hero,
+  spent = false,
+  rally = 0;
+function available(map) {
+  const i = maps.indexOf(map);
+  return i === 0 || (i > 0 && maps[i - 1].best >= milestone);
+}
+// Earlier versions only stored an overall record, never a battlefield record.
+for (const map of maps) {
+  map.best = 0;
+  if (!available(map)) continue;
+  try {
+    const saved = Number(localStorage.getItem("htc-wave-" + map.name));
+    if (Number.isSafeInteger(saved) && saved > 0) map.best = saved;
+  } catch {}
+}
+if (!available(field)) field = maps[0];
+function earned(item) {
+  return maps[heroes.indexOf(item)].best >= milestone;
+}
+hero = heroes.find(earned);
+try {
+  const saved = localStorage.getItem("htc-hero");
+  hero = heroes.find((h) => h.name === saved && earned(h)) || hero;
+} catch {}
+function equip(item) {
+  if (!earned(item) || active) return;
+  hero = item;
+  try {
+    localStorage.setItem("htc-hero", item.name);
+  } catch {}
+  updateCampaign();
+}
+function recordClear() {
+  if (wave <= field.best) return "";
+  const won = field.best < milestone && wave >= milestone;
+  field.best = wave;
+  try {
+    localStorage.setItem("htc-wave-" + field.name, wave);
+  } catch {}
+  if (!won) return "";
+  const i = maps.indexOf(field);
+  equip(heroes[i]);
+  const next = maps[i + 1];
+  return (
+    (next ? next.name + " unlocked! " : "Campaign complete! ") +
+    hero.name +
+    " joins you. Tap " +
+    hero.skill +
+    " once per wave."
+  );
+}
+function updateCampaign() {
+  const i = maps.indexOf(field);
+  const goal =
+    field.best < milestone
+      ? field.best +
+        "/" +
+        milestone +
+        " → " +
+        (maps[i + 1]?.name || heroes[i].name)
+      : "✓ Best wave " + field.best;
+  $("mapButton").textContent = "Maps · " + field.name + " ▾";
+  const progress = document.createElement("small");
+  progress.textContent = goal;
+  $("mapButton").append(progress);
+  $("heroPicker").textContent = hero
+    ? "Heroes · " + hero.name + " equipped"
+    : "Heroes · Clear wave 5";
+}
+function updateSkill() {
+  const show = !!hero && active;
+  $("record").hidden = show;
+  $("skill").hidden = !show;
+  if (!show) return;
+  $("skill").textContent =
+    hero.skill +
+    (spent ? (rally > 0 ? " · " + Math.ceil(rally) + "s" : " · Used") : " ✦");
+  $("skill").style.color = hero.color;
+  $("skill").disabled = paused || spent || !enemies.some((e) => !e.dead);
+}
+$("skill").onclick = () => {
+  if (!active || paused || spent || !hero || !enemies.some((e) => !e.dead))
+    return;
+  spent = true;
+  hero.cast();
+  ring(210, 420, hero.color, 130);
+  tone(520, 0.35, 0.065);
+  toast(hero.name + " · " + hero.skill);
+  updateHUD();
+};
+$("heroPicker").onclick = () => {
+  $("roster").replaceChildren();
+  for (const [i, item] of heroes.entries()) {
+    const button = document.createElement("button");
+    button.disabled = !earned(item);
+    button.textContent =
+      item.name + " · " + item.skill + (item === hero ? " ✓" : "");
+    const detail = document.createElement("small");
+    detail.textContent = button.disabled
+      ? "Clear wave 5 in " + maps[i].name
+      : item.detail;
+    button.append(detail);
+    button.onclick = () => {
+      equip(item);
+      $("heroes").close();
+      $("atlas").close();
+    };
+    $("roster").append(button);
+  }
+  $("heroes").showModal();
+};
+$("closeHeroes").onclick = () => $("heroes").close();

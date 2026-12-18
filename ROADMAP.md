@@ -32,8 +32,12 @@
 - [x] Map previews, local selection and confirmation before abandoning a run
 - [x] Air counts on reward cards and before every affected wave
 
+## v0.6 — Campaign (in review)
+- [x] Unlock the next battlefield by clearing wave five on the previous one
+- [x] Keep local map records and increase enemy health across maps
+- [x] Unlock Rowan, Eira and Kael with one active ability per wave
+
 ## Later — Fortress progression
-- [ ] Hero commanders, unique active abilities and synergies
 - [ ] More enemy archetypes and map-specific challenges
 - [ ] Fortress building and resource production; keep menus and waiting to a minimum
 
