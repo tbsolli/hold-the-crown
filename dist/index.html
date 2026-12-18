@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-build="400">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -198,8 +198,8 @@
       }
       .choices {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 6px;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 4px;
       }
       .tower {
         background: linear-gradient(#385342, #203d30);
@@ -453,6 +453,46 @@
           max-height: calc(100dvh - 295px);
         }
       }
+
+      .version {
+        color: #acbfaa;
+        font-size: 12px;
+      }
+      #update {
+        color: #ffdb8c;
+        background: #23382e;
+        border: 1px solid #657958;
+        border-radius: 8px;
+        padding: 5px 9px;
+        font-size: 12px;
+        font-weight: bold;
+        margin-right: 4px;
+      }
+      .choices .tower {
+        align-items: center;
+        padding: 3px 0;
+        gap: 0;
+        justify-content: center;
+      }
+      .tower span {
+        font-size: 20px;
+        color: #ffda8e;
+        line-height: 22px;
+      }
+      .tower b {
+        font-size: clamp(11px, 3.25vw, 14px);
+      }
+      .tower[data-type="storm"] span {
+        color: #e7afff;
+      }
+      .tower[data-type="ballista"] span {
+        color: #91ffc6;
+      }
+      @media (max-height: 800px), (max-width: 380px) {
+        canvas {
+          max-height: calc(100dvh - 316px);
+        }
+      }
     </style>
   </head>
   <body>
@@ -460,7 +500,9 @@
       <header>
         <div>
           <h1>♛ HOLD THE CROWN</h1>
-          <div class="sub">The Siege · v0.3</div>
+          <div class="version">
+            <button id="update">↻ Update game</button> v0.4
+          </div>
         </div>
         <div class="tools">
           <button class="icon" id="sound" aria-label="Toggle sound">♪</button
@@ -496,7 +538,7 @@
           </div>
           <span id="kills">0 defeated</span>
         </div>
-        <div class="toast" id="toast"></div>
+        <div role="status" class="toast" id="toast"></div>
         <div id="overlay" class="overlay">
           <div class="modal">
             <div style="font-size: 46px" id="endIcon">♛</div>
@@ -512,12 +554,40 @@
       </div>
       <section class="panel">
         <div class="choices">
-          <button class="tower active" data-type="arrow">
-            <b>🏹 Archer</b><small>Rapid fire</small><em>50 gold</em></button
-          ><button class="tower" data-type="cannon">
-            <b>💣 Cannon</b><small>Splash damage</small><em>85 gold</em></button
-          ><button class="tower" data-type="frost">
-            <b>❄ Frost</b><small>Slows enemies</small><em>65 gold</em>
+          <button
+            class="tower"
+            data-type="arrow"
+            aria-label="Archer, 50 gold. Rapid fire"
+          >
+            <span>🏹</span><b>Archer</b><em>50g</em>
+          </button>
+          <button
+            class="tower"
+            data-type="cannon"
+            aria-label="Cannon, 85 gold. Ground splash only"
+          >
+            <span>💣</span><b>Cannon</b><em>85g</em>
+          </button>
+          <button
+            class="tower"
+            data-type="frost"
+            aria-label="Frost, 65 gold. Slows enemies"
+          >
+            <span>❄</span><b>Frost</b><em>65g</em>
+          </button>
+          <button
+            class="tower"
+            data-type="ballista"
+            aria-label="Ballista, 100 gold. Air first, double air damage"
+          >
+            <span>➶</span><b>Ballista</b><em>100g</em>
+          </button>
+          <button
+            class="tower"
+            data-type="storm"
+            aria-label="Storm, 115 gold. Chains to three enemies"
+          >
+            <span>ϟ</span><b>Storm</b><em>115g</em>
           </button>
         </div>
       </section>
@@ -539,8 +609,9 @@
       <div id="standards"></div>
       <button id="dismiss">Close</button>
     </dialog>
-    <script src="combat.js"></script>
-    <script src="banners.js"></script>
-    <script src="render.js"></script>
+    <script src="combat.js?v=400"></script>
+    <script src="banners.js?v=400"></script>
+    <script src="update.js?v=400"></script>
+    <script src="render.js?v=400"></script>
   </body>
 </html>

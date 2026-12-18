@@ -22,6 +22,11 @@
 - [x] Increase enemy health scaling after wave five
 - [ ] Test more tower combinations and late-game spending
 
+## v0.4 — Skywatch (in review)
+- [x] Ballista and Storm towers, Dragonbane and Thunderhead upgrades
+- [x] Bats and wyverns with aerial paths and ground attack immunity
+- [x] In-game update check with confirmation before restarting
+
 ## Later — Fortress progression
 - [ ] Hero commanders, unique active abilities and synergies
 - [ ] New maps, terrains and enemy archetypes
