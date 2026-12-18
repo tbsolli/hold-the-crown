@@ -5,8 +5,17 @@ Original mobile-first medieval tower-defense game. Build a fortress, survive ene
 ## Private playtest (v0.1)
 [Open the private Sites playtest](https://hold-the-crown-siege.dancingtune32.chatgpt.site) (ChatGPT sign-in may be required).
 
-## Play v0.3 locally
-Serve the entire `dist/` directory. Keep index.html, combat.js, banners.js and render.js together for deployment after review. No dependencies or build step.
+## Play v0.4
+[Public GitHub Pages playtest](https://tbsolli.github.io/hold-the-crown/)
+
+Use **Update game** in the header to check the latest release. Accepting a new version restarts the run. The best wave and equipped banner stay in browser storage. Checking the current version, declining or failing to connect leaves the run intact. This requires HTTP or HTTPS.
+
+For each Pages release, increment the numeric data-build in index.html and match every script's v query to that number. Update the visible version and publish only the contents of dist/ together.
+
+Bats fly straight toward the keep from wave 3, followed by tougher wyverns from wave 7. Cannons only hit ground enemies. Ballistas prioritize flyers and deal double damage to them. Storm lightning jumps up to twice within 82 units per jump, losing 20% damage each time. Archers, Frost and Meteor can hit both groups.
+
+## Play locally
+Serve the entire `dist/` directory. Keep index.html, combat.js, banners.js, update.js and render.js together for deployment after review. No dependencies or build step.
 
 ```sh
 python3 -m http.server 8000 --directory dist
@@ -16,7 +25,7 @@ Open `http://localhost:8000` to play locally.
 
 ## Current features
 - Three enemy lanes and endless waves
-- Archer, cannon and frost towers; five upgrade levels
+- Archer, cannon, frost, ballista and storm towers; five upgrade levels
 - Automatic targeting, splash damage, slow effects, meteor ability
 - Gold rewards, combos, particles, optional audio, speed and pause
 - Touch-friendly controls and local best-wave record
@@ -42,7 +51,7 @@ Every fifth wave the Storm King stops to prepare a strike worth 20 fortress heal
 Run from the repository root on a fresh local origin to isolate the test record.
 
 ```sh
-node --check dist/combat.js && node --check dist/banners.js && node --check dist/render.js && node --check tests/gameplay.js
+node --check dist/combat.js && node --check dist/update.js && node --check dist/banners.js && node --check dist/render.js && node --check tests/gameplay.js
 python3 -m http.server 8001
 ```
 

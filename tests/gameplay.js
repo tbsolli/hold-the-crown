@@ -181,6 +181,48 @@
     localStorage.setItem("htc-banner", banner.name);
     localStorage.setItem("htc-best", best);
     reset();
+    wave = 7;
+    for (let i = 0; i < 6; i++) spawn();
+    const bat = enemies[3],
+      wyvern = enemies[5],
+      ground = enemies[0];
+    check(bat.air && wyvern.air && wyvern.kind === "wyvern", "flying waves");
+    enemies = [bat, ground, wyvern];
+    for (const e of enemies) {
+      e.x = 210;
+      e.y = 340;
+      e.v = 0;
+      e.hp = e.max = 500;
+    }
+    ground.y = 365;
+    bat.y = 355;
+    const tower = slots[6];
+    tower.type = "ballista";
+    step(0.01);
+    check(
+      bullets[0].target === bat && bullets[0].dmg === 72,
+      "air priority and damage",
+    );
+    render();
+    bullets = [];
+    tower.type = "cannon";
+    tower.cd = 0;
+    step(0.01);
+    check(bullets[0].target === ground, "ground targeting");
+    bullets[0].x = ground.x;
+    bullets[0].y = ground.y;
+    step(0.01);
+    check(ground.hp < 500 && bat.hp === 500, "air ignores splash");
+    tower.type = "storm";
+    tower.cd = 0;
+    const beforeStorm = ground.hp;
+    step(0.01);
+    render();
+    check(
+      bat.hp < 500 && wyvern.hp < 500 && ground.hp < beforeStorm,
+      "mixed chain",
+    );
+    reset();
     result.textContent = "PASS";
   } catch (error) {
     result.textContent = error.stack;

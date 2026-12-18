@@ -7,8 +7,27 @@ const $ = (id) => document.getElementById(id),
   rnd = (a, b) => a + Math.random() * (b - a),
   clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const types = {
+  ballista: {
+    name: "Ballista",
+    cost: 100,
+    range: 190,
+    rate: 1.12,
+    dmg: 36,
+    color: "#9affcd",
+    hint: "Air first · 2× vs air",
+  },
+  storm: {
+    name: "Storm",
+    cost: 115,
+    range: 126,
+    rate: 1.1,
+    dmg: 21,
+    color: "#ebb1ff",
+    hint: "Chain · 3 targets",
+  },
   arrow: {
     name: "Archer",
+    hint: "Rapid fire · Air + land",
     cost: 50,
     range: 150,
     rate: 0.45,
@@ -17,6 +36,7 @@ const types = {
   },
   cannon: {
     name: "Cannon",
+    hint: "Ground splash only",
     cost: 85,
     range: 155,
     rate: 1.37,
@@ -25,6 +45,7 @@ const types = {
   },
   frost: {
     name: "Frost",
+    hint: "Slow · Air + land",
     cost: 65,
     range: 130,
     rate: 0.83,
@@ -76,6 +97,8 @@ const positions = [
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const deck = [
+  ["ballista", "Dragonbane", "Ballistas deal 25% more damage."],
+  ["storm", "Thunderhead", "Storm strikes deal 25% more damage."],
   ["arrow", "Steel Tips", "Archers deal 25% more damage."],
   ["cannon", "Powder Kegs", "Cannons deal 25% more damage."],
   ["frost", "Icy Wind", "Frost slows enemies for 1 extra second."],
@@ -106,6 +129,8 @@ function offer(unlocked) {
     " gold · Choose one card";
   if (unlocked)
     $("reward").textContent += " · " + unlocked.name + " banner unlocked!";
+  if (wave === 2)
+    $("reward").textContent += " · Bats incoming! Ballistas prioritize air.";
   if (wave === 5)
     $("reward").textContent += " · Next wave: Frost disables shields.";
   for (let i = 0; i < 3; i++) {
@@ -189,7 +214,7 @@ function choose(type) {
   document
     .querySelectorAll("[data-type]")
     .forEach((b) => b.classList.toggle("active", b.dataset.type === type));
-  $("selection").textContent = types[type].name + " selected";
+  $("selection").textContent = types[type].hint;
 }
 document
   .querySelectorAll("[data-type]")
@@ -379,6 +404,8 @@ function damage(e, dmg, color) {
 }
 
 const units = {
+  bat: { air: true, hp: 15, v: 48, gold: 3, hit: 4 },
+  wyvern: { air: true, hp: 54, v: 34, gold: 6, hit: 10 },
   guard: { hp: 42, v: 26, gold: 4, hit: 9 },
   raider: { hp: 26, v: 31, gold: 2, hit: 5 },
   runner: { hp: 16, v: 53, gold: 2, hit: 4 },
@@ -391,15 +418,19 @@ function spawn() {
   const lane = boss ? 1 : spawned % 3;
   const kind = boss
     ? "boss"
-    : wave >= 6 && spawned % 7 === 1
-      ? "guard"
-      : wave > 1 && spawned % 9 === 0
-        ? "brute"
-        : spawned % 10 >= 7
-          ? "swarm"
-          : spawned % 5 === 2
-            ? "runner"
-            : "raider";
+    : wave >= 7 && spawned % 17 === 5
+      ? "wyvern"
+      : wave >= 3 && spawned % 8 === 3
+        ? "bat"
+        : wave >= 6 && spawned % 7 === 1
+          ? "guard"
+          : wave > 1 && spawned % 9 === 0
+            ? "brute"
+            : spawned % 10 >= 7
+              ? "swarm"
+              : spawned % 5 === 2
+                ? "runner"
+                : "raider";
   const unit = units[kind],
     health = Math.round(
       unit.hp *
@@ -411,6 +442,7 @@ function spawn() {
     off = rnd(-17, 17);
   enemies.push({
     kind,
+    air: !!unit.air,
     x: [65, 210, 355][lane] + off,
     y: 48,
     hp: health,
@@ -497,9 +529,45 @@ function impact(e, p) {
   const armor = e.kind === "guard" && e.slow <= 0 ? 0.5 : 1;
   damage(
     e,
-    armor * p.dmg * (e.slow > 0 ? 1 + 0.5 * (perks.shatter || 0) : 1),
+    armor *
+      p.dmg *
+      (e.slow > 0 && p.type !== "ballista"
+        ? 1 + 0.5 * (perks.shatter || 0)
+        : 1),
     p.color,
   );
+}
+function chainLightning(tower, first, dmg, color) {
+  const hit = [];
+  let from = tower,
+    target = first;
+  while (target && hit.length < 3) {
+    hit.push(target);
+    bullets.push({
+      type: "beam",
+      x: from.x,
+      y: from.y - 9,
+      tx: target.x,
+      ty: target.y - 9,
+      life: 0.2,
+      max: 0.2,
+      color,
+    });
+    damage(target, dmg, color);
+    dmg *= 0.8;
+    from = target;
+    target = null;
+    let reach = 82;
+    for (const e of enemies) {
+      if (e.dead || hit.includes(e)) continue;
+      const d = Math.hypot(from.x - e.x, from.y - e.y);
+      if (d < reach) {
+        reach = d;
+        target = e;
+      }
+    }
+  }
+  tone(385, 0.12, 0.035, "sawtooth");
 }
 function step(dt) {
   clock += dt;
@@ -524,7 +592,9 @@ function step(dt) {
     }
     e.y += e.v * dt * (e.slow > 0 ? 0.48 : 1);
     const sx = [65, 210, 355][e.lane],
-      mix = clamp((e.y - 145) / 300, 0, 1);
+      mix = e.air
+        ? clamp((e.y - 48) / 395, 0, 1)
+        : clamp((e.y - 145) / 300, 0, 1);
     const desired =
       sx * (1 - mix) +
       210 * mix +
@@ -549,16 +619,22 @@ function step(dt) {
     if (!s.type) continue;
     s.kick = Math.max(0, s.kick - dt * 12);
     s.cd -= dt;
-    let t = types[s.type],
-      target = null;
-    for (const e of enemies)
+    if (s.cd > 0) continue;
+    const t = types[s.type];
+    let target = null,
+      priority = -Infinity;
+    for (const e of enemies) {
+      if (e.dead || (s.type === "cannon" && e.air)) continue;
+      const score = e.y + (s.type === "ballista" && e.air ? H : 0);
       if (
-        !e.dead &&
-        Math.hypot(e.x - s.x, e.y - s.y) < t.range + s.level * 6 &&
-        (!target || e.y > target.y)
-      )
+        score > priority &&
+        Math.hypot(e.x - s.x, e.y - s.y) < t.range + s.level * 6
+      ) {
         target = e;
-    if (s.cd <= 0 && target) {
+        priority = score;
+      }
+    }
+    if (target) {
       s.cd =
         t.rate /
         (s.type === "arrow" ? banner.speed || 1 : 1) /
@@ -570,7 +646,9 @@ function step(dt) {
         t.dmg *
         (s.type === "frost" ? 1 : 1 + 0.25 * (perks[s.type] || 0)) *
         (1 + 0.57 * (s.level - 1));
-      if (s.type === "frost") {
+      if (s.type === "ballista" && target.air) dmg *= 2;
+      if (s.type === "storm") chainLightning(s, target, dmg, t.color);
+      else if (s.type === "frost") {
         target.slow = 2.3 + (perks.frost || 0);
         if (banner.radius) {
           for (const e of enemies) {
@@ -602,7 +680,7 @@ function step(dt) {
           dmg,
           type: s.type,
           color: t.color,
-          v: s.type === "arrow" ? 460 : 270,
+          v: s.type === "ballista" ? 600 : s.type === "arrow" ? 460 : 270,
         });
       }
     }
@@ -630,7 +708,8 @@ function step(dt) {
         burst(x, y, "#ffae65", 22, 105);
         shake = Math.max(shake, 3);
         for (const e of enemies)
-          if (!e.dead && Math.hypot(e.x - x, e.y - y) < radius) impact(e, p);
+          if (!e.dead && !e.air && Math.hypot(e.x - x, e.y - y) < radius)
+            impact(e, p);
         tone(95, 0.1, 0.045);
       } else {
         impact(p.target, p);
