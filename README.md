@@ -5,8 +5,12 @@ Original mobile-first medieval tower-defense game. Build a fortress, survive ene
 ## Private playtest (v0.1)
 [Open the private Sites playtest](https://hold-the-crown-siege.dancingtune32.chatgpt.site) (ChatGPT sign-in may be required).
 
-## Play v0.6
+## Play v0.7
 [Public GitHub Pages playtest](https://tbsolli.github.io/hold-the-crown/)
+
+Tap a built tower to pause the action and inspect its current and next models, damage per hit, shots per second and range. Upgrades cost 60, 95, 150 and 235 gold. At levels 3 and 5 archers gain a second arrow, cannons expand their blast, frost chills an area, ballistas increase their air multiplier and storms chain to more targets. Tap Sell twice to recover 75% of the actual build and upgrade spend, rounded down. The starting archer is free.
+
+Open **Top DMG** on the reward screen or **DMG** on the battlefield to see the latest wave. Site numbers match the labels between waves. Sold towers and their in-flight shots retain their own rows. Values are rounded after summing actual health lost, excluding overkill, Meteor and heroes. Restarting clears the report.
 
 Tap **Maps** before a wave to preview Kingswood (three lanes), Frostpass (an early merge) or Cinder Rift (crossing paths). Changing battlefields starts a fresh run. Clear wave 5 in a single run on each battlefield to unlock the next. Frostpass grants enemies 15% extra health and Cinder Rift grants 30%. You can continue your current run after unlocking a map.
 
@@ -29,7 +33,7 @@ For each Pages release, increment the numeric data-build in index.html and match
 Bats fly straight toward the keep from wave 3, followed by tougher wyverns from wave 7. Cannons only hit ground enemies. Ballistas prioritize flyers and deal double damage to them. Storm lightning jumps up to twice within 82 units per jump, losing 20% damage each time. Archers, Frost and Meteor can hit both groups.
 
 ## Play locally
-Serve the entire `dist/` directory. Keep index.html, combat.js, maps.js, campaign.js, banners.js, update.js and render.js together for deployment after review. No dependencies or build step.
+Serve the entire `dist/` directory. Keep index.html and all its sibling JavaScript files together for deployment after review. No dependencies or build step.
 
 ```sh
 python3 -m http.server 8000 --directory dist
@@ -65,7 +69,7 @@ Every fifth wave the Storm King stops to prepare a strike worth 20 fortress heal
 Run from the repository root on a fresh local origin to isolate the test record.
 
 ```sh
-node --check dist/campaign.js && node --check dist/maps.js && node --check dist/combat.js && node --check dist/update.js && node --check dist/banners.js && node --check dist/render.js && node --check tests/gameplay.js
+node --check dist/art.js && node --check dist/workshop.js && node --check dist/campaign.js && node --check dist/maps.js && node --check dist/combat.js && node --check dist/update.js && node --check dist/banners.js && node --check dist/render.js && node --check tests/gameplay.js
 python3 -m http.server 8001
 ```
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="600">
+<html lang="en" data-build="700">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -604,6 +604,199 @@
           font-size: 12px;
         }
       }
+
+      body {
+        background: radial-gradient(
+          ellipse at top,
+          #233650,
+          #101629 65%,
+          #080d18
+        );
+        color: #fff5dd;
+      }
+      .stat,
+      .icon,
+      #update,
+      #record,
+      .panel,
+      .modal,
+      dialog {
+        background: linear-gradient(#29384e, #162134);
+        border-color: #546584;
+        box-shadow:
+          inset 0 1px #ffffff18,
+          0 3px 5px #05081540;
+      }
+      .stat small,
+      .hint {
+        color: #b5c5d9;
+      }
+      .stage {
+        border-color: #b28d51;
+        box-shadow:
+          0 0 0 2px #101421,
+          0 6px 18px #04091288;
+      }
+      .tower {
+        background: linear-gradient(#384967, #1b273e);
+        border-color: #546784;
+      }
+      .tower.active {
+        background: linear-gradient(#895433, #463228);
+        border-color: #ffd478;
+      }
+      .choices .tower {
+        padding: 0 1px 3px;
+      }
+      .choices .tower span,
+      .tower img {
+        height: 32px;
+        line-height: 32px;
+      }
+      .tower img {
+        display: block;
+        filter: drop-shadow(0 2px 1px #0c1026);
+      }
+      @media (max-height: 800px) {
+        .choices .tower span,
+        .tower img {
+          height: 26px;
+          line-height: 26px;
+        }
+      }
+      .primary {
+        background: linear-gradient(#ffe194, #e89c3e);
+        border-color: #ffd67b;
+        border-bottom-color: #924c27;
+      }
+      dialog button,
+      #history,
+      #finalStats {
+        border: 1px solid #62779c;
+        border-radius: 9px;
+        background: linear-gradient(#364867, #21314a);
+        color: #ffe5a2;
+        font-weight: bold;
+        padding: 10px;
+      }
+      #history {
+        position: absolute;
+        bottom: 9px;
+        left: 8px;
+        font-size: 12px;
+      }
+      #finalStats {
+        margin-bottom: 5px;
+      }
+      #workshop button,
+      #summary,
+      #return {
+        text-align: center;
+      }
+      #summary {
+        padding: 8px;
+        font-size: 14px;
+      }
+      #workshop #upgrade {
+        background: linear-gradient(#ffdb8e, #e69c36);
+        color: #311c0d;
+        border-color: #ffce83;
+      }
+      #workshop #sell {
+        color: #ffb5a7;
+        background: #442c3c;
+        border-color: #915561;
+      }
+      #attributes,
+      #ranking {
+        margin: 12px 0;
+      }
+      #attributes div,
+      #ranking div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 5px 0;
+        border-radius: 6px;
+        padding: 8px;
+        background: #101929;
+        color: #d8e2eb;
+        font-size: 14px;
+      }
+      #ranking div {
+        background: linear-gradient(
+          to right,
+          #345274 var(--fill),
+          #111d33 var(--fill)
+        );
+        border-left: 4px solid var(--ink);
+      }
+      #ranking b,
+      #attributes b {
+        color: #ffe39a;
+      }
+      #ranking {
+        max-height: 53dvh;
+        overflow: auto;
+      }
+      #milestones small {
+        text-align: left;
+        color: #c4d3dc;
+      }
+      #towerTitle,
+      #reportTitle {
+        font: bold 21px Georgia;
+      }
+      dialog::backdrop {
+        background: #070c1dcc;
+      }
+      @media (max-height: 650px) {
+        .modal #endIcon {
+          display: none;
+        }
+        .modal h2,
+        .modal p {
+          margin: 4px;
+        }
+        .modal h2 {
+          font-size: 24px;
+        }
+      }
+      h1 {
+        font-size: clamp(15px, 5vw, 24px);
+        white-space: nowrap;
+      }
+      @media (max-width: 365px) {
+        h1 {
+          font-size: 15px;
+        }
+      }
+      #history[hidden] {
+        display: none;
+      }
+
+      #models {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        font-size: 24px;
+        background: radial-gradient(ellipse, #465577, #17243800 72%);
+      }
+      #models img {
+        width: 76px;
+      }
+      #models img:last-child {
+        filter: drop-shadow(0 0 5px #ffe09288);
+      }
+      @media (max-height: 620px) {
+        #models img {
+          width: 54px;
+        }
+        #attributes div {
+          padding: 5px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -612,13 +805,13 @@
         <div>
           <h1>♛ HOLD THE CROWN</h1>
           <div class="version">
-            <button id="update">↻ Update game</button> v0.6
+            <button id="update">↻ Update game</button> v0.7
           </div>
         </div>
         <div class="tools">
           <button class="icon" id="sound" aria-label="Toggle sound">♪</button
           ><button class="icon" id="speed" aria-label="Game speed">1×</button
-          ><button class="icon" id="pause" aria-label="Pause">Ⅱ</button>
+          ><button class="icon" id="pause" aria-label="Pause">II</button>
         </div>
       </header>
       <div class="hud">
@@ -653,13 +846,15 @@
           </div>
           <span id="kills">0 defeated</span>
         </div>
+        <button id="history" hidden>▥ DMG</button>
         <div role="status" class="toast" id="toast"></div>
         <div id="overlay" class="overlay">
           <div class="modal">
             <div style="font-size: 46px" id="endIcon">♛</div>
             <h2 id="endTitle">The fortress fell</h2>
             <p id="endText"></p>
-            <button class="primary" id="restart">Play again</button>
+            <button id="finalStats">Tower damage</button
+            ><button class="primary" id="restart">Play again</button>
           </div>
         </div>
       </div>
@@ -712,10 +907,25 @@
         ><button class="ability" id="meteor">☄️ Meteor</button>
       </div>
       <div class="hint" id="hint">
-        Tap a + to build. Tap a tower to upgrade.
+        Tap a + to build. Tap a tower to upgrade or sell.
       </div>
     </main>
 
+    <dialog id="workshop" aria-labelledby="towerTitle">
+      <strong id="towerTitle"></strong><small id="balance"></small>
+      <div id="models"></div>
+      <div id="attributes"></div>
+      <div id="milestones"></div>
+      <button id="upgrade"></button><button id="sell"></button
+      ><button id="cancelTower">Back</button>
+    </dialog>
+    <dialog id="report" aria-labelledby="reportTitle">
+      <strong id="reportTitle"></strong>
+      <div id="ranking"></div>
+      <small
+        >Actual damage dealt by towers. Hero and Meteor damage excluded.</small
+      ><button id="return">Back</button>
+    </dialog>
     <dialog id="atlas" aria-labelledby="mapTitle">
       <strong id="mapTitle">Choose a battlefield</strong>
       <div id="mapList"></div>
@@ -731,6 +941,7 @@
       <strong id="reward"></strong>
       <div id="victory"></div>
       <div id="airNotice"></div>
+      <button id="summary">Tower damage</button>
       <div id="options"></div>
     </dialog>
     <dialog id="banners" aria-labelledby="bannerTitle">
@@ -738,11 +949,13 @@
       <div id="standards"></div>
       <button id="dismiss">Close</button>
     </dialog>
-    <script src="combat.js?v=600"></script>
-    <script src="maps.js?v=600"></script>
-    <script src="campaign.js?v=600"></script>
-    <script src="banners.js?v=600"></script>
-    <script src="update.js?v=600"></script>
-    <script src="render.js?v=600"></script>
+    <script src="combat.js?v=700"></script>
+    <script src="maps.js?v=700"></script>
+    <script src="campaign.js?v=700"></script>
+    <script src="banners.js?v=700"></script>
+    <script src="update.js?v=700"></script>
+    <script src="workshop.js?v=700"></script>
+    <script src="art.js?v=700"></script>
+    <script src="render.js?v=700"></script>
   </body>
 </html>

@@ -29,7 +29,11 @@
     clickSlot(slots[3]);
     check(gold === 75 && slots[3].type === "cannon", "purchase");
     clickSlot(slots[3]);
+    check(gold === 75 && $("workshop").open, "inspect without spending");
+    $("upgrade").click();
     clickSlot(slots[3]);
+    check($("upgrade").disabled, "upgrade blocked");
+    $("cancelTower").click();
     check(gold === 15 && slots[3].level === 2, "upgrade and insufficient gold");
     $("speed").click();
     $("start").click();
@@ -49,6 +53,13 @@
       new Set([...$("options").children].map((b) => b.textContent)).size === 3,
       "distinct cards",
     );
+    check(
+      lastReport.some((t) => t.dmg > 0),
+      "tower damage recorded",
+    );
+    $("summary").click();
+    check($("report").open && $("ranking").children.length === 2, "report");
+    $("return").click();
     $("options").firstChild.click();
     check(
       Object.keys(perks).length === 1 && !$("cards").open,
@@ -329,6 +340,35 @@
     else localStorage.removeItem("htc-hero");
     field = original;
     reset();
+    reset();
+    choose("arrow");
+    clickSlot(slots[0]);
+    clickSlot(slots[0]);
+    $("upgrade").click();
+    $("start").click();
+    const old = slots[0].log;
+    clickSlot(slots[0]);
+    $("sell").click();
+    check(gold === 50 && slots[0].type, "sell confirmation");
+    $("sell").click();
+    check(gold === 132 && !slots[0].type, "sell with upgrades");
+    clickSlot(slots[0]);
+    spawn();
+    const remainingLife = enemies[0].hp;
+    impact(enemies[0], { type: "arrow", log: old, dmg: 10000, color: "white" });
+    check(
+      old.dmg === remainingLife && slots[0].log.dmg === 0,
+      "overkill and sold projectile",
+    );
+    finishTally();
+    check(lastReport[0].sold && lastReport.length === 3, "sold and rebuilt");
+    reset();
+    check(!lastReport.length && slots[6].spent === 0, "restart clears damage");
+    for (const type in types) {
+      const first = stats(type, 1),
+        max = stats(type, 5);
+      check(max.dmg > first.dmg && max.delay < first.delay, "upgrade scaling");
+    }
     result.textContent = "PASS";
   } catch (error) {
     result.textContent = error.stack;

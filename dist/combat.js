@@ -172,6 +172,11 @@ function reset() {
     kick: 0,
   }));
   slots[6] = { ...slots[6], type: "arrow", level: 1 };
+  waveTowers = [];
+  lastReport = [];
+  reportWave = 0;
+  $("history").hidden = true;
+  registerTower(slots[6], 0);
   enemies = [];
   bullets = [];
   particles = [];
@@ -198,7 +203,7 @@ function reset() {
   last = 0;
   $("overlay").classList.remove("show");
   $("speed").textContent = "1×";
-  $("pause").textContent = "Ⅱ";
+  $("pause").textContent = "II";
   $("pause").setAttribute("aria-label", "Pause");
   choose("arrow");
   updateHUD();
@@ -252,7 +257,7 @@ $("speed").onclick = () => {
 $("pause").onclick = () => {
   if (ended) return;
   paused = !paused;
-  $("pause").textContent = paused ? "▶" : "Ⅱ";
+  $("pause").textContent = paused ? "▶" : "II";
   $("pause").setAttribute("aria-label", paused ? "Resume" : "Pause");
   if (paused) toast("PAUSED");
 };
@@ -260,11 +265,12 @@ $("start").onclick = () => {
   if (!active && !ended) {
     if (paused) {
       paused = false;
-      $("pause").textContent = "Ⅱ";
+      $("pause").textContent = "II";
     }
     spent = false;
     rally = 0;
     active = true;
+    beginTally();
     waveKills = 0;
     spawned = 0;
     total = waveSize(wave);
@@ -286,22 +292,8 @@ C.addEventListener("pointerdown", (e) => {
     y = ((e.clientY - b.top) * H) / b.height;
   const s = slots.find((t) => Math.hypot(t.x - x, t.y - y) < 28);
   if (!s) return;
-  if (s.type) {
-    if (s.level >= 5) {
-      toast("Max level");
-      return;
-    }
-    const cost = 35 + 25 * s.level;
-    if (gold < cost) {
-      toast("Requires " + cost + " gold");
-      return;
-    }
-    gold -= cost;
-    s.level++;
-    burst(s.x, s.y, "#ffe6a0", 20, 70);
-    ring(s.x, s.y, "#ffe8a6", 43);
-    toast(types[s.type].name + " · Level " + s.level);
-  } else {
+  if (s.type) return inspectTower(s);
+  {
     const t = types[selected];
     if (gold < t.cost) {
       toast("Not enough gold");
@@ -310,6 +302,7 @@ C.addEventListener("pointerdown", (e) => {
     gold -= t.cost;
     s.type = selected;
     s.level = 1;
+    registerTower(s, t.cost);
     s.cd = 0.1;
     burst(s.x, s.y, t.color, 20, 55);
     ring(s.x, s.y, t.color, 35);
@@ -380,8 +373,9 @@ function float(x, y, t, c) {
   if (floats.length >= 18) floats.shift();
   floats.push({ x, y, t, c, life: 0.72 });
 }
-function damage(e, dmg, color) {
+function damage(e, dmg, color, log) {
   if (e.dead) return;
+  if (log) log.dmg += Math.min(e.hp, dmg);
   e.hp -= dmg;
   e.flash = 0.12;
   burst(e.x, e.y, color, 4, 45);
@@ -536,6 +530,7 @@ function updateHUD() {
     cooldown > 0 ? "☄️ " + Math.ceil(cooldown) + " s" : "☄️ Meteor";
 }
 function end() {
+  finishTally();
   ended = true;
   active = false;
   if (wave - 1 > best) {
@@ -564,13 +559,14 @@ function impact(e, p) {
         ? 1 + 0.5 * (perks.shatter || 0)
         : 1),
     p.color,
+    p.log,
   );
 }
-function chainLightning(tower, first, dmg, color) {
+function chainLightning(tower, first, dmg, color, limit) {
   const hit = [];
   let from = tower,
     target = first;
-  while (target && hit.length < 3) {
+  while (target && hit.length < limit) {
     hit.push(target);
     bullets.push({
       type: "beam",
@@ -582,7 +578,7 @@ function chainLightning(tower, first, dmg, color) {
       max: 0.2,
       color,
     });
-    damage(target, dmg, color);
+    damage(target, dmg, color, tower.log);
     dmg *= 0.8;
     from = target;
     target = null;
@@ -663,33 +659,26 @@ function step(dt) {
       }
     }
     if (target) {
-      s.cd =
-        t.rate /
-        (s.type === "arrow" ? banner.speed || 1 : 1) /
-        (1 + 0.12 * (perks.haste || 0)) /
-        Math.pow(1.08, s.level - 1);
+      const power = stats(s.type, s.level);
+      s.cd = power.delay;
       s.angle = Math.atan2(target.y - s.y, target.x - s.x);
       s.kick = 1;
-      let dmg =
-        t.dmg *
-        (s.type === "frost" ? 1 : 1 + 0.25 * (perks[s.type] || 0)) *
-        (1 + 0.57 * (s.level - 1));
-      if (s.type === "ballista" && target.air) dmg *= 2;
-      if (s.type === "storm") chainLightning(s, target, dmg, t.color);
+      const dmg =
+        power.dmg * (s.type === "ballista" && target.air ? power.air : 1);
+      if (s.type === "storm")
+        chainLightning(s, target, dmg, t.color, power.chain);
       else if (s.type === "frost") {
-        target.slow = Math.max(target.slow, 2.3 + (perks.frost || 0));
-        if (banner.radius) {
-          for (const e of enemies) {
+        target.slow = Math.max(target.slow, power.slow);
+        if (power.chill)
+          for (const e of enemies)
             if (
               !e.dead &&
-              Math.hypot(e.x - target.x, e.y - target.y) <= banner.radius
+              Math.hypot(e.x - target.x, e.y - target.y) <= power.chill
             )
-              e.slow = Math.max(e.slow, target.slow);
-          }
-        }
+              e.slow = Math.max(e.slow, power.slow);
         tone(1050, 0.14, 0.018, "sine");
-        damage(target, dmg, t.color);
-        ring(target.x, target.y, t.color, banner.radius || 23);
+        damage(target, dmg, t.color, s.log);
+        ring(target.x, target.y, t.color, power.chill || 23);
         bullets.push({
           x: s.x,
           y: s.y - 9,
@@ -701,7 +690,27 @@ function step(dt) {
           color: t.color,
         });
       } else {
+        if (s.type === "arrow" && power.second) {
+          const other = enemies.find(
+            (e) =>
+              !e.dead &&
+              e !== target &&
+              Math.hypot(e.x - s.x, e.y - s.y) < power.range,
+          );
+          bullets.push({
+            x: s.x + 10,
+            y: s.y - 10,
+            target: other || target,
+            dmg: dmg * power.second,
+            log: s.log,
+            type: s.type,
+            color: t.color,
+            v: 410,
+          });
+        }
         bullets.push({
+          log: s.log,
+          radius: power.radius,
           x: s.x,
           y: s.y - 10,
           target,
@@ -731,7 +740,7 @@ function step(dt) {
       if (p.type === "cannon") {
         let x = p.target.x,
           y = p.target.y;
-        const radius = banner.splash || 47;
+        const radius = p.radius || banner.splash || 47;
         ring(x, y, "#fff6ae", 26);
         ring(x, y, "#ffad5c", radius);
         burst(x, y, "#ffae65", 22, 105);
@@ -777,6 +786,7 @@ function step(dt) {
     hp = Math.min(100, hp + 5 + (banner.repair || 0));
     $("victory").textContent = recordClear();
     updateCampaign();
+    finishTally();
     offer(unlocked);
     wave++;
     combo = 0;
