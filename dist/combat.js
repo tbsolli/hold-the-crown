@@ -203,8 +203,7 @@ function reset() {
   last = 0;
   $("overlay").classList.remove("show");
   $("speed").textContent = "1×";
-  $("pause").textContent = "II";
-  $("pause").setAttribute("aria-label", "Pause");
+  $("menu").close();
   choose("arrow");
   updateHUD();
 }
@@ -219,11 +218,14 @@ function choose(type) {
   document
     .querySelectorAll("[data-type]")
     .forEach((b) => b.classList.toggle("active", b.dataset.type === type));
-  $("selection").textContent = types[type].hint;
 }
-document
-  .querySelectorAll("[data-type]")
-  .forEach((b) => (b.onclick = () => choose(b.dataset.type)));
+document.querySelectorAll("[data-type]").forEach(
+  (b) =>
+    (b.onclick = () => {
+      choose(b.dataset.type);
+      toast(types[selected].hint);
+    }),
+);
 function tone(freq, dur = 0.09, vol = 0.035, shape = "triangle") {
   if (!sound) return;
   try {
@@ -246,7 +248,8 @@ function tone(freq, dur = 0.09, vol = 0.035, shape = "triangle") {
 }
 $("sound").onclick = () => {
   sound = !sound;
-  $("sound").textContent = sound ? "♫" : "♪";
+  $("sound").textContent = sound ? "Sound on" : "Sound off";
+  $("sound").setAttribute("aria-pressed", sound);
   $("sound").style.borderColor = sound ? "#ffce73" : "";
   if (sound) tone(550, 0.1);
 };
@@ -254,19 +257,40 @@ $("speed").onclick = () => {
   speed = speed === 1 ? 2 : 1;
   $("speed").textContent = speed + "×";
 };
+function resumeGame() {
+  $("menu").close();
+  paused = false;
+  updateSkill();
+}
 $("pause").onclick = () => {
   if (ended) return;
-  paused = !paused;
-  $("pause").textContent = paused ? "▶" : "II";
-  $("pause").setAttribute("aria-label", paused ? "Resume" : "Pause");
-  if (paused) toast("PAUSED");
+  if (paused) return resumeGame();
+  paused = true;
+  $("resume").textContent = active ? "Resume wave" : "Return to game";
+  $("menu").showModal();
 };
-$("start").onclick = () => {
-  if (!active && !ended) {
-    if (paused) {
-      paused = false;
-      $("pause").textContent = "II";
+$("resume").onclick = resumeGame;
+$("menu").oncancel = resumeGame;
+
+if (document.fullscreenEnabled) {
+  $("fullscreen").hidden = false;
+  document.addEventListener("fullscreenchange", () => {
+    $("fullscreen").textContent = document.fullscreenElement
+      ? "Exit full screen"
+      : "Full screen";
+  });
+  $("fullscreen").onclick = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      $("menuStatus").textContent =
+        "Full screen is unavailable in this browser.";
     }
+  };
+}
+$("start").onclick = () => {
+  if (!active && !ended && !paused) {
     spent = false;
     rally = 0;
     active = true;
@@ -499,9 +523,15 @@ function updateHUD() {
   $("gold").textContent = gold;
   $("wave").textContent = wave;
   $("kills").textContent = kills + " defeated";
-  $("record").textContent = "⚑ " + banner.name + " · Best " + best;
+  $("record").textContent = "Banners · " + banner.name + " · Best " + best;
   $("record").style.color = banner.color;
-  $("record").disabled = active || ended;
+  $("record").disabled =
+    $("mapButton").disabled =
+    $("heroPicker").disabled =
+      active || ended;
+  $("locked").hidden = !active;
+  $("start").hidden = active || ended;
+  $("meteor").hidden = !active;
   updateSkill();
   $("record").setAttribute(
     "aria-label",

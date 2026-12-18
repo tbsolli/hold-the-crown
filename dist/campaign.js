@@ -107,7 +107,6 @@ function updateCampaign() {
 }
 function updateSkill() {
   const show = !!hero && active;
-  $("record").hidden = show;
   $("skill").hidden = !show;
   if (!show) return;
   $("skill").textContent =

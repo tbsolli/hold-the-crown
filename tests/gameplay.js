@@ -35,13 +35,23 @@
     check($("upgrade").disabled, "upgrade blocked");
     $("cancelTower").click();
     check(gold === 15 && slots[3].level === 2, "upgrade and insufficient gold");
+    check(!$("start").hidden && $("meteor").hidden, "planning controls");
+    $("pause").click();
+    check($("menu").open && !$("mapButton").disabled, "planning menu");
+    $("resume").click();
     $("speed").click();
     $("start").click();
     $("pause").click();
+    check(
+      $("menu").open && $("mapButton").disabled && $("heroPicker").disabled,
+      "combat menu",
+    );
+    check($("start").hidden && !$("meteor").hidden, "combat controls");
     const before = clock;
     frame(200);
     check(clock === before && paused && speed === 2, "pause");
-    $("pause").click();
+    $("resume").click();
+    check(!$("menu").open, "resume closes menu");
     frame(240);
     check(Math.abs(clock - before - 0.08) < 0.001, "resume at double speed");
     for (let i = 0; i < 2400 && active; i++) step(1 / 60);

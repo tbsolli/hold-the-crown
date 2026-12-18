@@ -99,3 +99,9 @@ done
 ```
 
 Only the WebP files are needed in the static build. Serve the repository root to open /dist/ and /tests/.
+
+### Full-screen controls (build 702)
+
+The game fills the available viewport and respects device safe areas. In landscape the controls move beside the map. The menu pauses the wave and contains audio, full screen (when supported), update checks and the previous tower report. Choose maps, heroes and banners between waves. The start button gives way to Meteor and any unlocked hero ability during combat.
+
+Browser chrome may remain visible on devices without the Fullscreen API. Tested in Chromium with simulated touch and portrait and landscape viewports. Physical iOS testing is still pending.

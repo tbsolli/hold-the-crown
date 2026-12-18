@@ -40,6 +40,8 @@ context.setTransform(2, 0, 0, 2, 40, 40);
 function paintTerrain() {
   g = context;
   landscape();
+  document.body.style.backgroundImage =
+    "url(" + dusk["map" + maps.indexOf(field)].src + ")";
 
   cachedBanner = banner;
   g = C.getContext("2d");
@@ -164,13 +166,6 @@ function render() {
       64,
     );
     rect(65, 74, (290 * boss.hp) / boss.max, 4, "#ffc452");
-  }
-  if (paused && !ended) {
-    rect(0, 0, W, H, "#0d1a1477");
-    g.font = "bold 30px Georgia";
-    g.textAlign = "center";
-    g.fillStyle = "#ffe4a5";
-    g.fillText("PAUSED", 210, 265);
   }
 }
 let hudClock = 0;
