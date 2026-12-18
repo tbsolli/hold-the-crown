@@ -223,6 +223,45 @@
       "mixed chain",
     );
     reset();
+    const original = field;
+    for (const map of maps) {
+      field = map;
+      reset();
+      check(slots.length === 7 && slots[0].x === map.sites[0][0], "map sites");
+      for (let i = 0; i < map.lanes.length; i++) spawn();
+      slots[6].type = null;
+      for (let j = 0; j < 235; j++) {
+        step(0.05);
+        for (const e of enemies)
+          check(
+            Math.abs(e.x - laneX(map.lanes[e.lane], e.y)) < 24,
+            "road alignment",
+          );
+      }
+      for (const level of [1, 2, 3, 5, 6, 7, 10, 20]) {
+        reset();
+        wave = level;
+        updateHUD();
+        check(
+          $("forecast").classList.contains("air") === level >= 3,
+          "pre-wave alert",
+        );
+        $("start").click();
+        while (spawned < total) spawn();
+        const warning = $("forecast").textContent;
+        for (const kind of ["bat", "wyvern"]) {
+          const count = enemies.filter((e) => e.kind === kind).length;
+          check(
+            count
+              ? warning.includes(count + " " + kind)
+              : !warning.includes(kind),
+            "accurate air count",
+          );
+        }
+      }
+    }
+    field = original;
+    reset();
     result.textContent = "PASS";
   } catch (error) {
     result.textContent = error.stack;

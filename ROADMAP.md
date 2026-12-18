@@ -27,9 +27,14 @@
 - [x] Bats and wyverns with aerial paths and ground attack immunity
 - [x] In-game update check with confirmation before restarting
 
+## v0.5 — Frontiers (in review)
+- [x] Three selectable battlefields with distinct roads, terrain and build sites
+- [x] Map previews, local selection and confirmation before abandoning a run
+- [x] Air counts on reward cards and before every affected wave
+
 ## Later — Fortress progression
 - [ ] Hero commanders, unique active abilities and synergies
-- [ ] New maps, terrains and enemy archetypes
+- [ ] More enemy archetypes and map-specific challenges
 - [ ] Fortress building and resource production; keep menus and waiting to a minimum
 
 ## Principles
