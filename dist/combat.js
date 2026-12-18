@@ -149,16 +149,19 @@ function offer(unlocked) {
       }
       $("cards").close();
       updateHUD();
-      toast(unlocked ? "Tap the flag to equip " + unlocked.name : title);
+      toast(unlocked ? "Menu · Banners · " + unlocked.name : title);
     };
     $("options").append(button);
   }
+  const next = maps[maps.indexOf(field) + 1];
+  $("advance").hidden = wave < milestone || !next;
+  $("advance").textContent = next ? "Start new run · " + next.name : "";
+  $("advance").onclick = () => selectMap(next, 0);
   $("cards").showModal();
 }
 function reset() {
   spent = false;
   rally = 0;
-  updateCampaign();
   $("toast").classList.remove("show");
   perks = {};
   $("cards").close();
@@ -177,14 +180,16 @@ function reset() {
   reportWave = 0;
   $("history").hidden = true;
   registerTower(slots[6], 0);
+  fallen = [];
   enemies = [];
   bullets = [];
   particles = [];
   rings = [];
   floats = [];
-  gold = 160;
+  gold = 160 + (relic(3) ? 15 : 0) + (relic(7) ? 10 : 0) + (relic(9) ? 25 : 0);
   hp = 100;
   wave = 1;
+  updateCampaign();
   kills = 0;
   waveKills = 0;
   spawned = 0;
@@ -203,8 +208,7 @@ function reset() {
   last = 0;
   $("overlay").classList.remove("show");
   $("speed").textContent = "1×";
-  $("pause").textContent = "II";
-  $("pause").setAttribute("aria-label", "Pause");
+  $("menu").close();
   choose("arrow");
   updateHUD();
 }
@@ -219,11 +223,14 @@ function choose(type) {
   document
     .querySelectorAll("[data-type]")
     .forEach((b) => b.classList.toggle("active", b.dataset.type === type));
-  $("selection").textContent = types[type].hint;
 }
-document
-  .querySelectorAll("[data-type]")
-  .forEach((b) => (b.onclick = () => choose(b.dataset.type)));
+document.querySelectorAll("[data-type]").forEach(
+  (b) =>
+    (b.onclick = () => {
+      choose(b.dataset.type);
+      toast(types[selected].hint);
+    }),
+);
 function tone(freq, dur = 0.09, vol = 0.035, shape = "triangle") {
   if (!sound) return;
   try {
@@ -246,7 +253,8 @@ function tone(freq, dur = 0.09, vol = 0.035, shape = "triangle") {
 }
 $("sound").onclick = () => {
   sound = !sound;
-  $("sound").textContent = sound ? "♫" : "♪";
+  $("sound").textContent = sound ? "Sound on" : "Sound off";
+  $("sound").setAttribute("aria-pressed", sound);
   $("sound").style.borderColor = sound ? "#ffce73" : "";
   if (sound) tone(550, 0.1);
 };
@@ -254,22 +262,45 @@ $("speed").onclick = () => {
   speed = speed === 1 ? 2 : 1;
   $("speed").textContent = speed + "×";
 };
+function resumeGame() {
+  $("menu").close();
+  paused = false;
+  updateSkill();
+}
 $("pause").onclick = () => {
   if (ended) return;
-  paused = !paused;
-  $("pause").textContent = paused ? "▶" : "II";
-  $("pause").setAttribute("aria-label", paused ? "Resume" : "Pause");
-  if (paused) toast("PAUSED");
+  if (paused) return resumeGame();
+  paused = true;
+  $("resume").textContent = active ? "Resume wave" : "Return to game";
+  $("menu").showModal();
 };
-$("start").onclick = () => {
-  if (!active && !ended) {
-    if (paused) {
-      paused = false;
-      $("pause").textContent = "II";
+$("resume").onclick = resumeGame;
+$("menu").oncancel = resumeGame;
+
+if (document.fullscreenEnabled) {
+  $("fullscreen").hidden = false;
+  document.addEventListener("fullscreenchange", () => {
+    $("fullscreen").textContent = document.fullscreenElement
+      ? "Exit full screen"
+      : "Full screen";
+  });
+  $("fullscreen").onclick = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      $("menuStatus").textContent =
+        "Full screen is unavailable in this browser.";
     }
+  };
+}
+$("start").onclick = () => {
+  if (!active && !ended && !paused) {
     spent = false;
     rally = 0;
     active = true;
+    fallen = [];
+    revivals = 0;
     beginTally();
     waveKills = 0;
     spawned = 0;
@@ -278,7 +309,7 @@ $("start").onclick = () => {
     tone(230, 0.22, 0.05);
     toast(
       wave % 5 === 0
-        ? "Save Meteor for the king’s strike!"
+        ? "Interrupt " + ruler()[0] + " with Meteor!"
         : "WAVE " + wave + "!",
     );
     updateHUD();
@@ -337,7 +368,7 @@ $("meteor").onclick = () => {
     }
   let x = target.x,
     y = target.y;
-  cooldown = 20;
+  cooldown = relic(8) ? 18 : 20;
   shake = 14;
   ring(x, y, "#ffa34c", 113);
   ring(x, y, "#fff2b0", 85);
@@ -345,7 +376,13 @@ $("meteor").onclick = () => {
   burst(x, y, "#ffe68e", 45, 140);
   for (const e of [...enemies])
     if (Math.hypot(e.x - x, e.y - y) < 110)
-      damage(e, (110 + wave * 8) * (1 + 0.35 * (perks.fire || 0)), "#ffbc6a");
+      damage(
+        e,
+        (110 + wave * 8) *
+          (relic(5) ? 1.1 : 1) *
+          (1 + 0.35 * (perks.fire || 0)),
+        "#ffbc6a",
+      );
   tone(65, 0.5, 0.17, "sawtooth");
   toast(boss ? "Strike interrupted!" : "METEOR!");
   updateHUD();
@@ -375,7 +412,11 @@ function float(x, y, t, c) {
 }
 function damage(e, dmg, color, log) {
   if (e.dead) return;
-  if (log) log.dmg += Math.min(e.hp, dmg);
+  if (log) {
+    const actual = Math.min(e.hp, dmg);
+    log.dmg += actual;
+    log.total += actual;
+  }
   e.hp -= dmg;
   e.flash = 0.12;
   burst(e.x, e.y, color, 4, 45);
@@ -385,9 +426,15 @@ function damage(e, dmg, color, log) {
     kills++;
     combo++;
     comboT = 1.05;
-    let reward = units[e.kind].gold;
+    if (
+      !e.raised &&
+      !e.air &&
+      ["raider", "runner", "brute", "swarm", "guard"].includes(e.kind)
+    )
+      fallen.push(e);
+    let reward = e.raised ? 0 : units[e.kind].gold;
     gold += reward;
-    float(e.x, e.y, "+" + reward + "G", "#ffe48b");
+    if (reward) float(e.x, e.y, "+" + reward + "G", "#ffe48b");
     burst(e.x, e.y, "#e9bb67", 12, 85);
     burst(e.x, e.y, "#bd8e72", 7, 55);
     if (combo >= 5 && combo % 5 === 0) {
@@ -399,7 +446,20 @@ function damage(e, dmg, color, log) {
   }
 }
 
+let fallen = [],
+  revivals = 0;
+const kings = [
+  ["Storm King", "Deals 20 fortress damage."],
+  ["Frost Queen", "Freezes every tower for 3 seconds."],
+  ["Ash Lord", "Restores 35% of his health and deals 10 fortress damage."],
+];
+function ruler() {
+  return kings[maps.indexOf(field) % 3];
+}
 const units = {
+  healer: { hp: 32, v: 26, gold: 5, hit: 5, model: "raider" },
+  necro: { hp: 48, v: 22, gold: 7, hit: 8, model: "guard" },
+  siege: { hp: 116, v: 17, gold: 9, hit: 22, model: "brute" },
   bat: { air: true, hp: 15, v: 48, gold: 3, hit: 4 },
   wyvern: { air: true, hp: 54, v: 34, gold: 6, hit: 10 },
   guard: { hp: 42, v: 26, gold: 4, hit: 9 },
@@ -412,21 +472,116 @@ const units = {
 const waveSize = (level) => Math.min(150, 26 + level * 8);
 function enemyKind(wave, spawned, total) {
   const boss = wave % 5 === 0 && spawned === Math.floor(total / 3);
-  return boss
-    ? "boss"
-    : wave >= 7 && spawned % 17 === 5
-      ? "wyvern"
-      : wave >= 3 && spawned % 8 === 3
-        ? "bat"
-        : wave >= 6 && spawned % 7 === 1
-          ? "guard"
-          : wave > 1 && spawned % 9 === 0
-            ? "brute"
-            : spawned % 10 >= 7
-              ? "swarm"
-              : spawned % 5 === 2
-                ? "runner"
-                : "raider";
+  if (boss) return "boss";
+  if (wave >= 3 && spawned % 23 === 12) return "healer";
+  if (wave >= 4 && spawned % 29 === 16) return "necro";
+  if (wave >= 5 && spawned % 31 === 22) return "siege";
+  return wave >= 7 && spawned % 17 === 5
+    ? "wyvern"
+    : wave >= 3 && spawned % 8 === 3
+      ? "bat"
+      : wave >= 6 && spawned % 7 === 1
+        ? "guard"
+        : wave > 1 && spawned % 9 === 0
+          ? "brute"
+          : spawned % 10 >= 7
+            ? "swarm"
+            : spawned % 5 === 2
+              ? "runner"
+              : "raider";
+}
+const intel = {
+  healer: "Healer · Restores nearby allies every 3s.",
+  necro: "Necromancer · Revives up to two fallen troops.",
+  siege: "Siege ram · Deals 22 damage at the gate.",
+  bat: "Bats · Flying. Use Ballistas.",
+  wyvern: "Wyverns · Tough flying targets.",
+  guard: "Shield guards · Chill to break armor.",
+  runner: "Runners · Fast ground troops.",
+  brute: "Brutes · Heavy ground troops.",
+  swarm: "Swarm · Weak against splash damage.",
+  raider: "Raiders · Ground troops.",
+};
+$("planning").onclick = () => {
+  const list = $("scouts");
+  list.replaceChildren();
+  $("intelTitle").textContent =
+    field.name + " · " + modes[difficulty] + " · Wave " + wave;
+  const count = waveSize(wave),
+    kinds = {};
+  for (let i = 0; i < count; i++) {
+    const kind = enemyKind(wave, i, count);
+    kinds[kind] = (kinds[kind] || 0) + 1;
+  }
+  for (const kind of [
+    "boss",
+    "bat",
+    "wyvern",
+    "healer",
+    "necro",
+    "siege",
+    "guard",
+    "brute",
+    "runner",
+    "swarm",
+    "raider",
+  ]) {
+    if (!kinds[kind]) continue;
+    const row = document.createElement("div");
+    row.textContent =
+      kinds[kind] +
+      " × " +
+      (kind === "boss"
+        ? ruler().join(" · ") + " Interrupt with Meteor."
+        : intel[kind]);
+    list.append(row);
+  }
+  $("intel").showModal();
+};
+$("closeIntel").onclick = () => $("intel").close();
+function support(e, dt) {
+  e.timer = (e.timer ?? 2) - dt;
+  if (e.timer > 0) return;
+  if (e.kind === "healer") {
+    e.timer = 3;
+    for (const ally of enemies) {
+      if (
+        ally === e ||
+        ally.dead ||
+        ally.hp >= ally.max ||
+        Math.hypot(ally.x - e.x, ally.y - e.y) > 75
+      )
+        continue;
+      ally.hp = Math.min(
+        ally.max,
+        ally.hp + Math.min(ally.max * 0.18, e.max * 0.5),
+      );
+      ring(ally.x, ally.y, "#68ffa1", 17);
+    }
+    ring(e.x, e.y, "#75f6a3", 75);
+  } else if (fallen.length && (e.summons || 0) < 2) {
+    e.timer = 4;
+    e.summons = (e.summons || 0) + 1;
+    const body = fallen.pop();
+    const life = Math.ceil(body.max * 0.45);
+    enemies.push({
+      ...body,
+      x: e.x,
+      y: e.y,
+      lane: e.lane,
+      off: e.off,
+      hp: life,
+      max: life,
+      raised: true,
+      dead: false,
+      root: 0,
+      slow: 0,
+      fire: null,
+      flash: 0,
+    });
+    revivals++;
+    ring(e.x, e.y, "#ce77ff", 38);
+  }
 }
 function airForecast(level) {
   let bats = 0,
@@ -448,10 +603,12 @@ function spawn() {
     health = Math.round(
       unit.hp *
         field.strength *
+        (1 + (factors[difficulty] - 1) * Math.min(1, 0.48 + 0.17 * wave)) *
+        (1 + 0.115 * clamp(wave - 2, 0, 3)) *
         (1 +
           0.12 * wave +
           0.025 * wave ** 2 +
-          0.065 * Math.max(0, wave - 5) ** 2),
+          0.1 * Math.max(0, wave - 5) ** 2),
     ),
     off = rnd(-17, 17);
   enemies.push({
@@ -484,10 +641,24 @@ function charging(e, dt) {
   if (e.windup > 0) {
     e.windup -= dt;
     if (e.windup <= 0) {
-      hp = Math.max(0, hp - 20);
+      const boss = ruler();
+      if (boss === kings[1]) {
+        for (const s of slots)
+          if (s.type) {
+            s.cd = Math.max(3, s.cd);
+            ring(s.x, s.y, "#91eeff", 30);
+          }
+        toast("Towers frozen!");
+      } else if (boss === kings[2]) {
+        e.hp = Math.min(e.max, e.hp + e.max * 0.35);
+        hp = Math.max(0, hp - 10);
+        toast("Ash Lord healed! −10% HP");
+      } else {
+        hp = Math.max(0, hp - 20);
+        toast("Fortress hit! −20% HP");
+      }
       shake = 12;
       ring(210, 465, "#ff6453", 90);
-      toast("Fortress hit! −20% HP");
       if (!hp) end();
     }
     return true;
@@ -499,9 +670,15 @@ function updateHUD() {
   $("gold").textContent = gold;
   $("wave").textContent = wave;
   $("kills").textContent = kills + " defeated";
-  $("record").textContent = "⚑ " + banner.name + " · Best " + best;
+  $("record").textContent = "Banners · " + banner.name + " · Best " + best;
   $("record").style.color = banner.color;
-  $("record").disabled = active || ended;
+  $("record").disabled =
+    $("mapButton").disabled =
+    $("heroPicker").disabled =
+      active || ended;
+  $("locked").hidden = !active;
+  $("start").hidden = active || ended;
+  $("meteor").hidden = !active;
   updateSkill();
   $("record").setAttribute(
     "aria-label",
@@ -516,11 +693,12 @@ function updateHUD() {
     $("forecast").textContent = air ? "⚠ AIR INCOMING\n" + air : "Ground only";
   }
   $("count").textContent = active
-    ? Math.max(0, total - waveKills) + " left"
+    ? Math.max(0, total + revivals - waveKills) + " left"
     : ended
       ? "GAME OVER"
       : "READY";
-  $("progress").style.width = (active ? (waveKills / total) * 100 : 0) + "%";
+  $("progress").style.width =
+    (active ? (waveKills / (total + revivals)) * 100 : 0) + "%";
   $("start").textContent = active
     ? "WAVE " + wave + " IN PROGRESS"
     : "START WAVE " + wave;
@@ -562,6 +740,35 @@ function impact(e, p) {
     p.log,
   );
 }
+function pierce(p) {
+  const { x, y } = p.target,
+    dx = x - p.originX,
+    dy = y - p.originY,
+    len = Math.hypot(dx, dy) || 1;
+  const along = (e) => ((e.x - x) * dx + (e.y - y) * dy) / len;
+  const hits = enemies
+    .filter(
+      (e) =>
+        !e.dead &&
+        e !== p.target &&
+        along(e) > 0 &&
+        along(e) < 155 &&
+        Math.abs((e.x - x) * dy - (e.y - y) * dx) / len < 24,
+    )
+    .sort((a, b) => along(a) - along(b))
+    .slice(0, p.pierce);
+  for (const e of hits) impact(e, { ...p, dmg: p.base * (e.air ? 2 : 1) });
+  bullets.push({
+    type: "beam",
+    x,
+    y,
+    tx: x + (dx * 155) / len,
+    ty: y + (dy * 155) / len,
+    life: 0.14,
+    max: 0.14,
+    color: p.color,
+  });
+}
 function chainLightning(tower, first, dmg, color, limit) {
   const hit = [];
   let from = tower,
@@ -578,6 +785,11 @@ function chainLightning(tower, first, dmg, color, limit) {
       max: 0.2,
       color,
     });
+    if (limit === 1) {
+      ring(target.x, target.y, "#ffe5ff", 37);
+      burst(target.x, target.y, color, 14, 95);
+      tone(114, 0.23, 0.05, "triangle");
+    }
     damage(target, dmg, color, tower.log);
     dmg *= 0.8;
     from = target;
@@ -609,12 +821,25 @@ function step(dt) {
   }
   for (const e of enemies) {
     if (e.dead) continue;
+    if (e.fire) {
+      const f = e.fire;
+      f.timer -= dt;
+      if (f.timer <= 0) {
+        impact(e, f);
+        if (--f.ticks === 0) e.fire = null;
+        else f.timer += 0.42;
+        if (e.dead) continue;
+      }
+    }
+    e.root = Math.max(0, (e.root || 0) - dt);
     e.slow = Math.max(0, e.slow - dt);
     e.flash = Math.max(0, e.flash - dt);
     if (e.kind === "boss" && charging(e, dt)) {
       if (ended) return;
       continue;
     }
+    if (e.root > 0) continue;
+    if (e.kind === "healer" || e.kind === "necro") support(e, dt);
     e.y += e.v * dt * (e.slow > 0 ? 0.48 : 1);
     const route = field.lanes[e.lane];
     const progress = clamp((e.y - 48) / 397, 0, 1);
@@ -645,21 +870,18 @@ function step(dt) {
     s.cd -= dt + Math.min(dt, rally);
     if (s.cd > 0) continue;
     const t = types[s.type];
+    const power = stats(s.type, s.level, s.path);
     let target = null,
       priority = -Infinity;
     for (const e of enemies) {
       if (e.dead || (s.type === "cannon" && e.air)) continue;
       const score = e.y + (s.type === "ballista" && e.air ? H : 0);
-      if (
-        score > priority &&
-        Math.hypot(e.x - s.x, e.y - s.y) < t.range + s.level * 6
-      ) {
+      if (score > priority && Math.hypot(e.x - s.x, e.y - s.y) < power.range) {
         target = e;
         priority = score;
       }
     }
     if (target) {
-      const power = stats(s.type, s.level);
       s.cd = power.delay;
       s.angle = Math.atan2(target.y - s.y, target.x - s.x);
       s.kick = 1;
@@ -668,6 +890,7 @@ function step(dt) {
       if (s.type === "storm")
         chainLightning(s, target, dmg, t.color, power.chain);
       else if (s.type === "frost") {
+        if (power.root && target.kind !== "boss") target.root = power.root;
         target.slow = Math.max(target.slow, power.slow);
         if (power.chill)
           for (const e of enemies)
@@ -690,27 +913,14 @@ function step(dt) {
           color: t.color,
         });
       } else {
-        if (s.type === "arrow" && power.second) {
-          const other = enemies.find(
-            (e) =>
-              !e.dead &&
-              e !== target &&
-              Math.hypot(e.x - s.x, e.y - s.y) < power.range,
-          );
-          bullets.push({
-            x: s.x + 10,
-            y: s.y - 10,
-            target: other || target,
-            dmg: dmg * power.second,
-            log: s.log,
-            type: s.type,
-            color: t.color,
-            v: 410,
-          });
-        }
         bullets.push({
           log: s.log,
           radius: power.radius,
+          burn: power.burn,
+          pierce: power.pierce,
+          originX: s.x,
+          originY: s.y,
+          base: power.dmg,
           x: s.x,
           y: s.y - 10,
           target,
@@ -746,11 +956,23 @@ function step(dt) {
         burst(x, y, "#ffae65", 22, 105);
         shake = Math.max(shake, 3);
         for (const e of enemies)
-          if (!e.dead && !e.air && Math.hypot(e.x - x, e.y - y) < radius)
+          if (!e.dead && !e.air && Math.hypot(e.x - x, e.y - y) < radius) {
             impact(e, p);
-        tone(95, 0.1, 0.045);
+            if (!e.dead && p.burn)
+              e.fire = {
+                timer: 0.42,
+                ticks: 2,
+                log: p.log,
+                type: p.type,
+                color: "#ff7132",
+                dmg: p.dmg * p.burn,
+              };
+          }
+        tone(95, 0.18, 0.06);
+        tone(56, 0.26, 0.035, "triangle");
       } else {
         impact(p.target, p);
+        if (p.pierce) pierce(p);
         tone(650, 0.04, 0.016, "square");
       }
     } else {
@@ -783,12 +1005,12 @@ function step(dt) {
       localStorage.setItem("htc-best", best);
     } catch (e) {}
     gold += 40 + wave * 8;
-    hp = Math.min(100, hp + 5 + (banner.repair || 0));
+    hp = Math.min(100, hp + 5 + (banner.repair || 0) + (relic(4) ? 2 : 0));
     $("victory").textContent = recordClear();
-    updateCampaign();
     finishTally();
     offer(unlocked);
     wave++;
+    updateCampaign();
     combo = 0;
     bullets = [];
     updateHUD();

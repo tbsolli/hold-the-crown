@@ -67,6 +67,151 @@ const maps = [
       [210, 427],
     ],
   },
+  {
+    name: "Amber Vale",
+    strength: 1.36,
+    hint: "Cover the western bottleneck before the fork.",
+    ground: "#424538",
+    road: ["#513c29", "#493722", "#a3855d"],
+    lanes: [
+      [60, 75, 105, 85, 145, 167, 210],
+      [270, 218, 115, 85, 264, 267, 210],
+      [365, 345, 312, 265, 264, 267, 210],
+    ],
+    sites: [
+      [152, 115],
+      [278, 163],
+      [167, 220],
+      [354, 255],
+      [81, 360],
+      [219, 368],
+      [210, 427],
+    ],
+  },
+  {
+    name: "White Gorge",
+    strength: 1.435,
+    hint: "Watch the narrow pass in the east.",
+    ground: "#424538",
+    road: ["#513c29", "#493722", "#a3855d"],
+    lanes: [
+      [45, 90, 122, 207, 290, 278, 210],
+      [376, 328, 270, 207, 290, 278, 210],
+    ],
+    sites: [
+      [180, 120],
+      [347, 165],
+      [99, 231],
+      [270, 237],
+      [207, 330],
+      [350, 360],
+      [210, 427],
+    ],
+  },
+  {
+    name: "Ashen Gate",
+    strength: 1.51,
+    hint: "Three approaches meet just before the keep.",
+    ground: "#424538",
+    road: ["#513c29", "#493722", "#a3855d"],
+    lanes: [
+      [55, 110, 60, 105, 85, 150, 210],
+      [220, 218, 230, 201, 210, 211, 210],
+      [360, 315, 370, 330, 347, 265, 210],
+    ],
+    sites: [
+      [162, 132],
+      [275, 136],
+      [147, 244],
+      [268, 257],
+      [71, 374],
+      [336, 374],
+      [210, 427],
+    ],
+  },
+  {
+    name: "Thornwood",
+    strength: 1.585,
+    hint: "Block both crossings along the winding road.",
+    ground: "#424538",
+    road: ["#513c29", "#493722", "#a3855d"],
+    lanes: [
+      [62, 147, 244, 316, 264, 151, 210],
+      [352, 268, 176, 104, 157, 265, 210],
+    ],
+    sites: [
+      [85, 168],
+      [327, 161],
+      [204, 209],
+      [67, 309],
+      [340, 328],
+      [221, 392],
+      [210, 427],
+    ],
+  },
+  {
+    name: "Moonfen",
+    strength: 1.66,
+    hint: "Protect the isolated east road.",
+    ground: "#424538",
+    road: ["#513c29", "#493722", "#a3855d"],
+    lanes: [
+      [80, 65, 130, 215, 120, 138, 210],
+      [240, 190, 130, 215, 240, 261, 210],
+      [361, 356, 351, 356, 313, 261, 210],
+    ],
+    sites: [
+      [66, 175],
+      [262, 121],
+      [288, 230],
+      [102, 247],
+      [191, 344],
+      [336, 391],
+      [210, 427],
+    ],
+  },
+  {
+    name: "Glacier Watch",
+    strength: 1.735,
+    hint: "Concentrate fire on the central switchback.",
+    ground: "#424538",
+    road: ["#513c29", "#493722", "#a3855d"],
+    lanes: [
+      [69, 80, 163, 235, 159, 242, 210],
+      [362, 324, 264, 235, 159, 242, 210],
+    ],
+    sites: [
+      [166, 95],
+      [221, 162],
+      [340, 209],
+      [118, 238],
+      [262, 319],
+      [154, 394],
+      [210, 427],
+    ],
+  },
+  {
+    name: "Crownfall",
+    strength: 1.81,
+    hint: "Guard all four roads to the final gate.",
+    ground: "#424538",
+    road: ["#513c29", "#493722", "#a3855d"],
+    lanes: [
+      [45, 46, 92, 152, 118, 163, 210],
+      [154, 185, 222, 152, 236, 259, 210],
+      [273, 252, 222, 291, 236, 259, 210],
+      [378, 372, 353, 291, 328, 259, 210],
+    ],
+    sites: [
+      [133, 118],
+      [295, 140],
+      [64, 236],
+      [221, 254],
+      [362, 245],
+      [186, 357],
+      [210, 427],
+    ],
+  },
 ];
 let field = maps[0];
 try {
@@ -81,78 +226,108 @@ function laneX(route, y) {
   }
   return 210;
 }
-function traceRoad(ctx, route) {
-  ctx.beginPath();
-  ctx.moveTo(route[0], -10);
-  depths.forEach((y, i) => ctx.lineTo(route[i], y));
-  ctx.lineTo(210, 487);
-}
-function selectMap(map) {
-  if (!available(map) || active) return;
-  if (map !== field) {
+const modes = ["Normal", "Hard", "Nightmare"],
+  factors = [1, 1.3, 1.65];
+let difficulty = 0;
+const rewards = [
+  "Rowan",
+  "Eira",
+  "Kael",
+  "Mint · +15 starting gold",
+  "Mason · +2 repair per wave",
+  "Embers · +10% Meteor damage",
+  "Quiver · +8 Archer range",
+  "Lantern · +10 starting gold",
+  "Hourglass · Meteor ready 2s sooner",
+  "Royal seal · +25 starting gold",
+];
+const relic = (i) => maps[i].best >= milestone;
+function selectMap(map, mode = 0) {
+  if (!available(map) || active || !modes[mode] || mode > map.stars) return;
+  if (map !== field || difficulty !== mode) {
     if (
       !ended &&
       (wave > 1 ||
         slots.some((s) => s.level > 1) ||
         slots.filter((s) => s.type).length > 1) &&
-      !confirm(
-        "Changing maps starts a new run. Keep your best wave and banners and start over?",
-      )
+      !confirm("Start a new run? Your records, stars and unlocks will stay.")
     )
       return;
     field = map;
+    difficulty = mode;
     try {
       localStorage.setItem("htc-map", map.name);
+      localStorage.setItem("htc-mode", mode);
     } catch {}
     paintTerrain();
     reset();
   }
   $("atlas").close();
+  $("menu").close();
+  paused = false;
 }
 function openMaps() {
-  $("mapList").replaceChildren();
-  for (const map of maps) {
-    const button = document.createElement("button");
-    button.setAttribute("aria-pressed", String(map === field));
-    const preview = document.createElement("canvas");
-    preview.width = 126;
-    preview.height = 159;
-    const ctx = preview.getContext("2d");
-    ctx.scale(0.3, 0.3);
-    ctx.fillStyle = map.ground;
-    ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = map.road[2];
-    ctx.lineWidth = 34;
-    for (const route of map.lanes) {
-      traceRoad(ctx, route);
-      ctx.stroke();
-    }
-    ctx.fillStyle = "#ffe8a3";
-    for (const [x, y] of map.sites) ctx.fillRect(x - 12, y - 12, 24, 24);
+  let selected = field,
+    mode = difficulty;
+  const world = $("world");
+  world.innerHTML =
+    '<svg viewBox="0 0 360 180" preserveAspectRatio="none" aria-hidden="true"><path fill="#495736" stroke="#988856" stroke-width="3" d="M-9 6L76 0 118 26 188 8 216 33 310 15 369 39 345 108 360 166 252 155 180 182 110 156 48 177 10 154 22 96Z"/><path fill="#6b7163" d="M150 0L118 52 163 37 203 68 254 35 274 61 300 22 322 0Z"/><path fill="#295057" d="M0 72Q132 151 232 75T370 70Q310 22 235 86T0 89"/><path fill="none" stroke="#ffdda0" stroke-dasharray="4 3" stroke-width="3" d="M36 39L108 57 180 31 252 57 324 36 324 135 252 121 180 147 108 121 36 140"/></svg>';
+  const positions = [39, 57, 31, 57, 36, 135, 121, 147, 121, 140];
+  maps.forEach((map, i) => {
+    const b = document.createElement("button");
+    b.style.left = 10 + 20 * (i < 5 ? i : 9 - i) + "%";
+    b.style.top = positions[i] / 1.8 + "%";
+    b.textContent = i + 1;
+    const stars = document.createElement("span");
+    stars.textContent = available(map)
+      ? "★".repeat(map.stars) + "☆".repeat(3 - map.stars)
+      : "—";
+    b.append(stars);
+    b.disabled = !available(map);
+    b.setAttribute("aria-label", map.name + ", " + map.stars + " stars");
+    b.onclick = () => {
+      selected = map;
+      mode = Math.min(mode, map.stars);
+      refresh();
+    };
+    world.append(b);
+  });
+  function refresh() {
+    const i = maps.indexOf(selected);
+    Array.from(world.querySelectorAll("button")).forEach((b, j) =>
+      b.setAttribute("aria-pressed", i === j),
+    );
+    const image = dusk["map" + i].cloneNode();
+    image.alt = "";
     const desc = document.createElement("small");
-    button.disabled = !available(map);
-    const previous = maps[maps.indexOf(map) - 1];
-    desc.textContent = button.disabled
-      ? "Locked · Clear wave " +
-        milestone +
-        " in " +
-        previous.name +
-        " (" +
-        previous.best +
-        "/" +
-        milestone +
-        ")"
-      : "Best " +
-        map.best +
-        (map.strength > 1
-          ? " · +" + Math.round((map.strength - 1) * 100) + "% enemy HP"
-          : "") +
-        " · " +
-        map.hint;
-    button.append(preview, map.name, desc);
-    button.onclick = () => selectMap(map);
-    $("mapList").append(button);
+    desc.textContent =
+      selected.hint + " " + (selected.stars ? "✓ " : "Reward · ") + rewards[i];
+    $("mapList").replaceChildren(image, i + 1 + ". " + selected.name, desc);
+    $("modes").replaceChildren();
+    modes.forEach((name, j) => {
+      const b = document.createElement("button");
+      b.disabled = j > selected.stars;
+      b.textContent = name;
+      b.setAttribute("aria-pressed", j === mode);
+      b.onclick = () => {
+        mode = j;
+        refresh();
+      };
+      $("modes").append(b);
+    });
+    $("difficulty").textContent =
+      "Best wave " +
+      selected.records[mode] +
+      " · " +
+      Math.round(selected.strength * factors[mode] * 100) +
+      "% enemy HP modifier from wave 4. Beat wave 5 for a star, then play Endless.";
+    $("travel").textContent =
+      selected === field && mode === difficulty
+        ? "Return to battle"
+        : "Play " + selected.name;
+    $("travel").onclick = () => selectMap(selected, mode);
   }
+  refresh();
   $("atlas").showModal();
 }
 $("mapButton").onclick = openMaps;

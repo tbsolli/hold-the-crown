@@ -21,7 +21,7 @@ $("update").onclick = async () => {
     if (!Number.isSafeInteger(next) || next < 1 || !page.querySelector("#game"))
       throw Error("Invalid build");
     if (next <= Number(document.documentElement.dataset.build)) {
-      toast("Game is up to date");
+      $("menuStatus").textContent = "Game is up to date.";
       return;
     }
     if (
@@ -32,7 +32,7 @@ $("update").onclick = async () => {
       location.replace(url.href);
     }
   } catch {
-    toast("Update check failed. Try again.");
+    $("menuStatus").textContent = "Update check failed. Try again.";
   } finally {
     button.disabled = false;
     button.textContent = "↻ Update game";

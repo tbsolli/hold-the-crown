@@ -5,28 +5,28 @@ Original mobile-first medieval tower-defense game. Build a fortress, survive ene
 ## Private playtest (v0.1)
 [Open the private Sites playtest](https://hold-the-crown-siege.dancingtune32.chatgpt.site) (ChatGPT sign-in may be required).
 
-## Play v0.7
+## Play v1.0
 [Public GitHub Pages playtest](https://tbsolli.github.io/hold-the-crown/)
 
-Tap a built tower to pause the action and inspect its current and next models, damage per hit, shots per second and range. Upgrades cost 60, 95, 150 and 235 gold. At levels 3 and 5 archers gain a second arrow, cannons expand their blast, frost chills an area, ballistas increase their air multiplier and storms chain to more targets. Tap Sell twice to recover 75% of the actual build and upgrade spend, rounded down. The starting archer is free.
+Tap a built tower to pause the action and inspect its current and next models, damage per hit, shots per second and range. Upgrades cost 60, 95, 150 and 235 gold. At level 3 choose one of two permanent paths per tower. Level 5 strengthens it. The range preview compares current (blue) and upgraded (gold) reach. Base DPS is direct single-target damage before enemy modifiers, temporary boosts and secondary effects. Tap Sell twice to recover 75% of the actual build and upgrade spend, rounded down. The starting archer is free.
 
-Open **Top DMG** on the reward screen or **DMG** on the battlefield to see the latest wave. Site numbers match the labels between waves. Sold towers and their in-flight shots retain their own rows. Values are rounded after summing actual health lost, excluding overkill, Meteor and heroes. Restarting clears the report.
+Open **Top DMG** on the reward screen or **Tower damage** in the menu to see the latest wave. Site numbers match the labels between waves. Sold towers and their in-flight shots retain their own rows. Values are rounded after summing actual health lost, excluding overkill, Meteor and heroes. Restarting clears the report.
 
-Tap **Maps** before a wave to preview Kingswood (three lanes), Frostpass (an early merge) or Cinder Rift (crossing paths). Changing battlefields starts a fresh run. Clear wave 5 in a single run on each battlefield to unlock the next. Frostpass grants enemies 15% extra health and Cinder Rift grants 30%. You can continue your current run after unlocking a map.
+Open **Menu → Maps** between waves to explore ten battlefields. Clear wave 5 on Normal to unlock the next map and earn a star. Hard and Nightmare each add another star in order. Choose a reward card after wave 5 to continue in Endless. Changing maps or difficulty starts a new run. The first three maps unlock heroes. The next seven confer permanent bonuses listed on the map. Old map records count toward Normal.
 
 | Clear wave 5 on | Unlock | Hero ability |
 | --- | --- | --- |
 | Kingswood | Frostpass and Rowan | Rally doubles tower firing speed for 5 seconds |
 | Frostpass | Cinder Rift and Eira | Blizzard chills all current enemies for 6 seconds |
-| Cinder Rift | Kael | Wildfire burns 30% of each current enemy’s remaining HP, rounded up |
+| Cinder Rift | Amber Vale and Kael | Wildfire burns 30% of each current enemy’s remaining HP, rounded up |
 
-New heroes equip automatically. Choose another under Maps → Heroes. Tap the ability beside the tower hint once per wave during combat.
+New heroes equip automatically. Choose another under Menu → Heroes. Tap the ability beside the tower hint once per wave during combat.
 
 Map records start fresh in v0.6 because older saves only identify the overall best. The selected map, per-map best waves and hero are stored locally. An old selection that is still locked falls back to Kingswood. Best wave and banner unlocks are shared across maps.
 
 The reward screen and pre-wave **Air incoming** warning show the next wave’s exact flying enemy counts. Build air defenses before starting it.
 
-Use **Update game** in the header to check the latest release. Accepting a new version restarts the run. The best wave and equipped banner stay in browser storage. Checking the current version, declining or failing to connect leaves the run intact. This requires HTTP or HTTPS.
+Use **Update game** in the menu to check the latest release. Accepting a new version restarts the run. The best wave and equipped banner stay in browser storage. Checking the current version, declining or failing to connect leaves the run intact. This requires HTTP or HTTPS.
 
 For each Pages release, increment the numeric data-build in index.html and match every script's v query to that number. Update the visible version and publish only the contents of dist/ together.
 
@@ -42,14 +42,14 @@ python3 -m http.server 8000 --directory dist
 Open `http://localhost:8000` to play locally.
 
 ## Current features
-- Three enemy lanes and endless waves
+- Two to four enemy lanes and endless waves
 - Archer, cannon, frost, ballista and storm towers; five upgrade levels
 - Automatic targeting, splash damage, slow effects, meteor ability
 - Gold rewards, combos, particles, optional audio, speed and pause
 - Touch-friendly controls and local best-wave record
 
 ## Fortress banners in v0.3
-Tap the flag beside your best wave between battles. Pick one banner at a time. Your selection and unlocks follow your local best wave, including v0.2 records. If storage is blocked, progress lasts for the current page session.
+Open Menu → Banners between waves. Pick one banner at a time. Your selection and unlocks follow your local best wave, including v0.2 records. If storage is blocked, progress lasts for the current page session.
 
 | Banner | Clear wave | Effect |
 | --- | --- | --- |
@@ -63,7 +63,7 @@ From wave six, shield guards halve arrow and cannon damage until chilled. Watch 
 ## Combat
 Waves start at 34 enemies and grow to 150. Every fifth consecutive kill within the combo window awards five extra gold. After each wave, pick one of three distinct cards. Bonuses stack for the run. Try Shatter with frost and a cannon to amplify splash damage against chilled enemies.
 
-Every fifth wave the Storm King stops to prepare a strike worth 20 fortress health. Save Meteor for the four-second countdown to interrupt and stun him for three seconds. Otherwise Meteor targets the densest group. Its cooldown is 20 game seconds.
+Open Wave intel to check enemy counts, healing, resurrection and siege units. Every fifth wave a boss prepares a special attack. The Storm King deals 20 fortress damage, the Frost Queen disables towers and the Ash Lord heals while dealing 10 fortress damage. Save Meteor for the four-second countdown to interrupt and stun him for three seconds. Otherwise Meteor targets the densest group. Its cooldown is 20 game seconds, or 18 with the Hourglass.
 
 ## Checks
 Run from the repository root on a fresh local origin to isolate the test record.
@@ -82,3 +82,26 @@ GitHub is the source of truth for development. Use Codex to create changes and o
 
 ## Next milestone
 See [ROADMAP.md](ROADMAP.md). See [AGENTS.md](AGENTS.md) for coding guidance.
+
+### Dusk visual playtest (style C)
+
+This branch uses original Blender models for ten campaign maps, five tower families at five levels each and eight enemy types. Canvas draws fixed-angle WebP sprites with baked lighting. Moving units use eight frames. The camera cannot rotate. No Blender installation is needed to play.
+
+To rebuild the artwork from the repository root with Blender 4.3 and ImageMagick, run
+
+```sh
+for scene in 0 1 2 3 4 5 6 7 8 9 towers units; do
+  blender -b -t 2 -P tools/dusk.py -- "$scene"
+done
+for name in map0 map1 map2 map3 map4 map5 map6 map7 map8 map9 towers units; do
+  convert "dist/dusk/$name.png" -quality 88 "dist/dusk/$name.webp"
+done
+```
+
+Only the WebP files are needed in the static build. Serve the repository root to open /dist/ and /tests/.
+
+### Full-screen controls (build 702)
+
+The game fills the available viewport and respects device safe areas. In landscape the controls move beside the map. The menu pauses the wave and contains audio, full screen (when supported), update checks and the previous tower report. Choose maps, heroes and banners between waves. The start button gives way to Meteor and any unlocked hero ability during combat.
+
+Browser chrome may remain visible on devices without the Fullscreen API. Tested in Chromium with simulated touch and portrait and landscape viewports. Physical iOS testing is still pending.

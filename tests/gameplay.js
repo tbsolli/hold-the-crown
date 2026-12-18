@@ -4,11 +4,20 @@
     "htc-best",
     "htc-banner",
     "htc-hero",
+    "htc-mode",
+    ...maps.flatMap((m) => [recordKey(m, 1), recordKey(m, 2)]),
     "htc-map",
     ...maps.map((m) => "htc-wave-" + m.name),
   ];
   const saves = saveKeys.map((key) => localStorage.getItem(key));
   try {
+    difficulty = 0;
+    field = maps[0];
+    for (const m of maps) {
+      m.best = 0;
+      m.records = [0, 0, 0];
+      m.stars = 0;
+    }
     let seedTest = 9;
     Math.random = () =>
       (seedTest = (seedTest * 16807) % 2147483647) / 2147483647;
@@ -35,13 +44,23 @@
     check($("upgrade").disabled, "upgrade blocked");
     $("cancelTower").click();
     check(gold === 15 && slots[3].level === 2, "upgrade and insufficient gold");
+    check(!$("start").hidden && $("meteor").hidden, "planning controls");
+    $("pause").click();
+    check($("menu").open && !$("mapButton").disabled, "planning menu");
+    $("resume").click();
     $("speed").click();
     $("start").click();
     $("pause").click();
+    check(
+      $("menu").open && $("mapButton").disabled && $("heroPicker").disabled,
+      "combat menu",
+    );
+    check($("start").hidden && !$("meteor").hidden, "combat controls");
     const before = clock;
     frame(200);
     check(clock === before && paused && speed === 2, "pause");
-    $("pause").click();
+    $("resume").click();
+    check(!$("menu").open, "resume closes menu");
     frame(240);
     check(Math.abs(clock - before - 0.08) < 0.001, "resume at double speed");
     for (let i = 0; i < 2400 && active; i++) step(1 / 60);
@@ -288,7 +307,7 @@
     reset();
     selectMap(maps[1]);
     check(field === maps[0] && !available(maps[2]), "locked map rejected");
-    for (const [i, map] of maps.entries()) {
+    for (const [i, map] of maps.slice(0, 3).entries()) {
       field = map;
       reset();
       wave = 4;
@@ -369,6 +388,110 @@
         max = stats(type, 5);
       check(max.dmg > first.dmg && max.delay < first.delay, "upgrade scaling");
     }
+
+    for (const type in types)
+      for (const path of [1, 2]) {
+        reset();
+        gold = 1000;
+        choose(type);
+        const site = slots[0];
+        clickSlot(site);
+        clickSlot(site);
+        $("upgrade").click();
+        clickSlot(site);
+        check(
+          $("upgrade").disabled && $("branches").children.length === 2,
+          "choice required",
+        );
+        $("branches").children[path - 1].click();
+        $("upgrade").click();
+        check(
+          site.path === path &&
+            site.level === 3 &&
+            gold === 845 - types[type].cost,
+          "level 3 " + type,
+        );
+        for (let i = 0; i < 2; i++) {
+          clickSlot(site);
+          $("upgrade").click();
+        }
+        check(site.level === 5 && site.path === path, "permanent choice");
+        slots[6].type = null;
+        for (let i = 0; i < 4; i++) {
+          spawn();
+          Object.assign(enemies[i], {
+            hp: 5000,
+            max: 5000,
+            x: site.x,
+            y: site.y - 30 - i * 12,
+            v: 0,
+          });
+        }
+        for (let k = 0; k < 55; k++) step(0.02);
+        check(
+          site.log.total > 0 && site.log.total === site.log.dmg,
+          "damage " + type + path,
+        );
+        if (type === "frost")
+          check(
+            path === 1 ? enemies[3].slow > 0 : enemies[0].root > 0,
+            "frost branch",
+          );
+        if (type === "storm" || type === "ballista")
+          check(
+            enemies[2].hp < 5000 ===
+              (type === "storm" ? path === 1 : path === 2),
+            "multi hit",
+          );
+        clickSlot(site);
+        $("sell").click();
+        $("sell").click();
+        clickSlot(site);
+        check(!site.path, "sale clears branch");
+      }
+    reset();
+    wave = 5;
+    for (let i = 0; i < 23; i++) spawn();
+    const healer = enemies.find((e) => e.kind === "healer"),
+      nec = enemies.find((e) => e.kind === "necro");
+    check(
+      healer && nec && enemies.some((e) => e.kind === "siege"),
+      "new troops",
+    );
+    const friend = enemies[2];
+    friend.hp = 1;
+    friend.x = healer.x;
+    support(healer, 3);
+    check(friend.hp > 1, "heal allies");
+    damage(friend, 5000, "#fff");
+    support(nec, 3);
+    check(enemies.at(-1).raised && revivals === 1, "raise fallen");
+    for (const [i, map] of maps.entries()) {
+      check(available(map), "unlock " + i);
+      field = map;
+      wave = 5;
+      for (difficulty = 0; difficulty < 3; difficulty++) {
+        recordClear();
+        check(map.stars === difficulty + 1, "stars " + i);
+      }
+      difficulty = 0;
+    }
+    reset();
+    field = maps[1];
+    charging({ windup: 0.01, attacked: true }, 0.02);
+    check(slots[6].cd === 3 && hp === 100, "Frost Queen disables towers");
+    field = maps[2];
+    const ash = { windup: 0.01, attacked: true, hp: 42, max: 100 };
+    charging(ash, 0.02);
+    check(ash.hp === 77 && hp === 90, "Ash Lord restores health");
+    selectMap(maps[9], 2);
+    check(
+      field === maps[9] && difficulty === 2 && gold === 210,
+      "completed campaign and relics",
+    );
+    openMaps();
+    check($("world").querySelectorAll("button").length === 10, "atlas");
+    $("closeMaps").click();
     result.textContent = "PASS";
   } catch (error) {
     result.textContent = error.stack;
