@@ -130,7 +130,7 @@ function castle() {
         [x + 15, 400],
         [x, 406],
       ],
-      "#d7ab4f",
+      banner.color,
     );
   }
   rect(185, 516, 50, 5, "#25392a");
@@ -279,6 +279,37 @@ function drawEnemy(e) {
     line(x - 12, y - 14, x - 12, y + 1, "#ffd05e", 3);
   }
   if (e.kind === "swarm") line(x - 5, y - 10, x + 5, y - 10, "#baff80", 3);
+  if (e.kind === "guard") {
+    const offset = e.slow > 0 ? -11 : 0;
+    g.save();
+    g.translate(x + offset, y - 6);
+    if (e.slow > 0) g.rotate(0.75);
+    poly(
+      [
+        [-8, -6],
+        [0, -9],
+        [8, -6],
+        [7, 3],
+        [0, 10],
+        [-7, 3],
+      ],
+      e.slow > 0 ? "#92eaff" : "#f8ce79",
+    );
+    poly(
+      [
+        [-6, -5],
+        [0, -7],
+        [6, -5],
+        [5, 2],
+        [0, 7],
+        [-5, 2],
+      ],
+      "#344860",
+    );
+    line(0, -4, 0, 3, "#fff3b9", 2);
+    line(-3, -1, 3, -1, "#fff3b9", 2);
+    g.restore();
+  }
   if (e.kind === "boss" || e.kind === "brute" || e.hp < e.max) {
     rect(x - 10 * n, y - 25 * n, 20 * n, 3, "#3c302a");
     rect(x - 10 * n, y - 25 * n, (20 * n * e.hp) / e.max, 3, "#f18465");

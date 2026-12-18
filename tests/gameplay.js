@@ -102,6 +102,85 @@
         best >= 1,
       "restart",
     );
+    const priorBanner = banner,
+      priorBest = best;
+    best = 0;
+    banner = banners[0];
+    updateHUD();
+    $("record").click();
+    check(
+      $("standards").querySelectorAll(":disabled").length === 3,
+      "locked banners",
+    );
+    $("dismiss").click();
+    wave = 2;
+    active = true;
+    hp = 60;
+    spawned = total = 1;
+    step(0.01);
+    check(
+      hp === 70 && $("reward").textContent.includes("Falcon"),
+      "repair and unlock",
+    );
+    $("options").firstChild.click();
+    $("record").click();
+    $("standards").children[1].click();
+    reset();
+    check(
+      banner.name === "Falcon" &&
+        localStorage.getItem("htc-banner") === "Falcon",
+      "banner persists",
+    );
+    wave = 6;
+    $("start").click();
+    check($("record").disabled, "banner locked during combat");
+    spawn();
+    spawn();
+    const guard = enemies[1];
+    check(guard.kind === "guard", "guard spawn");
+    const full = guard.hp;
+    impact(guard, { dmg: 10, color: "white" });
+    check(guard.hp === full - 5, "guard shield");
+    for (const e of enemies) {
+      e.x = 210;
+      e.y = 360;
+    }
+    step(0.01);
+    check(
+      Math.abs(slots[6].cd - types.arrow.rate / 1.2) < 0.001,
+      "Falcon speed",
+    );
+    bullets = [];
+    banner = banners[2];
+    slots[6].type = "frost";
+    slots[6].cd = 0;
+    step(0.01);
+    check(
+      enemies.every((e) => e.slow > 0),
+      "Glacier area chill",
+    );
+    const chilled = guard.hp;
+    impact(guard, { dmg: 10, color: "white" });
+    check(guard.hp === chilled - 10, "chill disables shield");
+    banner = banners[3];
+    enemies[0].x = 155;
+    const nearby = enemies[0].hp;
+    bullets.push({
+      type: "cannon",
+      target: guard,
+      x: guard.x,
+      y: guard.y,
+      dmg: 10,
+      v: 270,
+      color: "white",
+    });
+    step(0.01);
+    check(enemies[0].hp === nearby - 10, "Ember splash");
+    banner = priorBanner;
+    best = priorBest;
+    localStorage.setItem("htc-banner", banner.name);
+    localStorage.setItem("htc-best", best);
+    reset();
     result.textContent = "PASS";
   } catch (error) {
     result.textContent = error.stack;

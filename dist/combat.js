@@ -87,15 +87,27 @@ const deck = [
   ["fire", "Starfall", "Meteor deals 35% more damage."],
   ["haste", "War Drums", "All towers fire 12% faster."],
   ["bounty", "King’s Treasure", "Gain 90 gold now."],
-  ["repair", "Stonemasons", "Restore up to 25% fortress health and gain 35 gold."],
+  [
+    "repair",
+    "Stonemasons",
+    "Restore up to 25% fortress health and gain 35 gold.",
+  ],
 ];
 let perks;
 $("cards").oncancel = (e) => e.preventDefault();
-function offer() {
+function offer(unlocked) {
   const pool = deck.slice();
   $("options").replaceChildren();
   $("reward").textContent =
-    "Wave " + wave + " cleared · +" + (40 + wave * 8) + " gold · Choose one card";
+    "Wave " +
+    wave +
+    " cleared · +" +
+    (40 + wave * 8) +
+    " gold · Choose one card";
+  if (unlocked)
+    $("reward").textContent += " · " + unlocked.name + " banner unlocked!";
+  if (wave === 5)
+    $("reward").textContent += " · Next wave: Frost disables shields.";
   for (let i = 0; i < 3; i++) {
     const [[key, title, info]] = pool.splice(
       Math.floor(Math.random() * pool.length),
@@ -116,7 +128,7 @@ function offer() {
       }
       $("cards").close();
       updateHUD();
-      toast(title);
+      toast(unlocked ? "Tap the flag to equip " + unlocked.name : title);
     };
     $("options").append(button);
   }
@@ -232,7 +244,9 @@ $("start").onclick = () => {
     spawnTimer = 0.15;
     tone(230, 0.22, 0.05);
     toast(
-      wave % 5 === 0 ? "Save Meteor for the king’s strike!" : "WAVE " + wave + "!",
+      wave % 5 === 0
+        ? "Save Meteor for the king’s strike!"
+        : "WAVE " + wave + "!",
     );
     updateHUD();
   }
@@ -365,6 +379,7 @@ function damage(e, dmg, color) {
 }
 
 const units = {
+  guard: { hp: 42, v: 26, gold: 4, hit: 9 },
   raider: { hp: 26, v: 31, gold: 2, hit: 5 },
   runner: { hp: 16, v: 53, gold: 2, hit: 4 },
   brute: { hp: 68, v: 22, gold: 4, hit: 12 },
@@ -376,15 +391,23 @@ function spawn() {
   const lane = boss ? 1 : spawned % 3;
   const kind = boss
     ? "boss"
-    : wave > 1 && spawned % 9 === 0
-      ? "brute"
-      : spawned % 10 >= 7
-        ? "swarm"
-        : spawned % 5 === 2
-          ? "runner"
-          : "raider";
+    : wave >= 6 && spawned % 7 === 1
+      ? "guard"
+      : wave > 1 && spawned % 9 === 0
+        ? "brute"
+        : spawned % 10 >= 7
+          ? "swarm"
+          : spawned % 5 === 2
+            ? "runner"
+            : "raider";
   const unit = units[kind],
-    health = Math.round(unit.hp * (1 + 0.12 * wave + 0.025 * wave ** 2)),
+    health = Math.round(
+      unit.hp *
+        (1 +
+          0.12 * wave +
+          0.025 * wave ** 2 +
+          0.065 * Math.max(0, wave - 5) ** 2),
+    ),
     off = rnd(-17, 17);
   enemies.push({
     kind,
@@ -430,7 +453,13 @@ function updateHUD() {
   $("gold").textContent = gold;
   $("wave").textContent = wave;
   $("kills").textContent = kills + " defeated";
-  $("record").textContent = "Best wave: " + best;
+  $("record").textContent = "⚑ " + banner.name + " · Best " + best;
+  $("record").style.color = banner.color;
+  $("record").disabled = active || ended;
+  $("record").setAttribute(
+    "aria-label",
+    "Banners. " + banner.name + " equipped. Best wave " + best,
+  );
   $("count").textContent = active
     ? Math.max(0, total - waveKills) + " left"
     : ended
@@ -465,7 +494,12 @@ function end() {
   updateHUD();
 }
 function impact(e, p) {
-  damage(e, p.dmg * (e.slow > 0 ? 1 + 0.5 * (perks.shatter || 0) : 1), p.color);
+  const armor = e.kind === "guard" && e.slow <= 0 ? 0.5 : 1;
+  damage(
+    e,
+    armor * p.dmg * (e.slow > 0 ? 1 + 0.5 * (perks.shatter || 0) : 1),
+    p.color,
+  );
 }
 function step(dt) {
   clock += dt;
@@ -526,7 +560,10 @@ function step(dt) {
         target = e;
     if (s.cd <= 0 && target) {
       s.cd =
-        t.rate / (1 + 0.12 * (perks.haste || 0)) / Math.pow(1.08, s.level - 1);
+        t.rate /
+        (s.type === "arrow" ? banner.speed || 1 : 1) /
+        (1 + 0.12 * (perks.haste || 0)) /
+        Math.pow(1.08, s.level - 1);
       s.angle = Math.atan2(target.y - s.y, target.x - s.x);
       s.kick = 1;
       let dmg =
@@ -535,9 +572,18 @@ function step(dt) {
         (1 + 0.57 * (s.level - 1));
       if (s.type === "frost") {
         target.slow = 2.3 + (perks.frost || 0);
+        if (banner.radius) {
+          for (const e of enemies) {
+            if (
+              !e.dead &&
+              Math.hypot(e.x - target.x, e.y - target.y) <= banner.radius
+            )
+              e.slow = Math.max(e.slow, target.slow);
+          }
+        }
         tone(1050, 0.14, 0.018, "sine");
         damage(target, dmg, t.color);
-        ring(target.x, target.y, t.color, 23);
+        ring(target.x, target.y, t.color, banner.radius || 23);
         bullets.push({
           x: s.x,
           y: s.y - 9,
@@ -578,12 +624,13 @@ function step(dt) {
       if (p.type === "cannon") {
         let x = p.target.x,
           y = p.target.y;
+        const radius = banner.splash || 47;
         ring(x, y, "#fff6ae", 26);
-        ring(x, y, "#ffad5c", 47);
+        ring(x, y, "#ffad5c", radius);
         burst(x, y, "#ffae65", 22, 105);
         shake = Math.max(shake, 3);
         for (const e of enemies)
-          if (!e.dead && Math.hypot(e.x - x, e.y - y) < 47) impact(e, p);
+          if (!e.dead && Math.hypot(e.x - x, e.y - y) < radius) impact(e, p);
         tone(95, 0.1, 0.045);
       } else {
         impact(p.target, p);
@@ -613,13 +660,14 @@ function step(dt) {
   floats = floats.filter((f) => f.life > 0);
   if (active && spawned >= total && enemies.length === 0) {
     active = false;
+    const unlocked = wave > best && banners.find((b) => b.unlock === wave);
     best = Math.max(best, wave);
     try {
       localStorage.setItem("htc-best", best);
     } catch (e) {}
     gold += 40 + wave * 8;
-    hp = Math.min(100, hp + 5);
-    offer();
+    hp = Math.min(100, hp + 5 + (banner.repair || 0));
+    offer(unlocked);
     wave++;
     combo = 0;
     bullets = [];

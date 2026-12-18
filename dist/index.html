@@ -330,7 +330,7 @@
       canvas {
         max-height: calc(100dvh - 365px);
       }
-      #cards {
+      dialog {
         background: #101f19f5;
         color: #ffdfa0;
         border: 1px solid #bd985d;
@@ -339,10 +339,10 @@
         padding: 16px;
         text-align: center;
       }
-      #cards::backdrop {
+      dialog::backdrop {
         background: #061410b8;
       }
-      #cards button {
+      dialog button {
         display: block;
         text-align: left;
         background: linear-gradient(115deg, #385846, #20372f);
@@ -353,7 +353,7 @@
         width: 100%;
         font-weight: bold;
       }
-      #cards small {
+      dialog small {
         display: block;
         color: #edf4de;
         font-weight: 400;
@@ -411,6 +411,48 @@
           font-size: 15px;
         }
       }
+
+      #record {
+        border: 1px solid #938059;
+        background: #23382e;
+        border-radius: 8px;
+        padding: 7px 9px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      #record:disabled {
+        opacity: 1;
+      }
+      dialog button[aria-pressed="true"] {
+        background: #4b492b;
+        border-color: #ffde85;
+      }
+      #banners button:disabled {
+        opacity: 0.72;
+      }
+      #banners #dismiss {
+        text-align: center;
+      }
+      @media (max-width: 380px) {
+        .legend,
+        #record {
+          font-size: 12px;
+        }
+        #record {
+          padding: 6px;
+        }
+        .legend {
+          gap: 2px;
+        }
+      }
+      canvas {
+        max-height: calc(100dvh - 386px);
+      }
+      @media (max-height: 800px), (max-width: 380px) {
+        canvas {
+          max-height: calc(100dvh - 295px);
+        }
+      }
     </style>
   </head>
   <body>
@@ -418,12 +460,11 @@
       <header>
         <div>
           <h1>♛ HOLD THE CROWN</h1>
-          <div class="sub">The Siege · v0.2</div>
+          <div class="sub">The Siege · v0.3</div>
         </div>
         <div class="tools">
           <button class="icon" id="sound" aria-label="Toggle sound">♪</button
-          ><button class="icon" id="speed" aria-label="Game speed">
-            1×</button
+          ><button class="icon" id="speed" aria-label="Game speed">1×</button
           ><button class="icon" id="pause" aria-label="Pause">Ⅱ</button>
         </div>
       </header>
@@ -467,7 +508,7 @@
       </div>
       <div class="legend">
         <strong id="selection">Choose a tower</strong
-        ><span id="record">Best wave: 0</span>
+        ><button id="record" aria-haspopup="dialog">Banners</button>
       </div>
       <section class="panel">
         <div class="choices">
@@ -493,7 +534,13 @@
       <strong id="reward"></strong>
       <div id="options"></div>
     </dialog>
+    <dialog id="banners" aria-labelledby="bannerTitle">
+      <strong id="bannerTitle">Choose a fortress banner</strong>
+      <div id="standards"></div>
+      <button id="dismiss">Close</button>
+    </dialog>
     <script src="combat.js"></script>
+    <script src="banners.js"></script>
     <script src="render.js"></script>
   </body>
 </html>
