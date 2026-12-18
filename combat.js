@@ -85,16 +85,6 @@ let slots,
 try {
   best = +(localStorage.getItem("htc-best") || 0);
 } catch (e) {}
-const positions = [
-  [101, 184],
-  [319, 184],
-  [73, 310],
-  [347, 310],
-  [146, 389],
-  [274, 389],
-  [210, 427],
-];
-
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const deck = [
   ["ballista", "Dragonbane", "Ballistas deal 25% more damage."],
@@ -129,8 +119,14 @@ function offer(unlocked) {
     " gold · Choose one card";
   if (unlocked)
     $("reward").textContent += " · " + unlocked.name + " banner unlocked!";
-  if (wave === 2)
-    $("reward").textContent += " · Bats incoming! Ballistas prioritize air.";
+  const air = airForecast(wave + 1);
+  $("airNotice").textContent = air
+    ? "Wave " +
+      (wave + 1) +
+      " · " +
+      air +
+      ". Ballistas target air first. Cannons only hit ground."
+    : "";
   if (wave === 5)
     $("reward").textContent += " · Next wave: Frost disables shields.";
   for (let i = 0; i < 3; i++) {
@@ -160,9 +156,11 @@ function offer(unlocked) {
   $("cards").showModal();
 }
 function reset() {
+  $("mapButton").textContent = "Maps · " + field.name + " ▾";
+  $("toast").classList.remove("show");
   perks = {};
   $("cards").close();
-  slots = positions.map(([x, y]) => ({
+  slots = field.sites.map(([x, y]) => ({
     x,
     y,
     type: null,
@@ -265,7 +263,7 @@ $("start").onclick = () => {
     active = true;
     waveKills = 0;
     spawned = 0;
-    total = Math.min(150, 26 + wave * 8);
+    total = waveSize(wave);
     spawnTimer = 0.15;
     tone(230, 0.22, 0.05);
     toast(
@@ -413,10 +411,10 @@ const units = {
   swarm: { hp: 12, v: 39, gold: 1, hit: 3 },
   boss: { hp: 600, v: 19, gold: 60, hit: 35 },
 };
-function spawn() {
+const waveSize = (level) => Math.min(150, 26 + level * 8);
+function enemyKind(wave, spawned, total) {
   const boss = wave % 5 === 0 && spawned === Math.floor(total / 3);
-  const lane = boss ? 1 : spawned % 3;
-  const kind = boss
+  return boss
     ? "boss"
     : wave >= 7 && spawned % 17 === 5
       ? "wyvern"
@@ -431,6 +429,23 @@ function spawn() {
               : spawned % 5 === 2
                 ? "runner"
                 : "raider";
+}
+function airForecast(level) {
+  let bats = 0,
+    wyverns = 0;
+  const count = waveSize(level);
+  for (let i = 0; i < count; i++) {
+    const kind = enemyKind(level, i, count);
+    if (kind === "bat") bats++;
+    if (kind === "wyvern") wyverns++;
+  }
+  return [bats && bats + " bats", wyverns && wyverns + " wyverns"]
+    .filter(Boolean)
+    .join(" + ");
+}
+function spawn() {
+  const kind = enemyKind(wave, spawned, total);
+  const lane = kind === "boss" ? 1 : spawned % field.lanes.length;
   const unit = units[kind],
     health = Math.round(
       unit.hp *
@@ -443,7 +458,7 @@ function spawn() {
   enemies.push({
     kind,
     air: !!unit.air,
-    x: [65, 210, 355][lane] + off,
+    x: laneX(field.lanes[lane], 48) + off,
     y: 48,
     hp: health,
     max: health,
@@ -492,6 +507,14 @@ function updateHUD() {
     "aria-label",
     "Banners. " + banner.name + " equipped. Best wave " + best,
   );
+  $("planning").hidden = active || ended;
+  $("battleBar").hidden = !active && !ended;
+  if (!active && !ended && $("planning").dataset.level !== String(wave)) {
+    $("planning").dataset.level = wave;
+    const air = airForecast(wave);
+    $("forecast").classList.toggle("air", !!air);
+    $("forecast").textContent = air ? "⚠ AIR INCOMING\n" + air : "Ground only";
+  }
   $("count").textContent = active
     ? Math.max(0, total - waveKills) + " left"
     : ended
@@ -591,16 +614,15 @@ function step(dt) {
       continue;
     }
     e.y += e.v * dt * (e.slow > 0 ? 0.48 : 1);
-    const sx = [65, 210, 355][e.lane],
-      mix = e.air
-        ? clamp((e.y - 48) / 395, 0, 1)
-        : clamp((e.y - 145) / 300, 0, 1);
+    const route = field.lanes[e.lane];
+    const progress = clamp((e.y - 48) / 397, 0, 1);
+    const center = e.air
+      ? laneX(route, 48) * (1 - progress) + 210 * progress
+      : laneX(route, e.y);
     const desired =
-      sx * (1 - mix) +
-      210 * mix +
-      e.off * Math.max(0.3, 1 - mix) +
-      Math.sin(e.y / 33 + e.phase) * 9;
-    e.x += (desired - e.x) * Math.min(1, dt * 4);
+      center + e.off * (1 - progress) + Math.sin(e.y / 33 + e.phase) * 5;
+    const stride = e.v * dt * 2.5;
+    e.x += clamp(desired - e.x, -stride, stride);
     if (e.y > 475) {
       e.dead = true;
       waveKills++;

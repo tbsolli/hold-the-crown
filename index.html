@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="400">
+<html lang="en" data-build="500">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -493,6 +493,69 @@
           max-height: calc(100dvh - 316px);
         }
       }
+
+      #planning {
+        position: absolute;
+        inset: 6px 6px auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 3px;
+      }
+      #planning[hidden],
+      #battleBar[hidden] {
+        display: none;
+      }
+      #mapButton,
+      #forecast,
+      #airNotice {
+        background: #10241ff2;
+        border: 1px solid #beaa70;
+        border-radius: 9px;
+        padding: 7px;
+        color: #ffecba;
+        font-size: 12px;
+        font-weight: bold;
+      }
+      #mapButton {
+        min-height: 36px;
+      }
+      #forecast {
+        text-align: center;
+        white-space: pre-line;
+      }
+      #forecast.air,
+      #airNotice {
+        background: #42264b;
+        color: #ffdf96;
+        border-color: #db9aed;
+      }
+      #airNotice {
+        margin-top: 8px;
+        font-size: 14px;
+      }
+      #airNotice:empty {
+        display: none;
+      }
+      #mapList canvas {
+        float: left;
+        width: 54px;
+        height: 68px;
+        min-height: 0;
+        max-height: none;
+        border-radius: 6px;
+        margin-right: 12px;
+      }
+      #mapList button {
+        display: flow-root;
+      }
+      #mapList button[aria-pressed="true"] {
+        border-color: #ffda7c;
+        background: #52442d;
+      }
+      #closeMaps {
+        text-align: center;
+      }
     </style>
   </head>
   <body>
@@ -501,7 +564,7 @@
         <div>
           <h1>♛ HOLD THE CROWN</h1>
           <div class="version">
-            <button id="update">↻ Update game</button> v0.4
+            <button id="update">↻ Update game</button> v0.5
           </div>
         </div>
         <div class="tools">
@@ -531,7 +594,11 @@
           height="1060"
           aria-label="Battlefield. Tap a build site to place a tower or tap a tower to upgrade it."
         ></canvas>
-        <div class="wavebar">
+        <div id="planning">
+          <button id="mapButton" aria-haspopup="dialog">Maps</button
+          ><strong role="status" id="forecast"></strong>
+        </div>
+        <div class="wavebar" id="battleBar">
           <span id="count">READY</span>
           <div class="track">
             <div id="progress" class="fill" style="width: 0%"></div>
@@ -600,8 +667,14 @@
       </div>
     </main>
 
+    <dialog id="atlas" aria-labelledby="mapTitle">
+      <strong id="mapTitle">Choose a battlefield</strong>
+      <div id="mapList"></div>
+      <button id="closeMaps">Close</button>
+    </dialog>
     <dialog id="cards" aria-labelledby="reward">
       <strong id="reward"></strong>
+      <div id="airNotice"></div>
       <div id="options"></div>
     </dialog>
     <dialog id="banners" aria-labelledby="bannerTitle">
@@ -609,9 +682,10 @@
       <div id="standards"></div>
       <button id="dismiss">Close</button>
     </dialog>
-    <script src="combat.js?v=400"></script>
-    <script src="banners.js?v=400"></script>
-    <script src="update.js?v=400"></script>
-    <script src="render.js?v=400"></script>
+    <script src="combat.js?v=500"></script>
+    <script src="maps.js?v=500"></script>
+    <script src="banners.js?v=500"></script>
+    <script src="update.js?v=500"></script>
+    <script src="render.js?v=500"></script>
   </body>
 </html>

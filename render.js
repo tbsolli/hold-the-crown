@@ -61,21 +61,6 @@ function pine(x, y, s) {
     "#3d7450",
   );
 }
-function path(sx) {
-  g.beginPath();
-  g.moveTo(sx, -5);
-  g.bezierCurveTo(sx, 155, sx, 152, 210, 442);
-  g.lineTo(210, 487);
-  g.lineWidth = 57;
-  g.strokeStyle = "#4d4a31";
-  g.stroke();
-  g.lineWidth = 47;
-  g.strokeStyle = "#786648";
-  g.stroke();
-  g.lineWidth = 36;
-  g.strokeStyle = "#8d7754";
-  g.stroke();
-}
 function castle() {
   ellipse(210, 509, 104, 22, "#101c16a0");
   rect(130, 466, 160, 48, "#747d71");
@@ -410,40 +395,86 @@ background.width = (W + 40) * 2;
 background.height = (H + 40) * 2;
 const context = background.getContext("2d");
 context.setTransform(2, 0, 0, 2, 40, 40);
-g = context;
-rect(-20, -20, W + 40, H + 40, "#3f6643");
-for (const [x, y, r, s] of terrain) {
-  ellipse(
-    x,
-    y,
-    1 + r * 3,
-    0.7 + r * 1.7,
-    r > 0.6 ? "#597c4d" : r > 0.3 ? "#315738" : "#718b55",
-  );
-  if (s > 0.975) ellipse(x, y, 4, 2, "#a4a27a");
+function paintTerrain() {
+  g = context;
+  rect(-20, -20, W + 40, H + 40, field.ground);
+  for (const [x, y, r, s] of terrain) {
+    ellipse(
+      x,
+      y,
+      1 + r * 3,
+      0.7 + r * 1.7,
+      field.flecks[r > 0.6 ? 0 : r > 0.3 ? 1 : 2],
+    );
+    if (s > 0.975)
+      ellipse(
+        x,
+        y,
+        4,
+        2,
+        field === maps[1] ? "#fff" : field === maps[2] ? "#ffac55" : "#a4a27a",
+      );
+  }
+  g.lineJoin = "round";
+  field.road.forEach((color, i) => {
+    g.strokeStyle = color;
+    g.lineWidth = [53, 45, 36][i];
+    for (const route of field.lanes) {
+      traceRoad(g, route);
+      g.stroke();
+    }
+  });
+  for (let i = 0; i < 19; i++) {
+    const y = 45 + i * 25;
+    for (const x of [15, 405]) {
+      const scale = 0.67 + (i % 3) * 0.1;
+      if (field === maps[2]) {
+        poly(
+          [
+            [x - 19, y],
+            [x - 6, y - 38],
+            [x + 10, y - 24],
+            [x + 18, y + 4],
+          ],
+          "#332536",
+        );
+        poly(
+          [
+            [x - 6, y - 38],
+            [x + 10, y - 24],
+            [x + 3, y],
+          ],
+          "#93463c",
+        );
+        line(x - 8, y - 21, x - 11, y - 10, "#ff8942", 2);
+      } else {
+        pine(x, y, scale);
+        if (field === maps[1])
+          poly(
+            [
+              [x - 12 * scale, y - 39 * scale],
+              [x, y - 58 * scale],
+              [x + 12 * scale, y - 39 * scale],
+              [x, y - 43 * scale],
+            ],
+            "#edfafa",
+          );
+      }
+    }
+  }
+  if (field === maps[0])
+    for (const [x, y] of [
+      [135, 110],
+      [285, 110],
+      [45, 265],
+      [375, 265],
+      [63, 410],
+      [357, 410],
+    ])
+      pine(x, y, 0.75);
+  g = C.getContext("2d");
 }
-path(65);
-path(355);
-path(210);
-for (let i = 0; i < 18; i++) {
-  let y = 54 + i * 24;
-  for (const x of [12, 408])
-    pine(x + (i % 2 ? 8 : -1), y, 0.68 + (i % 3) * 0.1);
-}
-for (const [x, y, s] of [
-  [40, 120, 0.73],
-  [380, 145, 0.8],
-  [35, 246, 0.75],
-  [390, 262, 0.8],
-  [29, 383, 0.8],
-  [391, 400, 0.8],
-  [68, 453, 1],
-  [350, 450, 1],
-  [135, 100, 0.55],
-  [286, 100, 0.55],
-])
-  pine(x, y, s);
-g = C.getContext("2d");
+paintTerrain();
 function render() {
   g.setTransform(C.width / W, 0, 0, C.height / H, 0, 0);
   g.clearRect(0, 0, W, H);
