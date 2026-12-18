@@ -156,7 +156,9 @@ function offer(unlocked) {
   $("cards").showModal();
 }
 function reset() {
-  $("mapButton").textContent = "Maps · " + field.name + " ▾";
+  spent = false;
+  rally = 0;
+  updateCampaign();
   $("toast").classList.remove("show");
   perks = {};
   $("cards").close();
@@ -260,6 +262,8 @@ $("start").onclick = () => {
       paused = false;
       $("pause").textContent = "Ⅱ";
     }
+    spent = false;
+    rally = 0;
     active = true;
     waveKills = 0;
     spawned = 0;
@@ -449,6 +453,7 @@ function spawn() {
   const unit = units[kind],
     health = Math.round(
       unit.hp *
+        field.strength *
         (1 +
           0.12 * wave +
           0.025 * wave ** 2 +
@@ -503,6 +508,7 @@ function updateHUD() {
   $("record").textContent = "⚑ " + banner.name + " · Best " + best;
   $("record").style.color = banner.color;
   $("record").disabled = active || ended;
+  updateSkill();
   $("record").setAttribute(
     "aria-label",
     "Banners. " + banner.name + " equipped. Best wave " + best,
@@ -640,7 +646,7 @@ function step(dt) {
   for (const s of slots) {
     if (!s.type) continue;
     s.kick = Math.max(0, s.kick - dt * 12);
-    s.cd -= dt;
+    s.cd -= dt + Math.min(dt, rally);
     if (s.cd > 0) continue;
     const t = types[s.type];
     let target = null,
@@ -671,7 +677,7 @@ function step(dt) {
       if (s.type === "ballista" && target.air) dmg *= 2;
       if (s.type === "storm") chainLightning(s, target, dmg, t.color);
       else if (s.type === "frost") {
-        target.slow = 2.3 + (perks.frost || 0);
+        target.slow = Math.max(target.slow, 2.3 + (perks.frost || 0));
         if (banner.radius) {
           for (const e of enemies) {
             if (
@@ -707,6 +713,7 @@ function step(dt) {
       }
     }
   }
+  rally = Math.max(0, rally - dt);
   for (const p of bullets) {
     if (p.type === "beam") {
       p.life -= dt;
@@ -768,6 +775,8 @@ function step(dt) {
     } catch (e) {}
     gold += 40 + wave * 8;
     hp = Math.min(100, hp + 5 + (banner.repair || 0));
+    $("victory").textContent = recordClear();
+    updateCampaign();
     offer(unlocked);
     wave++;
     combo = 0;

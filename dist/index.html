@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="500">
+<html lang="en" data-build="600">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -556,6 +556,54 @@
       #closeMaps {
         text-align: center;
       }
+
+      #mapButton small {
+        display: block;
+        color: #b4edbe;
+        font-size: 11px;
+        margin-top: 2px;
+      }
+      #mapList button:disabled,
+      #roster button:disabled {
+        opacity: 0.77;
+        background: #25312e;
+      }
+      #mapList button:disabled canvas {
+        filter: grayscale(1);
+      }
+      #atlas button {
+        padding: 9px;
+        margin-top: 7px;
+      }
+      #heroPicker,
+      #closeHeroes {
+        text-align: center;
+      }
+      #skill {
+        border: 1px solid #dcaf68;
+        border-radius: 8px;
+        background: #392d44;
+        min-width: 106px;
+        min-height: 33px;
+        font-weight: bold;
+      }
+      #victory:not(:empty) {
+        color: #bcffbe;
+        font-size: 14px;
+        margin-top: 7px;
+        font-weight: bold;
+      }
+      @media (max-height: 620px) {
+        dialog {
+          padding: 10px;
+        }
+        dialog button {
+          padding: 8px;
+        }
+        #mapList small {
+          font-size: 12px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -564,7 +612,7 @@
         <div>
           <h1>♛ HOLD THE CROWN</h1>
           <div class="version">
-            <button id="update">↻ Update game</button> v0.5
+            <button id="update">↻ Update game</button> v0.6
           </div>
         </div>
         <div class="tools">
@@ -617,7 +665,8 @@
       </div>
       <div class="legend">
         <strong id="selection">Choose a tower</strong
-        ><button id="record" aria-haspopup="dialog">Banners</button>
+        ><button id="record" aria-haspopup="dialog">Banners</button
+        ><button id="skill" hidden></button>
       </div>
       <section class="panel">
         <div class="choices">
@@ -670,10 +719,17 @@
     <dialog id="atlas" aria-labelledby="mapTitle">
       <strong id="mapTitle">Choose a battlefield</strong>
       <div id="mapList"></div>
-      <button id="closeMaps">Close</button>
+      <button id="heroPicker">Heroes</button
+      ><button id="closeMaps">Close</button>
+    </dialog>
+    <dialog id="heroes" aria-labelledby="heroTitle">
+      <strong id="heroTitle">Choose a hero · One use per wave</strong>
+      <div id="roster"></div>
+      <button id="closeHeroes">Back</button>
     </dialog>
     <dialog id="cards" aria-labelledby="reward">
       <strong id="reward"></strong>
+      <div id="victory"></div>
       <div id="airNotice"></div>
       <div id="options"></div>
     </dialog>
@@ -682,10 +738,11 @@
       <div id="standards"></div>
       <button id="dismiss">Close</button>
     </dialog>
-    <script src="combat.js?v=500"></script>
-    <script src="maps.js?v=500"></script>
-    <script src="banners.js?v=500"></script>
-    <script src="update.js?v=500"></script>
-    <script src="render.js?v=500"></script>
+    <script src="combat.js?v=600"></script>
+    <script src="maps.js?v=600"></script>
+    <script src="campaign.js?v=600"></script>
+    <script src="banners.js?v=600"></script>
+    <script src="update.js?v=600"></script>
+    <script src="render.js?v=600"></script>
   </body>
 </html>

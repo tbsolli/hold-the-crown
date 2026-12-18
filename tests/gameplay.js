@@ -1,5 +1,13 @@
 (() => {
   const result = parent.document.getElementById("result");
+  const saveKeys = [
+    "htc-best",
+    "htc-banner",
+    "htc-hero",
+    "htc-map",
+    ...maps.map((m) => "htc-wave-" + m.name),
+  ];
+  const saves = saveKeys.map((key) => localStorage.getItem(key));
   try {
     let seedTest = 9;
     Math.random = () =>
@@ -262,9 +270,73 @@
     }
     field = original;
     reset();
+    const scores = maps.map((m) => m.best);
+    const savedHero = hero;
+    for (const map of maps) map.best = 0;
+    field = maps[0];
+    reset();
+    selectMap(maps[1]);
+    check(field === maps[0] && !available(maps[2]), "locked map rejected");
+    for (const [i, map] of maps.entries()) {
+      field = map;
+      reset();
+      wave = 4;
+      recordClear();
+      reset();
+      wave = 2;
+      recordClear();
+      check(map.best === 4 && !earned(heroes[i]), "separate runs do not stack");
+      wave = 5;
+      active = true;
+      spawned = total = 1;
+      check(!earned(heroes[i]), "starting wave does not unlock");
+      step(0.01);
+      check(
+        hero === heroes[i] &&
+          map.best === 5 &&
+          $("victory").textContent.includes(hero.name),
+        "hero unlock",
+      );
+      if (i < 2) check(available(maps[i + 1]), "next map unlocked");
+      $("options").firstChild.click();
+      reset();
+      $("start").click();
+      spawn();
+      const enemy = enemies[0];
+      enemy.hp = 100;
+      $("pause").click();
+      $("skill").click();
+      check(!spent, "pause blocks hero");
+      $("pause").click();
+      updateHUD();
+      $("skill").click();
+      check(spent, "cast hero");
+      if (i === 0) {
+        slots[6].cd = 1;
+        step(0.1);
+        check(Math.abs(slots[6].cd - 0.8) < 0.001, "rally speed");
+      } else if (i === 1) check(enemy.slow === 6, "blizzard");
+      else check(enemy.hp === 70, "wildfire");
+      $("skill").click();
+      check(enemy.hp >= 70 && $("skill").disabled, "once per wave");
+    }
+    maps.forEach((m, i) => {
+      m.best = scores[i];
+      localStorage.setItem("htc-wave-" + m.name, m.best);
+    });
+    hero = savedHero;
+    if (hero) localStorage.setItem("htc-hero", hero.name);
+    else localStorage.removeItem("htc-hero");
+    field = original;
+    reset();
     result.textContent = "PASS";
   } catch (error) {
     result.textContent = error.stack;
     throw error;
+  } finally {
+    saveKeys.forEach((key, i) => {
+      if (saves[i] === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, saves[i]);
+    });
   }
 })();

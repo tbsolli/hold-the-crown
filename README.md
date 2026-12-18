@@ -5,10 +5,20 @@ Original mobile-first medieval tower-defense game. Build a fortress, survive ene
 ## Private playtest (v0.1)
 [Open the private Sites playtest](https://hold-the-crown-siege.dancingtune32.chatgpt.site) (ChatGPT sign-in may be required).
 
-## Play v0.5
+## Play v0.6
 [Public GitHub Pages playtest](https://tbsolli.github.io/hold-the-crown/)
 
-Tap **Maps** before a wave to preview Kingswood (three lanes), Frostpass (an early merge) or Cinder Rift (crossing paths). Changing battlefields starts a fresh run. The chosen map is saved locally. Best wave and banner unlocks are shared across maps.
+Tap **Maps** before a wave to preview Kingswood (three lanes), Frostpass (an early merge) or Cinder Rift (crossing paths). Changing battlefields starts a fresh run. Clear wave 5 in a single run on each battlefield to unlock the next. Frostpass grants enemies 15% extra health and Cinder Rift grants 30%. You can continue your current run after unlocking a map.
+
+| Clear wave 5 on | Unlock | Hero ability |
+| --- | --- | --- |
+| Kingswood | Frostpass and Rowan | Rally doubles tower firing speed for 5 seconds |
+| Frostpass | Cinder Rift and Eira | Blizzard chills all current enemies for 6 seconds |
+| Cinder Rift | Kael | Wildfire burns 30% of each current enemy’s remaining HP, rounded up |
+
+New heroes equip automatically. Choose another under Maps → Heroes. Tap the ability beside the tower hint once per wave during combat.
+
+Map records start fresh in v0.6 because older saves only identify the overall best. The selected map, per-map best waves and hero are stored locally. An old selection that is still locked falls back to Kingswood. Best wave and banner unlocks are shared across maps.
 
 The reward screen and pre-wave **Air incoming** warning show the next wave’s exact flying enemy counts. Build air defenses before starting it.
 
@@ -19,7 +29,7 @@ For each Pages release, increment the numeric data-build in index.html and match
 Bats fly straight toward the keep from wave 3, followed by tougher wyverns from wave 7. Cannons only hit ground enemies. Ballistas prioritize flyers and deal double damage to them. Storm lightning jumps up to twice within 82 units per jump, losing 20% damage each time. Archers, Frost and Meteor can hit both groups.
 
 ## Play locally
-Serve the entire `dist/` directory. Keep index.html, combat.js, maps.js, banners.js, update.js and render.js together for deployment after review. No dependencies or build step.
+Serve the entire `dist/` directory. Keep index.html, combat.js, maps.js, campaign.js, banners.js, update.js and render.js together for deployment after review. No dependencies or build step.
 
 ```sh
 python3 -m http.server 8000 --directory dist
@@ -55,7 +65,7 @@ Every fifth wave the Storm King stops to prepare a strike worth 20 fortress heal
 Run from the repository root on a fresh local origin to isolate the test record.
 
 ```sh
-node --check dist/maps.js && node --check dist/combat.js && node --check dist/update.js && node --check dist/banners.js && node --check dist/render.js && node --check tests/gameplay.js
+node --check dist/campaign.js && node --check dist/maps.js && node --check dist/combat.js && node --check dist/update.js && node --check dist/banners.js && node --check dist/render.js && node --check tests/gameplay.js
 python3 -m http.server 8001
 ```
 
