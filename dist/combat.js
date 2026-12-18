@@ -1,0 +1,631 @@
+"use strict";
+let g;
+const C = document.getElementById("game"),
+  W = 420,
+  H = 530;
+const $ = (id) => document.getElementById(id),
+  rnd = (a, b) => a + Math.random() * (b - a),
+  clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const types = {
+  arrow: {
+    name: "Buetårn",
+    cost: 50,
+    range: 150,
+    rate: 0.45,
+    dmg: 15,
+    color: "#f4ce70",
+  },
+  cannon: {
+    name: "Kanontårn",
+    cost: 85,
+    range: 155,
+    rate: 1.37,
+    dmg: 33,
+    color: "#ff9958",
+  },
+  frost: {
+    name: "Frosttårn",
+    cost: 65,
+    range: 130,
+    rate: 0.83,
+    dmg: 8,
+    color: "#9eeaff",
+  },
+};
+let slots,
+  enemies,
+  bullets,
+  particles,
+  rings,
+  floats,
+  gold,
+  hp,
+  wave,
+  kills,
+  waveKills,
+  spawned,
+  total,
+  spawnTimer,
+  active,
+  paused,
+  ended,
+  speed,
+  selected,
+  cooldown,
+  combo,
+  comboT,
+  shake,
+  clock,
+  last,
+  sound = false,
+  audio = null,
+  best = 0,
+  toastTimer;
+try {
+  best = +(localStorage.getItem("htc-best") || 0);
+} catch (e) {}
+const positions = [
+  [101, 184],
+  [319, 184],
+  [73, 310],
+  [347, 310],
+  [146, 389],
+  [274, 389],
+  [210, 427],
+];
+
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const deck = [
+  ["arrow", "Stålspisser", "Buetårn gjør 25 % mer skade."],
+  ["cannon", "Kruttlager", "Kanoner gjør 25 % mer skade."],
+  ["frost", "Isvind", "Frost sakker i 1 sekund ekstra."],
+  [
+    "shatter",
+    "Knusende treff",
+    "Piler og kanonkuler gjør 50 % ekstra skade mot nedkjølte fiender.",
+  ],
+  ["fire", "Stjerneregn", "Meteor gjør 35 % mer skade."],
+  ["haste", "Krigstrommer", "Alle tårn skyter 12 % raskere."],
+  ["bounty", "Kongens skatt", "Få 90 gull nå."],
+  ["repair", "Murere", "Reparer opptil 25 % av festningen og få 35 gull."],
+];
+let perks;
+$("cards").oncancel = (e) => e.preventDefault();
+function offer() {
+  const pool = deck.slice();
+  $("options").replaceChildren();
+  $("reward").textContent =
+    "Bølge " + wave + " vunnet · +" + (40 + wave * 8) + " gull · Velg ett kort";
+  for (let i = 0; i < 3; i++) {
+    const [[key, title, info]] = pool.splice(
+      Math.floor(Math.random() * pool.length),
+      1,
+    );
+    const button = document.createElement("button");
+    button.textContent = title;
+    const detail = document.createElement("small");
+    detail.textContent = info;
+    button.append(detail);
+    button.onclick = () => {
+      if (!$("cards").open) return;
+      perks[key] = (perks[key] || 0) + 1;
+      if (key === "bounty") gold += 90;
+      if (key === "repair") {
+        hp = Math.min(100, hp + 25);
+        gold += 35;
+      }
+      $("cards").close();
+      updateHUD();
+      toast(title);
+    };
+    $("options").append(button);
+  }
+  $("cards").showModal();
+}
+function reset() {
+  perks = {};
+  $("cards").close();
+  slots = positions.map(([x, y]) => ({
+    x,
+    y,
+    type: null,
+    level: 0,
+    cd: 0,
+    angle: 0,
+    kick: 0,
+  }));
+  slots[6] = { ...slots[6], type: "arrow", level: 1 };
+  enemies = [];
+  bullets = [];
+  particles = [];
+  rings = [];
+  floats = [];
+  gold = 160;
+  hp = 100;
+  wave = 1;
+  kills = 0;
+  waveKills = 0;
+  spawned = 0;
+  total = 0;
+  spawnTimer = 0;
+  active = false;
+  paused = false;
+  ended = false;
+  speed = 1;
+  selected = "arrow";
+  cooldown = 0;
+  combo = 0;
+  comboT = 0;
+  shake = 0;
+  clock = 0;
+  last = 0;
+  $("overlay").classList.remove("show");
+  $("speed").textContent = "1×";
+  $("pause").textContent = "Ⅱ";
+  $("pause").setAttribute("aria-label", "Pause");
+  choose("arrow");
+  updateHUD();
+}
+function toast(t) {
+  $("toast").textContent = t;
+  $("toast").classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $("toast").classList.remove("show"), 1600);
+}
+function choose(type) {
+  selected = type;
+  document
+    .querySelectorAll("[data-type]")
+    .forEach((b) => b.classList.toggle("active", b.dataset.type === type));
+  $("selection").textContent = types[type].name + " valgt";
+}
+document
+  .querySelectorAll("[data-type]")
+  .forEach((b) => (b.onclick = () => choose(b.dataset.type)));
+function tone(freq, dur = 0.09, vol = 0.035, shape = "triangle") {
+  if (!sound) return;
+  try {
+    audio ||= new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === "suspended") audio.resume();
+    const o = audio.createOscillator(),
+      n = audio.createGain();
+    o.type = shape;
+    o.frequency.setValueAtTime(freq, audio.currentTime);
+    o.frequency.exponentialRampToValueAtTime(
+      Math.max(40, freq * 0.5),
+      audio.currentTime + dur,
+    );
+    n.gain.setValueAtTime(vol, audio.currentTime);
+    n.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + dur);
+    o.connect(n).connect(audio.destination);
+    o.start();
+    o.stop(audio.currentTime + dur);
+  } catch (e) {}
+}
+$("sound").onclick = () => {
+  sound = !sound;
+  $("sound").textContent = sound ? "♫" : "♪";
+  $("sound").style.borderColor = sound ? "#ffce73" : "";
+  if (sound) tone(550, 0.1);
+};
+$("speed").onclick = () => {
+  speed = speed === 1 ? 2 : 1;
+  $("speed").textContent = speed + "×";
+};
+$("pause").onclick = () => {
+  if (ended) return;
+  paused = !paused;
+  $("pause").textContent = paused ? "▶" : "Ⅱ";
+  $("pause").setAttribute("aria-label", paused ? "Fortsett" : "Pause");
+  if (paused) toast("PAUSE");
+};
+$("start").onclick = () => {
+  if (!active && !ended) {
+    if (paused) {
+      paused = false;
+      $("pause").textContent = "Ⅱ";
+    }
+    active = true;
+    waveKills = 0;
+    spawned = 0;
+    total = Math.min(150, 26 + wave * 8);
+    spawnTimer = 0.15;
+    tone(230, 0.22, 0.05);
+    toast(
+      wave % 5 === 0 ? "Spar Meteor til kongens slag!" : "BØLGE " + wave + "!",
+    );
+    updateHUD();
+  }
+};
+$("restart").onclick = reset;
+C.addEventListener("pointerdown", (e) => {
+  if (ended || paused) return;
+  const b = C.getBoundingClientRect(),
+    x = ((e.clientX - b.left) * W) / b.width,
+    y = ((e.clientY - b.top) * H) / b.height;
+  const s = slots.find((t) => Math.hypot(t.x - x, t.y - y) < 28);
+  if (!s) return;
+  if (s.type) {
+    if (s.level >= 5) {
+      toast("Maks nivå");
+      return;
+    }
+    const cost = 35 + 25 * s.level;
+    if (gold < cost) {
+      toast("Trenger " + cost + " gull");
+      return;
+    }
+    gold -= cost;
+    s.level++;
+    burst(s.x, s.y, "#ffe6a0", 20, 70);
+    ring(s.x, s.y, "#ffe8a6", 43);
+    toast(types[s.type].name + " · Nivå " + s.level);
+  } else {
+    const t = types[selected];
+    if (gold < t.cost) {
+      toast("Ikke nok gull");
+      return;
+    }
+    gold -= t.cost;
+    s.type = selected;
+    s.level = 1;
+    s.cd = 0.1;
+    burst(s.x, s.y, t.color, 20, 55);
+    ring(s.x, s.y, t.color, 35);
+    toast(t.name + " bygget!");
+  }
+  tone(660, 0.13, 0.07);
+  updateHUD();
+});
+$("meteor").onclick = () => {
+  if (!active || cooldown > 0 || paused || !enemies.length) return;
+  const living = enemies.filter((e) => !e.dead);
+  if (!living.length) return;
+  const boss = living.find((e) => e.windup > 0);
+  let target = boss,
+    most = 0;
+  if (boss) {
+    boss.windup = 0;
+    boss.stun = 3;
+  } else
+    for (const candidate of living) {
+      let hits = 0;
+      for (const other of living)
+        if (
+          (candidate.x - other.x) ** 2 + (candidate.y - other.y) ** 2 <
+          110 ** 2
+        )
+          hits++;
+      if (hits > most) {
+        most = hits;
+        target = candidate;
+      }
+    }
+  let x = target.x,
+    y = target.y;
+  cooldown = 20;
+  shake = 14;
+  ring(x, y, "#ffa34c", 113);
+  ring(x, y, "#fff2b0", 85);
+  burst(x, y, "#ff7e3c", 65, 180);
+  burst(x, y, "#ffe68e", 45, 140);
+  for (const e of [...enemies])
+    if (Math.hypot(e.x - x, e.y - y) < 110)
+      damage(e, (110 + wave * 8) * (1 + 0.35 * (perks.fire || 0)), "#ffbc6a");
+  tone(65, 0.5, 0.17, "sawtooth");
+  toast(boss ? "Angrep avbrutt!" : "METEOR!");
+  updateHUD();
+};
+function burst(x, y, color, num = 8, power = 65) {
+  for (let i = 0; i < num && particles.length < (reduced ? 55 : 230); i++) {
+    let a = rnd(0, Math.PI * 2),
+      v = rnd(power * 0.25, power);
+    particles.push({
+      x,
+      y,
+      vx: Math.cos(a) * v,
+      vy: Math.sin(a) * v,
+      life: rnd(0.22, 0.65),
+      max: 0.65,
+      size: rnd(1.5, 4),
+      color,
+    });
+  }
+}
+function ring(x, y, color, r) {
+  rings.push({ x, y, color, r, life: 0.43, max: 0.43 });
+}
+function float(x, y, t, c) {
+  if (floats.length >= 18) floats.shift();
+  floats.push({ x, y, t, c, life: 0.72 });
+}
+function damage(e, dmg, color) {
+  if (e.dead) return;
+  e.hp -= dmg;
+  e.flash = 0.12;
+  burst(e.x, e.y, color, 4, 45);
+  if (e.hp <= 0) {
+    e.dead = true;
+    waveKills++;
+    kills++;
+    combo++;
+    comboT = 1.05;
+    let reward = units[e.kind].gold;
+    gold += reward;
+    float(e.x, e.y, "+" + reward + "G", "#ffe48b");
+    burst(e.x, e.y, "#e9bb67", 12, 85);
+    burst(e.x, e.y, "#bd8e72", 7, 55);
+    if (combo >= 5 && combo % 5 === 0) {
+      gold += 5;
+      float(clamp(e.x, 90, 330), e.y - 24, combo + "× KOMBO +5G", "#fff0a3");
+      shake = Math.max(shake, 4);
+      tone(760, 0.13, 0.065);
+    } else tone(460 + rnd(0, 130), 0.065, 0.025);
+  }
+}
+
+const units = {
+  raider: { hp: 26, v: 31, gold: 2, hit: 5 },
+  runner: { hp: 16, v: 53, gold: 2, hit: 4 },
+  brute: { hp: 68, v: 22, gold: 4, hit: 12 },
+  swarm: { hp: 12, v: 39, gold: 1, hit: 3 },
+  boss: { hp: 600, v: 19, gold: 60, hit: 35 },
+};
+function spawn() {
+  const boss = wave % 5 === 0 && spawned === Math.floor(total / 3);
+  const lane = boss ? 1 : spawned % 3;
+  const kind = boss
+    ? "boss"
+    : wave > 1 && spawned % 9 === 0
+      ? "brute"
+      : spawned % 10 >= 7
+        ? "swarm"
+        : spawned % 5 === 2
+          ? "runner"
+          : "raider";
+  const unit = units[kind],
+    health = Math.round(unit.hp * (1 + 0.12 * wave + 0.025 * wave ** 2)),
+    off = rnd(-17, 17);
+  enemies.push({
+    kind,
+    x: [65, 210, 355][lane] + off,
+    y: 48,
+    hp: health,
+    max: health,
+    v: unit.v + wave,
+    slow: 0,
+    flash: 0,
+    lane,
+    off,
+    phase: rnd(0, 6),
+    dead: false,
+  });
+  spawned++;
+}
+function charging(e, dt) {
+  if (e.stun > 0) {
+    e.stun -= dt;
+    return true;
+  }
+  if (!e.attacked && e.y >= 200) {
+    e.attacked = true;
+    e.windup = 4;
+    tone(140, 0.6, 0.09);
+  }
+  if (e.windup > 0) {
+    e.windup -= dt;
+    if (e.windup <= 0) {
+      hp = Math.max(0, hp - 20);
+      shake = 12;
+      ring(210, 465, "#ff6453", 90);
+      toast("Festningen truffet −20 %");
+      if (!hp) end();
+    }
+    return true;
+  }
+  return false;
+}
+function updateHUD() {
+  $("hp").textContent = Math.ceil(hp) + "%";
+  $("gold").textContent = gold;
+  $("wave").textContent = wave;
+  $("kills").textContent = kills + " drept";
+  $("record").textContent = "Rekord: bølge " + best;
+  $("count").textContent = active
+    ? Math.max(0, total - waveKills) + " igjen"
+    : ended
+      ? "SLUTT"
+      : "KLAR TIL KAMP";
+  $("progress").style.width = (active ? (waveKills / total) * 100 : 0) + "%";
+  $("start").textContent = active
+    ? "BØLGE " + wave + " PÅGÅR"
+    : "START BØLGE " + wave;
+  $("start").disabled = active || ended;
+  $("meteor").disabled = !active || cooldown > 0 || ended || !enemies.length;
+  $("meteor").textContent =
+    cooldown > 0 ? "☄️ " + Math.ceil(cooldown) + " s" : "☄️ Meteor";
+}
+function end() {
+  ended = true;
+  active = false;
+  if (wave - 1 > best) {
+    best = wave - 1;
+    try {
+      localStorage.setItem("htc-best", best);
+    } catch (e) {}
+  }
+  $("endTitle").textContent = "Festningen falt";
+  $("endText").textContent =
+    "Du holdt ut til bølge " +
+    wave +
+    " og beseiret " +
+    kills +
+    " fiender. Bygg en sterkere forsvarslinje neste gang!";
+  $("overlay").classList.add("show");
+  updateHUD();
+}
+function impact(e, p) {
+  damage(e, p.dmg * (e.slow > 0 ? 1 + 0.5 * (perks.shatter || 0) : 1), p.color);
+}
+function step(dt) {
+  clock += dt;
+  cooldown = Math.max(0, cooldown - dt);
+  comboT -= dt;
+  if (comboT <= 0) combo = 0;
+  shake = Math.max(0, shake - 35 * dt);
+  if (active) {
+    spawnTimer -= dt;
+    if (spawned < total && spawnTimer <= 0) {
+      spawn();
+      spawnTimer = Math.max(0.145, 0.37 - wave * 0.019);
+    }
+  }
+  for (const e of enemies) {
+    if (e.dead) continue;
+    e.slow = Math.max(0, e.slow - dt);
+    e.flash = Math.max(0, e.flash - dt);
+    if (e.kind === "boss" && charging(e, dt)) {
+      if (ended) return;
+      continue;
+    }
+    e.y += e.v * dt * (e.slow > 0 ? 0.48 : 1);
+    const sx = [65, 210, 355][e.lane],
+      mix = clamp((e.y - 145) / 300, 0, 1);
+    const desired =
+      sx * (1 - mix) +
+      210 * mix +
+      e.off * Math.max(0.3, 1 - mix) +
+      Math.sin(e.y / 33 + e.phase) * 9;
+    e.x += (desired - e.x) * Math.min(1, dt * 4);
+    if (e.y > 475) {
+      e.dead = true;
+      waveKills++;
+      hp = Math.max(0, hp - units[e.kind].hit);
+      shake = 8;
+      burst(e.x, 490, "#f26f53", 16, 85);
+      float(e.x, 480, "−" + units[e.kind].hit, "#ff8872");
+      tone(100, 0.18, 0.06);
+      if (hp <= 0) {
+        end();
+        return;
+      }
+    }
+  }
+  for (const s of slots) {
+    if (!s.type) continue;
+    s.kick = Math.max(0, s.kick - dt * 12);
+    s.cd -= dt;
+    let t = types[s.type],
+      target = null;
+    for (const e of enemies)
+      if (
+        !e.dead &&
+        Math.hypot(e.x - s.x, e.y - s.y) < t.range + s.level * 6 &&
+        (!target || e.y > target.y)
+      )
+        target = e;
+    if (s.cd <= 0 && target) {
+      s.cd =
+        t.rate / (1 + 0.12 * (perks.haste || 0)) / Math.pow(1.08, s.level - 1);
+      s.angle = Math.atan2(target.y - s.y, target.x - s.x);
+      s.kick = 1;
+      let dmg =
+        t.dmg *
+        (s.type === "frost" ? 1 : 1 + 0.25 * (perks[s.type] || 0)) *
+        (1 + 0.57 * (s.level - 1));
+      if (s.type === "frost") {
+        target.slow = 2.3 + (perks.frost || 0);
+        tone(1050, 0.14, 0.018, "sine");
+        damage(target, dmg, t.color);
+        ring(target.x, target.y, t.color, 23);
+        bullets.push({
+          x: s.x,
+          y: s.y - 9,
+          tx: target.x,
+          ty: target.y,
+          life: 0.16,
+          max: 0.16,
+          type: "beam",
+          color: t.color,
+        });
+      } else {
+        bullets.push({
+          x: s.x,
+          y: s.y - 10,
+          target,
+          dmg,
+          type: s.type,
+          color: t.color,
+          v: s.type === "arrow" ? 460 : 270,
+        });
+      }
+    }
+  }
+  for (const p of bullets) {
+    if (p.type === "beam") {
+      p.life -= dt;
+      continue;
+    }
+    if (p.target.dead && p.type !== "cannon") {
+      p.dead = true;
+      continue;
+    }
+    const dx = p.target.x - p.x,
+      dy = p.target.y - p.y,
+      d = Math.hypot(dx, dy);
+    if (d < p.v * dt + 6) {
+      p.dead = true;
+      if (p.type === "cannon") {
+        let x = p.target.x,
+          y = p.target.y;
+        ring(x, y, "#fff6ae", 26);
+        ring(x, y, "#ffad5c", 47);
+        burst(x, y, "#ffae65", 22, 105);
+        shake = Math.max(shake, 3);
+        for (const e of enemies)
+          if (!e.dead && Math.hypot(e.x - x, e.y - y) < 47) impact(e, p);
+        tone(95, 0.1, 0.045);
+      } else {
+        impact(p.target, p);
+        tone(650, 0.04, 0.016, "square");
+      }
+    } else {
+      p.x += (dx / d) * p.v * dt;
+      p.y += (dy / d) * p.v * dt;
+    }
+  }
+  enemies = enemies.filter((e) => !e.dead);
+  bullets = bullets.filter((p) => !p.dead && (p.type !== "beam" || p.life > 0));
+  for (const p of particles) {
+    p.life -= dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vy += 180 * dt;
+    p.vx *= Math.pow(0.23, dt);
+  }
+  particles = particles.filter((p) => p.life > 0);
+  for (const r of rings) r.life -= dt;
+  rings = rings.filter((r) => r.life > 0);
+  for (const f of floats) {
+    f.life -= dt;
+    f.y -= dt * 33;
+  }
+  floats = floats.filter((f) => f.life > 0);
+  if (active && spawned >= total && enemies.length === 0) {
+    active = false;
+    best = Math.max(best, wave);
+    try {
+      localStorage.setItem("htc-best", best);
+    } catch (e) {}
+    gold += 40 + wave * 8;
+    hp = Math.min(100, hp + 5);
+    offer();
+    wave++;
+    combo = 0;
+    bullets = [];
+    updateHUD();
+    ring(210, 480, "#ffda83", 90);
+    burst(210, 480, "#ffe3a2", 42, 120);
+    tone(620, 0.3, 0.06);
+  }
+}
