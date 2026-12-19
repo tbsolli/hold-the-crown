@@ -30,15 +30,23 @@
     function clickSlot(s) {
       const b = C.getBoundingClientRect();
       C.dispatchEvent(
-        new PointerEvent("pointerdown", {
+        new MouseEvent("click", {
           clientX: b.left + (b.width * s.x) / W,
           clientY: b.top + (b.height * s.y) / H,
         }),
       );
     }
     reset();
-    choose("cannon");
+    function build(s, type) {
+      clickSlot(s);
+      check(shop.open && !s.type, "empty site opens choices");
+      shop.querySelector('[data-type="' + type + '"]').click();
+      check(!shop.open && s.type === type, "purchase " + type);
+    }
     clickSlot(slots[3]);
+    $("dismissBuild").click();
+    check(gold === 160 && !slots[3].type, "cancel free");
+    build(slots[3], "cannon");
     check(gold === 75 && slots[3].type === "cannon", "purchase");
     clickSlot(slots[3]);
     check(gold === 75 && $("workshop").open, "inspect without spending");
@@ -47,12 +55,23 @@
     check($("upgrade").disabled, "upgrade blocked");
     $("cancelTower").click();
     check(gold === 15 && slots[3].level === 2, "upgrade and insufficient gold");
+    clickSlot(slots[1]);
+    check(
+      [...towerButtons].every((b) => b.disabled),
+      "cannot overspend",
+    );
+    $("dismissBuild").click();
     check(!$("start").hidden && $("meteor").hidden, "planning controls");
     $("pause").click();
     check($("menu").open && !$("mapButton").disabled, "planning menu");
     $("resume").click();
     $("speed").click();
     $("start").click();
+    clickSlot(slots[0]);
+    const shopClock = clock;
+    frame(120);
+    check(shop.open && clock === shopClock, "build pauses simulation");
+    $("dismissBuild").click();
     $("pause").click();
     check(
       $("menu").open && $("mapButton").disabled && $("heroPicker").disabled,
@@ -363,8 +382,7 @@
     field = original;
     reset();
     reset();
-    choose("arrow");
-    clickSlot(slots[0]);
+    build(slots[0], "arrow");
     clickSlot(slots[0]);
     $("upgrade").click();
     $("start").click();
@@ -374,7 +392,7 @@
     check(gold === 50 && slots[0].type, "sell confirmation");
     $("sell").click();
     check(gold === 132 && !slots[0].type, "sell with upgrades");
-    clickSlot(slots[0]);
+    build(slots[0], "arrow");
     spawn();
     const remainingLife = enemies[0].hp;
     impact(enemies[0], { type: "arrow", log: old, dmg: 10000, color: "white" });
@@ -396,9 +414,8 @@
       for (const path of [1, 2]) {
         reset();
         gold = 1000;
-        choose(type);
         const site = slots[0];
-        clickSlot(site);
+        build(site, type);
         clickSlot(site);
         $("upgrade").click();
         clickSlot(site);
@@ -449,7 +466,7 @@
         clickSlot(site);
         $("sell").click();
         $("sell").click();
-        clickSlot(site);
+        build(site, type);
         check(!site.path, "sale clears branch");
       }
     reset();

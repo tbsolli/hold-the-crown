@@ -5,7 +5,7 @@ Original mobile-first medieval tower-defense game. Build a fortress, survive ene
 ## Private playtest (v0.1)
 [Open the private Sites playtest](https://hold-the-crown-siege.dancingtune32.chatgpt.site) (ChatGPT sign-in may be required).
 
-## Play v1.1
+## Play v1.1.1
 [Public GitHub Pages playtest](https://tbsolli.github.io/hold-the-crown/)
 
 ### Kingdom
@@ -22,6 +22,9 @@ Each clear awards 3 stone and 1, 2 or 3 iron on Normal, Hard or Nightmare. Boss 
 
 The equipped hero earns 1 XP per wave cleared. At 3 and 8 XP, Focus improves Rally or Blizzard by 1 and 2 seconds respectively, or Wildfire to 35% and 40% of current enemy health. Guardian instead repairs 6 or 12 HP when casting. Switch freely in **Menu → Heroes** between waves.
 
+### Building on a phone
+Tap an empty + to pause the action and open the five tower choices. Tap a tower to purchase it immediately. Dismiss with × or tap outside to cancel for free. The shop changes sides in landscape. During combat the bottom bar shows progress, remaining enemies, the equipped skill and Meteor recharge. The menu button pauses the game.
+
 ### Tower workshop
 Tap a built tower to pause the action and inspect its current and next models, damage per hit, shots per second and range. Upgrades cost 60, 95, 150 and 235 gold. At level 3 choose one of two permanent paths per tower. Level 5 strengthens it. The range preview compares current (blue) and upgraded (gold) reach. Base DPS is direct single-target damage before enemy modifiers, temporary boosts and secondary effects. Tap Sell twice to recover 75% of the actual build and upgrade spend, rounded down. The starting archer is free.
 
@@ -35,7 +38,7 @@ Open **Menu → Maps** between waves to explore ten battlefields. Clear wave 5 o
 | Frostpass | Cinder Rift and Eira | Blizzard chills all current enemies for 6 seconds |
 | Cinder Rift | Amber Vale and Kael | Wildfire burns 30% of each current enemy’s remaining HP, rounded up |
 
-New heroes equip automatically. Choose another under Menu → Heroes. Tap the ability beside the tower hint once per wave during combat.
+New heroes equip automatically. Choose another under Menu → Heroes. Tap the ability beside Meteor once per wave during combat.
 
 Map records start fresh in v0.6 because older saves only identify the overall best. The selected map, per-map best waves and hero are stored locally. An old selection that is still locked falls back to Kingswood. Best wave and banner unlocks are shared across maps.
 
