@@ -115,6 +115,12 @@
 - [x] Six permanent honors with one-time resource rewards
 - [ ] Playtest late-game talent balance on physical iPhones
 
+## v1.5.1 — Tactical update
+- [x] Defense reports for victories and defeats with lane losses and soldier contributions
+- [x] Archer armor break and synergy with soldier blocks
+- [x] Tune Siege talents and enemy health after the first boss
+- [ ] Evaluate Nightmare with adaptive tower purchases and fusion
+
 ## Later — Campaign variety
 - [ ] More enemy archetypes and map-specific challenges
 

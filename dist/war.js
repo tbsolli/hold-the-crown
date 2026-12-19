@@ -11,9 +11,9 @@ const disciplines = [
   ],
   [
     "Siege",
-    ["Fletching", "+8 range"],
+    ["Fletching", "+6 range"],
     ["Tempering", "+5% tower damage"],
-    ["Volley", "+8% attack speed"],
+    ["Volley", "+6% attack speed"],
   ],
   [
     "Arcane",
@@ -110,7 +110,17 @@ function postFor(i) {
   const x = laneX(field.lanes[lane], y) + (i % 2 ? 11 : -11);
   return { lane, x, y };
 }
+let defense;
 function muster() {
+  defense = {
+    lane: assignedLane(),
+    lanes: field.lanes.map(() => ({ lost: 0, hits: 0, threats: {} })),
+    spells: 0,
+    falls: 0,
+    damage: 0,
+    kills: 0,
+    blocked: 0,
+  };
   blocks = 0;
   breached = false;
   soldiers = Array.from({ length: soldierCount() }, (_, i) => {
@@ -163,7 +173,10 @@ function defend(dt) {
     s.cool -= dt;
     if (s.cool <= 0) {
       s.cool += 0.76;
+      const before = e.hp;
       damage(e, 6 + wave * 1.4 + kingdom.levels.barracks * 2, "#81efca");
+      defense.damage += before - Math.max(0, e.hp);
+      if (e.dead) defense.kills++;
       cue("druid", s.x);
       if (e.dead) {
         s.target = null;
@@ -175,6 +188,7 @@ function defend(dt) {
       (e.kind === "demon" ? 1.8 : 1) *
       dt;
     if (s.hp <= 0) {
+      defense.falls++;
       s.returning = trained(0, 2) ? 4 : 6;
       e.blocker = null;
       s.target = null;
@@ -188,7 +202,16 @@ function settleWar() {
   if (wave % 5 === 0 && difficulty === 2) award("crown");
   soldiers = [];
 }
-function recordWound(amount) {
+function recordWound(amount, enemy) {
+  const lost = Math.min(hp, amount);
+  if (active && defense) {
+    if (enemy) {
+      const lane = defense.lanes[enemy.lane];
+      lane.lost += lost;
+      lane.hits++;
+      lane.threats[enemy.kind] = (lane.threats[enemy.kind] || 0) + lost;
+    } else defense.spells += lost;
+  }
   if (amount > 0) breached = true;
   hp = Math.max(0, hp - amount);
 }

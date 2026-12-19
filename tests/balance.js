@@ -2,7 +2,7 @@
 ({ strategy, mapIndex, mode, seed, maxWave }) => {
   let state = seed;
   Math.random = () => (state = (state * 16807) % 2147483647) / 2147483647;
-  const full = mode > 0 || strategy === "veteran" || strategy==="talents";
+  const full = mode > 0 || strategy === "veteran" || strategy === "talents";
   const passive = strategy === "archers" || strategy === "idle";
   const archers = strategy === "archers";
   field = maps[mapIndex];
@@ -13,7 +13,10 @@
     m.stars = m.best ? 1 : 0;
   }
   kingdom = newKingdom();
-  if(strategy==="talents"){kingdom.stars=18;kingdom.talents=[3,3,0];}
+  if (strategy === "talents") {
+    kingdom.stars = 18;
+    kingdom.talents = [3, 3, 0];
+  }
   if (full) {
     for (const k in kingdom.levels) kingdom.levels[k] = 3;
     for (const h of kingdom.training) h.xp = 8;

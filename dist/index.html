@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="1500">
+<html lang="en" data-build="1510">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -1571,7 +1571,7 @@
         }
       }
     </style>
-    <link rel="stylesheet" href="court.css?v=1500" />
+    <link rel="stylesheet" href="court.css?v=1510" />
   </head>
   <body>
     <div id="loading" role="status">Preparing the battlefield…</div>
@@ -1654,7 +1654,7 @@
           <div style="font-size: 46px" id="endIcon">♛</div>
           <h2 id="endTitle">The fortress fell</h2>
           <p id="endText"></p>
-          <button id="finalStats">Tower damage</button
+          <button id="finalStats">Battle report</button
           ><button class="primary" id="restart">Play again</button>
         </div>
       </div>
@@ -1716,7 +1716,7 @@
           <path fill="#342438" d="M24 10l4 6-4 5-4-5Z" />
         </svg>
         <h1 id="menuTitle">Hold the Crown</h1>
-        <small>KINGDOMS AT WAR · 1.5</small>
+        <small>KINGDOMS AT WAR · 1.5.1</small>
       </div>
       <button class="primary" id="resume" autofocus>Return to game</button>
       <button id="kingdomButton" aria-haspopup="dialog">Kingdom</button>
@@ -1733,7 +1733,7 @@
       ><button id="bookButton" aria-haspopup="dialog">
         Bestiary &amp; artifacts
       </button>
-      <button id="history" hidden>Tower damage</button>
+      <button id="history" hidden>Battle report</button>
       <div class="settings">
         <button id="sound" aria-pressed="false">Sound off</button>
         <button
@@ -1792,11 +1792,14 @@
     </dialog>
     <dialog id="report" aria-labelledby="reportTitle">
       <strong id="reportTitle"></strong>
+      <div id="reportTabs" class="warGroup">
+        <button id="towerTab">Towers</button>
+        <button id="defenseTab">Defense</button>
+      </div>
       <small id="reportTime"></small>
       <div id="ranking"></div>
-      <small
-        >Actual damage dealt by towers. Hero and Meteor damage excluded.</small
-      ><button id="return">Back</button>
+      <small id="reportTip"></small>
+      <button id="return">Back</button>
     </dialog>
     <dialog id="intel" aria-labelledby="intelTitle">
       <strong id="intelTitle"></strong>
@@ -1874,23 +1877,23 @@
       <div id="warBody"></div>
       <button id="leaveCouncil">Back</button>
     </dialog>
-    <script src="elements.js?v=1500"></script>
-    <script src="combat.js?v=1500"></script>
-    <script src="samples.js?v=1500"></script>
-    <script src="audio.js?v=1500"></script>
-    <script src="effects.js?v=1500"></script>
-    <script src="maps.js?v=1500"></script>
-    <script src="siege.js?v=1500"></script>
-    <script src="campaign.js?v=1500"></script>
-    <script src="war.js?v=1500"></script>
-    <script src="kingdom.js?v=1500"></script>
-    <script src="banners.js?v=1500"></script>
-    <script src="update.js?v=1500"></script>
-    <script src="runes.js?v=1500"></script>
-    <script src="workshop.js?v=1500"></script>
-    <script src="legends.js?v=1500"></script>
-    <script src="art.js?v=1500"></script>
-    <script src="frontier.js?v=1500"></script>
-    <script src="render.js?v=1500"></script>
+    <script src="elements.js?v=1510"></script>
+    <script src="combat.js?v=1510"></script>
+    <script src="samples.js?v=1510"></script>
+    <script src="audio.js?v=1510"></script>
+    <script src="effects.js?v=1510"></script>
+    <script src="maps.js?v=1510"></script>
+    <script src="siege.js?v=1510"></script>
+    <script src="campaign.js?v=1510"></script>
+    <script src="war.js?v=1510"></script>
+    <script src="kingdom.js?v=1510"></script>
+    <script src="banners.js?v=1510"></script>
+    <script src="update.js?v=1510"></script>
+    <script src="runes.js?v=1510"></script>
+    <script src="workshop.js?v=1510"></script>
+    <script src="legends.js?v=1510"></script>
+    <script src="art.js?v=1510"></script>
+    <script src="frontier.js?v=1510"></script>
+    <script src="render.js?v=1510"></script>
   </body>
 </html>

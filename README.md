@@ -5,8 +5,14 @@ Original mobile-first medieval tower-defense game. Build a fortress, survive ene
 ## Private playtest (v0.1)
 [Open the private Sites playtest](https://hold-the-crown-siege.dancingtune32.chatgpt.site) (ChatGPT sign-in may be required).
 
-## Play v1.5
+## Play v1.5.1
 [Public GitHub Pages playtest](https://tbsolli.github.io/hold-the-crown/)
+
+### Tactical update 1.5.1
+
+- **Battle report → Defense** shows soldier damage, kills, blocks and casualties, losses by lane before repairs, and boss ability damage. The top threat on each lane is the enemy type responsible for the most fortress damage. The report also covers defeats.
+- **Archers** deal 25% extra damage to targets held by soldiers. The third arrow breaks Knight and Ironclad armor. Further hits ignore that armor.
+- **Siege** grants +6 range, +5% damage and +6% attack speed at successive ranks. From wave 6 through 10, enemy health gains an extra two percentage points per wave on Normal and Hard, one on Nightmare. This bonus caps at wave 10.
 
 ### Kingdoms at War
 Open **Menu → War Council** between waves. Existing kingdom saves keep their upgrades and stars.
@@ -42,7 +48,7 @@ Tap a build site and choose **Mystic**. All four towers support both level 3 pat
 Each map has a ruler. Check **Wave intel** before a boss wave for its ability. Amber Regent hastens escorts, Gorge Titan gains armor, Cinder Warden disrupts Meteor, Briar Queen cleanses nearby allies, Moon Oracle warps forward, Glacier Knight freezes rear towers and Crown Usurper hastens the army while hitting the gate.
 
 ### Siege and runes
-From wave 2, look for a marked route and a mid-wave assault in **Wave intel**. Sappers sprint past halfway unless chilled. Ironclads resist 60% of regular Archer hits. Wing raids take a direct flight path. Escort waves concentrate rams and healers behind the boss.
+From wave 2, look for a marked route and a mid-wave assault in **Wave intel**. Sappers sprint past halfway unless chilled. Ironclads reduce the first three Archer hits by 60%. Wing raids take a direct flight path. Escort waves concentrate rams and healers behind the boss.
 
 At level 6 choose a permanent rune in addition to your existing level 3 path. It charges every third shot, then every second shot at level 7. Only the primary hit activates the rune. Percentages use base hit damage before target-specific modifiers. Secondary damage appears in the tower report.
 
@@ -82,7 +88,7 @@ Tap a built tower to pause the action and inspect its current and next models, d
 
 A green number in the workshop indicates an increase. An orange number indicates a decrease. Reward cards show the resulting stack count for upgrades that you already own.
 
-Open **Top DMG** on the reward screen or **Tower damage** in the menu to see the latest wave. Site numbers match the labels between waves. Sold towers and their in-flight shots retain their own rows. Values are rounded after summing actual health lost, excluding overkill, Meteor and heroes. Restarting clears the report.
+Open **Top DMG** on the reward screen or **Battle report** in the menu to see the latest wave. Site numbers match the labels between waves. Sold towers and their in-flight shots retain their own rows. Values are rounded after summing actual health lost, excluding overkill, Meteor and heroes. Restarting clears the report.
 
 Open **Menu → Maps** between waves to explore ten battlefields. Clear wave 5 on Normal to unlock the next map and earn a star. Hard and Nightmare each add another star in order. Choose a reward card after wave 5 to continue in Endless. Changing maps or difficulty starts a new run. The first three maps unlock heroes. The next seven confer permanent bonuses listed on the map. Old map records count toward Normal.
 
@@ -161,6 +167,8 @@ With the server above and Python Playwright plus Chromium installed, run `python
 | Mixed, rush first rune | — | 22/30 | 7/30 |
 
 The 1.3 benchmark adds a mixed Mystic lineup with an Inferno cannon. In 240 seeded runs across eight scenarios, active Classic builds on Normal cleared wave 5 in 25/30 trials and wave 10 in 14/30. The Mystic lineup cleared them in 16/30 and 10/30 respectively. Passive Archers cleared wave 5 in 11/30. Veteran builds retain level 3 districts for comparison.
+
+Across 300 seeded 1.5.1 runs, passive Archers cleared wave 5 in 7/30 trials. Mixed active Classic cleared waves 5 and 10 in 23/30 and 10/30 Normal trials. Veterans with full Guard and Siege cleared them in 30/30 and 25/30. Mixed active Nightmare cleared wave 10 in 2/30. These fixed strategies do not adapt to threats or buy fusions.
 
 The 1.5 benchmark covers 300 seeded runs. Mixed active Classic cleared waves 5 and 10 in 22/30 and 12/30 Normal trials. Passive Archers cleared wave 5 in 4/30. Veterans cleared waves 5 and 10 in 26/30 and 25/30 without talents, rising to 30/30 and 28/30 with full Guard and Siege. These fixed strategies use automatic deployment. Late-game talent balance and physical iPhone performance still need playtesting.
 
