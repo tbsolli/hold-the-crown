@@ -164,7 +164,9 @@ function render() {
     }
   for (const f of floats) {
     g.globalAlpha = Math.min(1, f.life * 2.5);
-    g.font = f.coins ? "bold 12px system-ui" : "bold 15px system-ui";
+    g.font = f.coins
+      ? "bold 13px Barlow,system-ui"
+      : "bold 16px Barlow,system-ui";
     g.textAlign = "center";
     g.lineWidth = 3;
     g.strokeStyle = "#253322";
@@ -180,9 +182,40 @@ function render() {
   v.addColorStop(0.92, "#10221a00");
   v.addColorStop(1, "#10221a99");
   rect(0, 0, W, H, v);
+  if (!active && !ended && !warning && !shop.open) {
+    const title = field.name;
+    g.font = "700 17px Cinzel,serif";
+    g.textAlign = "center";
+    const r = Math.ceil(g.measureText(title).width / 2) + 25;
+    poly(
+      [
+        [210 - r, 16],
+        [222 - r, 3],
+        [198 + r, 3],
+        [210 + r, 16],
+        [198 + r, 29],
+        [222 - r, 29],
+      ],
+      "#b49355",
+    );
+    poly(
+      [
+        [212 - r, 16],
+        [223 - r, 4],
+        [197 + r, 4],
+        [208 + r, 16],
+        [197 + r, 28],
+        [223 - r, 28],
+      ],
+      "#0b2125",
+    );
+    g.fillStyle = "#ffe4a0";
+    g.fillText(title, 210, 22);
+  }
   if (warning && !boss) {
-    tile(80, 4, 260, 28, 9, "#111825ed");
-    g.font = "bold 15px system-ui";
+    tile(83, 4, 254, 28, 6, "#9e854e");
+    tile(84, 5, 252, 26, 6, "#0d232a");
+    g.font = "bold 16px Barlow,system-ui";
     g.textAlign = "center";
     g.fillStyle = plan.color;
     g.fillText(
@@ -196,7 +229,7 @@ function render() {
   }
   if (boss) {
     rect(65, 2, 290, 30, boss.windup > 0 ? "#812c29" : "#351d2c");
-    g.font = "bold 15px system-ui";
+    g.font = "bold 16px Barlow,system-ui";
     g.textAlign = "center";
     g.fillStyle = "#ffedbb";
     g.fillText(
