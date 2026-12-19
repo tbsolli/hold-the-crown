@@ -98,6 +98,11 @@
       lastReport.some((t) => t.dmg > 0),
       "tower damage recorded",
     );
+    check(
+      $("reward").textContent.includes("+48 gold") &&
+        $("options").querySelectorAll(".perkIcon").length === 3,
+      "wave reward presentation",
+    );
     $("summary").click();
     check($("report").open && $("ranking").children.length === 2, "report");
     $("return").click();
