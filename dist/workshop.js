@@ -1,5 +1,5 @@
 "use strict";
-const costs = [0, 60, 95, 150, 235, 275, 360];
+const costs = [0, 60, 95, 150, 235, 275, 360, 480];
 Object.assign(runes, {
   alchemist: [runes.cannon[1], runes.storm[1]],
   necromancer: [runes.storm[0], runes.arrow[1]],
@@ -67,15 +67,17 @@ function stats(type, level, path = 0) {
       (1 + 0.04 * kingdom.levels.forge) *
       multiplier *
       (type === "frost" ? 1 : 1 + 0.25 * (perks[type] || 0)) *
-      [0, 1, 1.65, 2.25, 3.05, 4.1, 5.15, 6.25][level],
+      [0, 1, 1.65, 2.25, 3.05, 4.1, 5.15, 6.25, 7.45][level],
     delay:
       t.rate /
+      (loot.has("crest") ? 1.09 : 1) /
       speed /
       (type === "arrow" ? banner.speed || 1 : 1) /
       (1 + 0.12 * (perks.haste || 0)) /
       Math.pow(1.08, level - 1),
     range:
       t.range +
+      (loot.has("lens") ? 14 : 0) +
       level * 6 +
       (type === "arrow" && relic(6) ? 8 : 0) +
       (sniper ? 60 : mortar ? 35 : 0),
@@ -93,6 +95,7 @@ let waveTowers = [],
   lastReport = [],
   reportWave = 0;
 function registerTower(s, spent) {
+  s.echo = null;
   s.rune = s.charge = 0;
   s.spent = spent;
   s.path = 0;
@@ -101,20 +104,26 @@ function registerTower(s, spent) {
     site: slots.indexOf(s) + 1,
     level: s.level,
     dmg: 0,
+    kills: 0,
     total: 0,
     previous: 0,
   };
   if (active) waveTowers.push(s.log);
 }
+let waveStart = 0,
+  reportDuration = 0;
 function beginTally() {
+  waveStart = clock;
   waveTowers = slots
     .filter((s) => s.type)
     .map((s) => {
+      s.log.kills = 0;
       s.log.dmg = 0;
       return s.log;
     });
 }
 function finishTally() {
+  reportDuration = Math.max(0.01, clock - waveStart);
   reportWave = wave;
   for (const t of waveTowers) t.previous = t.dmg;
   lastReport = waveTowers.map((t) => ({ ...t })).sort((a, b) => b.dmg - a.dmg);
@@ -132,22 +141,48 @@ function label(t) {
     "#" +
     t.site +
     " " +
-    (t.rune
-      ? runes[t.type][t.rune - 1][0]
-      : t.path
-        ? paths[t.type][t.path - 1][0]
-        : types[t.type].name)
+    (t.level === 8
+      ? legends[t.type][0]
+      : t.rune
+        ? runes[t.type][t.rune - 1][0]
+        : t.path
+          ? paths[t.type][t.path - 1][0]
+          : types[t.type].name)
   );
 }
 function showReport() {
   $("reportTitle").textContent = "Wave " + reportWave + " · Tower damage";
   $("ranking").replaceChildren();
+  const sum = lastReport.reduce((n, t) => n + t.dmg, 0);
+  $("reportTime").textContent =
+    reportDuration.toFixed(1) +
+    "s · " +
+    Math.round(sum).toLocaleString("en") +
+    " total DMG · " +
+    lastReport.reduce((n, t) => n + t.kills, 0) +
+    " tower kills";
   for (const t of lastReport) {
     const row = document.createElement("div"),
       amount = document.createElement("b");
     row.textContent = label(t) + " · L" + t.level + (t.sold ? " · Sold" : "");
     amount.textContent = Math.round(t.dmg).toLocaleString("en");
-    row.append(amount);
+    const share = (t.dmg / (sum || 1)) * 100;
+    if (t === lastReport[0] && t.dmg) {
+      row.className = "mvp";
+      row.prepend("MVP · ");
+    }
+    const detail = document.createElement("small");
+    detail.textContent =
+      types[t.type].name +
+      (t.partner ? " + " + types[t.partner].name : "") +
+      " · " +
+      (t.dmg / reportDuration).toFixed(1) +
+      " DPS · " +
+      t.kills +
+      " kills · " +
+      share.toFixed(1) +
+      "%";
+    row.append(amount, detail);
     row.style.setProperty(
       "--fill",
       (100 * t.dmg) / (lastReport[0].dmg || 1) + "%",
@@ -194,13 +229,28 @@ function inspectTower(s, choice = s.level >= 5 ? s.rune : s.path || 0) {
   const type = s.type,
     t = types[type],
     level = s.level;
+  fusionPanel(s);
+  if (level >= 7) {
+    const [legend, rune] = legends[type];
+    $("milestones").textContent =
+      legend + " · Adds " + rune[0] + " every second shot. " + rune[1];
+  }
+  if (s.echo)
+    $("milestones").textContent +=
+      " · Fused with " +
+      types[s.echo.type].name +
+      " L" +
+      s.echo.level +
+      " · Purple range";
   const now = stats(type, level, s.path),
     cost = costs[level],
     next = cost && !needsChoice ? stats(type, level + 1, path) : null;
+  const second = s.echo && stats(s.echo.type, s.echo.level, s.echo.path);
   const preview = $("coverage");
   const ctx = preview.getContext("2d");
   ctx.drawImage(C, 0, 0, W, H);
   for (const [power, color] of [
+    [second, "#db96ff"],
     [next, "#ffda68"],
     [now, "#b8f7ff"],
   ]) {
@@ -237,10 +287,13 @@ function inspectTower(s, choice = s.level >= 5 ? s.rune : s.path || 0) {
     );
   $("attributes").replaceChildren();
   const attributes = [
-    ["Base DPS", (a) => a.dmg / a.delay],
+    [
+      second ? "Combined DPS" : "Base DPS",
+      (a) => a.dmg / a.delay + (second ? second.dmg / second.delay : 0),
+    ],
     ["Hit damage", (a) => a.dmg],
     ["Shots / sec", (a) => 1 / a.delay],
-    ["Range", (a) => a.range],
+    [second ? "Host range" : "Range", (a) => a.range],
   ];
   for (const [name, get] of attributes) {
     const row = document.createElement("div"),
@@ -268,7 +321,7 @@ function inspectTower(s, choice = s.level >= 5 ? s.rune : s.path || 0) {
       ? "Max level"
       : gold < cost
         ? "Need " + (cost - gold) + " more gold"
-        : "Upgrade · " + cost + " gold";
+        : (level === 7 ? "Ascend · " : "Upgrade · ") + cost + " gold";
   buy.onclick = () => {
     if (needsChoice || !cost || gold < cost || !$("workshop").open) return;
     gold -= cost;
@@ -283,7 +336,15 @@ function inspectTower(s, choice = s.level >= 5 ? s.rune : s.path || 0) {
     burst(s.x, s.y, t.color, 32, 105);
     float(s.x, s.y - 40, "LEVEL " + s.level, "#ffe68d");
     cue(s.level === 3 || s.level >= 5 ? "evolve" : "upgrade");
-    toast((choice ? options[choice - 1][0] : t.name) + " · Level " + s.level);
+    toast(
+      (s.level === 8
+        ? legends[type][0]
+        : choice
+          ? options[choice - 1][0]
+          : t.name) +
+        " · Level " +
+        s.level,
+    );
     updateHUD();
   };
   sell.textContent = "Sell · +" + refund + "g";
@@ -297,18 +358,7 @@ function inspectTower(s, choice = s.level >= 5 ? s.rune : s.path || 0) {
     }
     s.log.sold = true;
     gold += refund;
-    Object.assign(s, {
-      type: null,
-      path: 0,
-      rune: 0,
-      charge: 0,
-      level: 0,
-      spent: 0,
-      log: null,
-      cd: 0,
-      kick: 0,
-      angle: 0,
-    });
+    clearSite(s);
     $("workshop").close();
     burst(s.x, s.y, "#ffd177", 12, 56);
     toast("Sold · +" + refund + " gold");

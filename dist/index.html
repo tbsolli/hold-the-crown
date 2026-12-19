@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="1300">
+<html lang="en" data-build="1400">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -1571,6 +1571,7 @@
         }
       }
     </style>
+    <link rel="stylesheet" href="court.css?v=1400" />
   </head>
   <body>
     <div id="loading" role="status">Preparing the battlefield…</div>
@@ -1709,7 +1710,14 @@
       <small id="buildTip"></small>
     </dialog>
     <dialog id="menu" aria-labelledby="menuTitle">
-      <h1 id="menuTitle">Hold the Crown · 1.3</h1>
+      <div class="royal">
+        <svg viewBox="0 0 48 32" fill="currentColor">
+          <path d="M3 4l12 9L24 1l9 12 12-9-5 20H8ZM9 27h30v3H9Z" />
+          <path fill="#342438" d="M24 10l4 6-4 5-4-5Z" />
+        </svg>
+        <h1 id="menuTitle">Hold the Crown</h1>
+        <small>LEGENDS &amp; ARTIFACTS · 1.4</small>
+      </div>
       <button class="primary" id="resume" autofocus>Return to game</button>
       <button id="kingdomButton" aria-haspopup="dialog">Kingdom</button>
       <small id="storageWarning" hidden
@@ -1721,6 +1729,9 @@
       <small id="locked" hidden
         >Change maps, heroes and banners between waves.</small
       >
+      <button id="bookButton" aria-haspopup="dialog">
+        Bestiary &amp; artifacts
+      </button>
       <button id="history" hidden>Tower damage</button>
       <div class="settings">
         <button id="sound" aria-pressed="false">Sound off</button>
@@ -1768,17 +1779,19 @@
           width="420"
           height="530"
           id="coverage"
-          aria-label="Range now in blue and after upgrade in gold"
+          aria-label="Host range in blue, upgrade in gold and fusion partner in purple"
         ></canvas>
       </div>
       <div id="branches"></div>
       <div id="milestones"></div>
+      <button id="fusion" hidden>Fuse towers · 90g</button>
       <div class="workButtons">
         <button id="sell"></button><button id="upgrade"></button>
       </div>
     </dialog>
     <dialog id="report" aria-labelledby="reportTitle">
       <strong id="reportTitle"></strong>
+      <small id="reportTime"></small>
       <div id="ranking"></div>
       <small
         >Actual damage dealt by towers. Hero and Meteor damage excluded.</small
@@ -1812,6 +1825,7 @@
           <button id="spoils" aria-haspopup="dialog"></button>
           <button id="summary" aria-haspopup="dialog">Tower damage</button>
         </div>
+        <div id="drop" hidden></div>
         <div id="airNotice"></div>
       </div>
       <div class="prizes">
@@ -1825,20 +1839,43 @@
       <div id="standards"></div>
       <button id="dismiss">Close</button>
     </dialog>
-    <script src="elements.js?v=1300"></script>
-    <script src="combat.js?v=1300"></script>
-    <script src="samples.js?v=1300"></script>
-    <script src="audio.js?v=1300"></script>
-    <script src="effects.js?v=1300"></script>
-    <script src="maps.js?v=1300"></script>
-    <script src="siege.js?v=1300"></script>
-    <script src="campaign.js?v=1300"></script>
-    <script src="kingdom.js?v=1300"></script>
-    <script src="banners.js?v=1300"></script>
-    <script src="update.js?v=1300"></script>
-    <script src="runes.js?v=1300"></script>
-    <script src="workshop.js?v=1300"></script>
-    <script src="art.js?v=1300"></script>
-    <script src="render.js?v=1300"></script>
+    <dialog id="book" aria-labelledby="bookTitle">
+      <h1 id="bookTitle">Royal Bestiary</h1>
+      <div id="topics">
+        <button data-topic="foes">Enemies</button
+        ><button data-topic="towers">Towers</button
+        ><button data-topic="combos">Synergies</button
+        ><button data-topic="artifacts">Artifacts</button>
+      </div>
+      <div id="entries"></div>
+      <button id="closeBook">Back</button>
+    </dialog>
+    <dialog id="forge" aria-labelledby="fusionTitle">
+      <h1 id="fusionTitle">Tower fusion</h1>
+      <small
+        >Choose a different level 2+ tower. Its site becomes free. It keeps
+        firing here with its current upgrades. Only the host can level up.
+        Fusion is permanent.</small
+      >
+      <div id="partners"></div>
+      <button class="primary" id="confirmFusion"></button
+      ><button id="cancelFusion">Back</button>
+    </dialog>
+    <script src="elements.js?v=1400"></script>
+    <script src="combat.js?v=1400"></script>
+    <script src="samples.js?v=1400"></script>
+    <script src="audio.js?v=1400"></script>
+    <script src="effects.js?v=1400"></script>
+    <script src="maps.js?v=1400"></script>
+    <script src="siege.js?v=1400"></script>
+    <script src="campaign.js?v=1400"></script>
+    <script src="kingdom.js?v=1400"></script>
+    <script src="banners.js?v=1400"></script>
+    <script src="update.js?v=1400"></script>
+    <script src="runes.js?v=1400"></script>
+    <script src="workshop.js?v=1400"></script>
+    <script src="legends.js?v=1400"></script>
+    <script src="art.js?v=1400"></script>
+    <script src="render.js?v=1400"></script>
   </body>
 </html>

@@ -5,8 +5,19 @@ Original mobile-first medieval tower-defense game. Build a fortress, survive ene
 ## Private playtest (v0.1)
 [Open the private Sites playtest](https://hold-the-crown-siege.dancingtune32.chatgpt.site) (ChatGPT sign-in may be required).
 
-## Play v1.3
+## Play v1.4
 [Public GitHub Pages playtest](https://tbsolli.github.io/hold-the-crown/)
+
+### Legends & Artifacts
+**Menu → Bestiary** lists enemies, bosses, towers, synergies and equipped artifacts. Cinzel and Barlow Semi Condensed are served locally. See [credits](dist/CREDITS.txt).
+
+- **Ascend** a level 7 tower for 480 gold. Each family has a legendary model and name. Every second shot now carries both the chosen rune and a fixed second rune. The workshop previews that rune before purchase.
+- **Fuse towers** between waves. Select a level 3+ host and a level 2+ partner of a different type, then confirm for 90 gold. Both weapons fire independently from the host site with their own levels, targeting, cooldowns and runes. The partner frees its old site and stops leveling. Fusion is permanent for this run. A hybrid cannot fuse again. The workshop shows combined base DPS, host stats and partner range in purple. Selling refunds 75% of the combined spend including the fee, rounded down.
+- **Elite troops** start in wave 3. Swift enemies move 30% faster, Armored have double HP and Warded ignore movement restrictions. Swift and Warded have 35% extra HP. A diamond marks each elite and a kill pays 8 extra gold.
+- **Boss drops** equip immediately and last for this run. Each kill awards one random unowned artifact. The six effects improve range, Meteor recharge, damage to bosses and elites, repairs, attack speed or gold income. Further boss kills give 100 extra gold.
+- **Tower damage** shows MVP, damage, kills, damage share and DPS over the complete wave in simulation seconds. A hybrid shares one entry. Hero and Meteor damage are excluded.
+
+[View the mobile interface](https://tbsolli.github.io/hold-the-crown/screenshots/?v=1400)
 
 ### Mystic towers
 Tap a build site and choose **Mystic**. All four towers support both level 3 paths and an independent level 6 rune choice.
@@ -40,7 +51,7 @@ Use the pause menu to toggle sound and switch between **FX full** and **FX low**
 
 Cannon arcs, lightning, ice shards, Meteor trails and the crown on upgrade are cosmetic. Nearby coin popups combine their values. Each kill is still counted individually. Web Audio loads a single MP3 when sound is enabled. Impacts vary in timbre, pitch and stereo position. A compressor and per-effect cooldowns control overlapping hits. See [audio credits](dist/CREDITS.txt). To rebuild the bank, install NumPy, SciPy and FFmpeg, unpack Kenney Impact Sounds 1.0 and run `python3 tools/soundbank.py /path/to/Audio` from the repository root.
 
-[Watch a 14-second simulated wave with sound](https://tbsolli.github.io/hold-the-crown/screenshots/Battle130.mp4)
+[Watch a 14-second simulated wave with sound](https://tbsolli.github.io/hold-the-crown/screenshots/Battle140.mp4)
 
 ### Kingdom
 Open **Menu → Kingdom** or tap the resource payout on the wave reward screen. Select a district in the village and use the build button between waves. Buildings persist across runs, maps and difficulty changes. They have four levels costing 6/2, 20/7, 42/14 and 78/26 stone/iron. You start with 6 stone and 2 iron.
@@ -60,7 +71,7 @@ The equipped hero earns 1 XP per wave cleared. At 3 and 8 XP, Focus improves Ral
 Tap an empty + to pause the action and open the Classic and Mystic tower choices. Tap a tower to purchase it immediately. Dismiss with × or tap outside to cancel for free. The shop changes sides in landscape. During combat the bottom bar shows progress, remaining enemies, the equipped skill and Meteor recharge. The menu button pauses the game.
 
 ### Tower workshop
-Tap a built tower to pause the action and inspect its current and next models, damage per hit, shots per second and range. Upgrades cost 60, 95, 150, 235, 275 and 360 gold. At level 3 choose one of two permanent paths per tower. Level 5 strengthens it. The range preview compares current (blue) and upgraded (gold) reach. Base DPS is direct single-target damage before enemy modifiers, temporary boosts and secondary effects. Tap Sell twice to recover 75% of the actual build and upgrade spend, rounded down. The starting archer is free.
+Tap a built tower to pause the action and inspect its current and next models, damage per hit, shots per second and range. Upgrades cost 60, 95, 150, 235, 275, 360 and 480 gold. At level 3 choose one of two permanent paths per tower. Level 5 strengthens it. The range preview compares current (blue) and upgraded (gold) reach. Base DPS is direct single-target damage before enemy modifiers, temporary boosts and secondary effects. Tap Sell twice to recover 75% of the actual build and upgrade spend, rounded down. The starting archer is free.
 
 A green number in the workshop indicates an increase. An orange number indicates a decrease. Reward cards show the resulting stack count for upgrades that you already own.
 
@@ -97,7 +108,7 @@ Open `http://localhost:8000` to play locally.
 
 ## Current features
 - Two to four enemy lanes and endless waves
-- Nine tower families with seven levels and 36 path/rune combinations
+- Nine tower families with eight levels and 36 path/rune combinations
 - Automatic targeting, splash damage, slow effects, meteor ability
 - Gold rewards, combos, particles, optional audio, speed and pause
 - Touch-friendly controls and local best-wave record
@@ -144,6 +155,8 @@ With the server above and Python Playwright plus Chromium installed, run `python
 
 The 1.3 benchmark adds a mixed Mystic lineup with an Inferno cannon. In 240 seeded runs across eight scenarios, active Classic builds on Normal cleared wave 5 in 25/30 trials and wave 10 in 14/30. The Mystic lineup cleared them in 16/30 and 10/30 respectively. Passive Archers cleared wave 5 in 11/30. Veteran builds retain level 3 districts for comparison.
 
+The 1.4 benchmark covers 270 seeded runs. Mixed active Classic cleared wave 5 in 24/30 trials and wave 10 in 14/30. Passive Archers cleared wave 5 in 10/30. The ninth strategy prioritizes level 8 ascensions and cleared wave 10 in 7/30 trials. The simulation does not select fusions. The gameplay suite separately exercises fusion and its economy.
+
 These results measure fixed strategies. Human win rates remain unknown. First-map active mixed runs cleared wave 5 with all three seeds.
 
 ## Development workflow
@@ -154,15 +167,15 @@ See [ROADMAP.md](ROADMAP.md). See [AGENTS.md](AGENTS.md) for coding guidance.
 
 ### Dusk visual playtest (style C)
 
-This branch uses original Blender models for ten campaign maps, nine tower families with five base models each, eight unit rows and ten animated boss variants. Upper levels and paths add canvas details. Canvas draws fixed-angle WebP sprites with baked lighting. Moving units use eight frames. The camera cannot rotate. No Blender installation is needed to play.
+This branch uses original Blender models for ten campaign maps, nine tower families with five base models and a legendary model each, eight unit rows and ten animated boss variants. Upper levels and paths add canvas details. Canvas draws fixed-angle WebP sprites with baked lighting. Moving units use eight frames. The camera cannot rotate. No Blender installation is needed to play.
 
 To rebuild the artwork from the repository root with Blender 4.3 and ImageMagick, run
 
 ```sh
-for scene in 0 1 2 3 4 5 6 7 8 9 towers units kingdom orders rulers; do
+for scene in 0 1 2 3 4 5 6 7 8 9 towers units kingdom orders rulers legends; do
   blender -b -t 2 -P tools/dusk.py -- "$scene"
 done
-for name in map0 map1 map2 map3 map4 map5 map6 map7 map8 map9 towers units kingdom orders rulers; do
+for name in map0 map1 map2 map3 map4 map5 map6 map7 map8 map9 towers units kingdom orders rulers legends; do
   convert "dist/dusk/$name.png" -quality 88 "dist/dusk/$name.webp"
 done
 ```

@@ -70,12 +70,17 @@ const runes = {
 function chargeRune(s) {
   if (!s.rune) return null;
   s.charge++;
-  if (s.charge < (s.level === 7 ? 2 : 3)) return null;
+  if (s.charge < (s.level >= 7 ? 2 : 3)) return null;
   s.charge = 0;
-  return runes[s.type][s.rune - 1];
+  const selected = runes[s.type][s.rune - 1];
+  return s.level === 8 ? { pair: [selected, legends[s.type][1]] } : selected;
 }
 function triggerRune(rune, center, base, log) {
   if (!rune) return;
+  if (rune.pair) {
+    for (const r of rune.pair) triggerRune(r, center, base, log);
+    return;
+  }
   const [, , color, key] = rune;
   const radius =
     {

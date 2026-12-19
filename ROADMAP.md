@@ -98,6 +98,15 @@
 - [x] Compare Classic and Mystic strategies across all maps
 - [ ] Validate sound, legibility and balance with physical iPhone playtests
 
+## v1.4 — Legends & Artifacts
+- [x] Nine legendary level 8 models and dual rune attacks
+- [x] Run-specific boss artifacts, elite variants and bonus gold
+- [x] Confirmed fusion between different tower families
+- [x] Illustrated bestiary with synergies and equipped artifacts
+- [x] Wave MVP, damage share, DPS and kills per tower
+- [x] Mobile interface refresh with locally bundled Cinzel and Barlow Semi Condensed
+- [ ] Playtest late-game fusion balance and safe areas on physical iPhones
+
 ## Later — Campaign variety
 - [ ] More enemy archetypes and map-specific challenges
 

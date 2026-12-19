@@ -349,6 +349,29 @@ def warrior(x,y,k,f,realm=None):
         pole((x-7,y-3,14),(x-7,y-7,14),7,gold,10)
         pole((x-7,y-7,14),(x-7,y-8,14),6,c,10)
         pole((x-7,y-8,14),(x-7,y-10,14),2,gold)
+if sys.argv[-1]=='legends':
+    camera(288,288,'legends')
+    for k,c in enumerate(['ff9534','ff5920','40d9ff','54ffc7','e87bff','bdff47','bc6fff','68ff65','ffce51']):
+        x,y=k%3*96+48,-(k//3*96+73)/sy
+        tower(x,y,5,k)
+        # Gilded outer bastions, floating elemental shards and a royal gate
+        for side in [-1,1]:
+            u=x+side*25
+            for z,r,h,mat in [(0,9,6,metal),(6,7,27,'202945'),(32,8,6,gold),(38,7,12,metal)]:
+                cyl(u,y,z,r,h,mat,8)
+            for z in [8,17,26,44,50]:cyl(u,y,z,7.6,2,gold,8)
+            cyl(u,y,52,7,10,gold,8,.2)
+            cyl(u,y,65,1,6,c+'+',5,5)
+            cyl(u,y,71,5,10,c+'+',5,.1)
+            box(u,y-7,14,4,1,15,c+'+')
+            pole((u,y,34),(u+side*11,y,52),4,gold,6,0)
+        box(x,y-20,8,16,3,21,'25203b')
+        for i in [-1,1]:
+            pole((x+i*8,y-22,8),(x+i*8,y-22,28),2,gold)
+            pole((x+i*8,y-22,28),(x,y-22,35),2,gold)
+        cyl(x,y-23,15,1,7,c+'+',4,5)
+        cyl(x,y-23,22,5,7,c+'+',4,0)
+    finish()
 if sys.argv[-1]=='orders':
     camera(480,384,'orders')
     for k in range(4):

@@ -109,11 +109,13 @@ const deck = [
 let perks;
 $("cards").oncancel = (e) => e.preventDefault();
 function offer(unlocked) {
+  showDrop();
   const pool = deck.slice();
   $("options").replaceChildren();
   $("reward").textContent = "Wave " + wave + " cleared";
   const goldReward = document.createElement("span");
-  goldReward.textContent = "+" + (40 + wave * 8) + " gold";
+  goldReward.textContent =
+    "+" + (40 + wave * 8 + (loot.has("purse") ? 40 : 0)) + " gold";
   $("reward").append(goldReward);
   if (unlocked) {
     const award = document.createElement("small");
@@ -190,6 +192,8 @@ function offer(unlocked) {
   $("cards").showModal();
 }
 function reset() {
+  loot.clear();
+  drop = null;
   spent = false;
   rally = 0;
   $("toast").classList.remove("show");
@@ -317,6 +321,7 @@ $("pause").onclick = () => {
   if (paused) return resumeGame();
   paused = true;
   $("resume").textContent = active ? "Resume wave" : "Return to game";
+  $("bookButton").textContent = "Bestiary · " + loot.size + "/6 artifacts";
   $("menu").showModal();
 };
 $("resume").onclick = resumeGame;
@@ -346,6 +351,7 @@ $("start").onclick = () => {
     active = true;
     fallen = [];
     revivals = 0;
+    drop = null;
     beginTally();
     waveKills = 0;
     spawned = 0;
@@ -426,7 +432,10 @@ $("meteor").onclick = () => {
     }
   let x = target.x,
     y = target.y;
-  cooldown = meteorDelay = (relic(8) ? 18 : 20) - kingdom.levels.academy;
+  cooldown = meteorDelay =
+    (relic(8) ? 18 : 20) -
+    kingdom.levels.academy -
+    (loot.has("hourglass") ? 3 : 0);
   shake = 10;
   effect("meteor", x, y, 110, null, 0.72);
   if (reduced) ring(x, y, "#ffa34c", 110);
@@ -475,6 +484,7 @@ function float(x, y, t, c) {
 }
 function damage(e, dmg, color, log) {
   if (e.dead) return;
+  if (log && (e.elite || e.kind === "boss") && loot.has("hammer")) dmg *= 1.25;
   if (e.expires > clock) dmg *= 1 + e.exposed;
   if (log) {
     const actual = Math.min(e.hp, dmg);
@@ -488,6 +498,8 @@ function damage(e, dmg, color, log) {
     e.dead = true;
     waveKills++;
     kills++;
+    if (log) log.kills = (log.kills || 0) + 1;
+    if (e.kind === "boss") lootBoss();
     if (e.curse) spirit(e);
     combo++;
     comboT = 1.05;
@@ -497,7 +509,7 @@ function damage(e, dmg, color, log) {
       ["raider", "runner", "brute", "swarm", "guard"].includes(e.kind)
     )
       fallen.push(e);
-    let reward = e.raised ? 0 : units[e.kind].gold;
+    let reward = e.raised ? 0 : units[e.kind].gold + (e.elite ? 8 : 0);
     gold += reward;
     if (reward) {
       const nearby = floats.find(
@@ -594,6 +606,7 @@ const intel = {
 $("planning").onclick = () => {
   const list = $("scouts");
   list.replaceChildren();
+  eliteIntel(list);
   const plan = assaultFor(wave);
   if (plan) {
     const row = document.createElement("div");
@@ -672,6 +685,7 @@ function support(e, dt) {
       hp: life,
       max: life,
       raised: true,
+      elite: null,
       dead: false,
       root: 0,
       slow: 0,
@@ -707,19 +721,27 @@ function spawn() {
       ? 1
       : spawned % field.lanes.length;
   if (plan && spawned === plan.start) cue("horn", laneX(field.lanes[lane], 48));
+  const elite = eliteAt(wave, spawned);
   const unit = units[kind],
     health = Math.round(
-      unit.hp * wavePressure(wave) * (kind === "boss" ? 1.1 : 1),
+      unit.hp *
+        (elite === "armored" ? 2 : elite ? 1.35 : 1) *
+        wavePressure(wave) *
+        (kind === "boss" ? 1.1 : 1),
     ),
     off = rnd(-17, 17);
   enemies.push({
     kind,
+    elite,
     air: !!unit.air,
     x: laneX(field.lanes[lane], 48) + off,
     y: 48,
     hp: health,
     max: health,
-    v: (unit.v + wave) * (1 + 0.014 * clamp(wave - 1, 0, 5)),
+    v:
+      (elite === "swift" ? 1.3 : 1) *
+      (unit.v + wave) *
+      (1 + 0.014 * clamp(wave - 1, 0, 5)),
     slow: 0,
     flash: 0,
     lane,
@@ -747,6 +769,7 @@ function charging(e, dt) {
         for (const s of slots)
           if (s.type) {
             s.cd = Math.max(3, s.cd);
+            if (s.echo) s.echo.cd = Math.max(3, s.echo.cd);
             ring(s.x, s.y, "#91eeff", 30);
           }
         toast("Towers frozen!");
@@ -792,6 +815,7 @@ function charging(e, dt) {
           for (const s of slots)
             if (s.type && s.y > 300) {
               s.cd = Math.max(s.cd, 5);
+              if (s.echo) s.echo.cd = Math.max(s.echo.cd, 5);
               ring(s.x, s.y, "#9edefe", 36);
             }
         toast(boss[1]);
@@ -996,6 +1020,7 @@ function step(dt) {
         if (e.dead) continue;
       }
     }
+    if (e.elite === "warded") e.root = e.slow = 0;
     e.root = Math.max(0, (e.root || 0) - dt);
     e.slow = Math.max(0, e.slow - dt);
     e.flash = Math.max(0, e.flash - dt);
@@ -1032,80 +1057,8 @@ function step(dt) {
   }
   for (const s of slots) {
     if (!s.type) continue;
-    s.kick = Math.max(0, s.kick - dt * 12);
-    s.cd -= dt + Math.min(dt, rally);
-    if (s.cd > 0) continue;
-    const t = types[s.type];
-    const power = stats(s.type, s.level, s.path);
-    let target = null,
-      priority = -Infinity;
-    for (const e of enemies) {
-      if (e.dead || ((s.type === "cannon" || s.type === "alchemist") && e.air))
-        continue;
-      const score = e.y + (s.type === "ballista" && e.air ? H : 0);
-      if (score > priority && Math.hypot(e.x - s.x, e.y - s.y) < power.range) {
-        target = e;
-        priority = score;
-      }
-    }
-    if (target) {
-      const rune = chargeRune(s);
-      s.cd = power.delay;
-      s.angle = Math.atan2(target.y - s.y, target.x - s.x);
-      s.kick = 1;
-      const dmg =
-        power.dmg * (s.type === "ballista" && target.air ? power.air : 1);
-      if (orders[s.type]) {
-        orderAttack(s, target, dmg);
-        triggerRune(rune, target, power.dmg, s.log);
-      } else if (s.type === "storm") {
-        chainLightning(s, target, dmg, t.color, power.chain);
-        triggerRune(rune, target, power.dmg, s.log);
-      } else if (s.type === "frost") {
-        if (power.root && target.kind !== "boss") target.root = power.root;
-        target.slow = Math.max(target.slow, power.slow);
-        if (power.chill)
-          for (const e of enemies)
-            if (
-              !e.dead &&
-              Math.hypot(e.x - target.x, e.y - target.y) <= power.chill
-            )
-              e.slow = Math.max(e.slow, power.slow);
-        cue("frost", target.x);
-        effect("frost", target.x, target.y, power.chill || 23, t.color, 0.38);
-        damage(target, dmg, t.color, s.log);
-        triggerRune(rune, target, power.dmg, s.log);
-        ring(target.x, target.y, t.color, power.chill || 23);
-        bullets.push({
-          x: s.x,
-          y: s.y - 9,
-          tx: target.x,
-          ty: target.y,
-          life: 0.16,
-          max: 0.16,
-          type: "beam",
-          color: t.color,
-        });
-      } else {
-        bullets.push({
-          log: s.log,
-          rune,
-          radius: power.radius,
-          burn: power.burn,
-          pierce: power.pierce,
-          originX: s.x,
-          originY: s.y,
-          base: power.dmg,
-          x: s.x,
-          y: s.y - 10,
-          target,
-          dmg,
-          type: s.type,
-          color: t.color,
-          v: s.type === "ballista" ? 600 : s.type === "arrow" ? 460 : 270,
-        });
-      }
-    }
+    fireTower(s, dt);
+    if (s.echo) fireTower(s.echo, dt);
   }
   rally = Math.max(0, rally - dt);
   for (const p of bullets) {
@@ -1180,11 +1133,12 @@ function step(dt) {
     try {
       localStorage.setItem("htc-best", best);
     } catch (e) {}
-    gold += 40 + wave * 8;
+    gold += 40 + wave * 8 + (loot.has("purse") ? 40 : 0);
     hp = Math.min(
       100,
       hp +
         5 +
+        (loot.has("seed") ? 6 : 0) +
         2 * kingdom.levels.barracks +
         (banner.repair || 0) +
         (relic(4) ? 2 : 0),
@@ -1203,5 +1157,82 @@ function step(dt) {
     ring(210, 480, "#ffda83", 90);
     burst(210, 480, "#ffe3a2", 42, 120);
     cue("win");
+  }
+}
+
+function fireTower(s, dt) {
+  s.kick = Math.max(0, s.kick - dt * 12);
+  s.cd -= dt + Math.min(dt, rally);
+  if (s.cd > 0) return;
+  const t = types[s.type];
+  const power = stats(s.type, s.level, s.path);
+  let target = null,
+    priority = -Infinity;
+  for (const e of enemies) {
+    if (e.dead || ((s.type === "cannon" || s.type === "alchemist") && e.air))
+      continue;
+    const score = e.y + (s.type === "ballista" && e.air ? H : 0);
+    if (score > priority && Math.hypot(e.x - s.x, e.y - s.y) < power.range) {
+      target = e;
+      priority = score;
+    }
+  }
+  if (target) {
+    const rune = chargeRune(s);
+    s.cd = power.delay;
+    s.angle = Math.atan2(target.y - s.y, target.x - s.x);
+    s.kick = 1;
+    const dmg =
+      power.dmg * (s.type === "ballista" && target.air ? power.air : 1);
+    if (orders[s.type]) {
+      orderAttack(s, target, dmg);
+      triggerRune(rune, target, power.dmg, s.log);
+    } else if (s.type === "storm") {
+      chainLightning(s, target, dmg, t.color, power.chain);
+      triggerRune(rune, target, power.dmg, s.log);
+    } else if (s.type === "frost") {
+      if (power.root && target.kind !== "boss") target.root = power.root;
+      target.slow = Math.max(target.slow, power.slow);
+      if (power.chill)
+        for (const e of enemies)
+          if (
+            !e.dead &&
+            Math.hypot(e.x - target.x, e.y - target.y) <= power.chill
+          )
+            e.slow = Math.max(e.slow, power.slow);
+      cue("frost", target.x);
+      effect("frost", target.x, target.y, power.chill || 23, t.color, 0.38);
+      damage(target, dmg, t.color, s.log);
+      triggerRune(rune, target, power.dmg, s.log);
+      ring(target.x, target.y, t.color, power.chill || 23);
+      bullets.push({
+        x: s.x,
+        y: s.y - 9,
+        tx: target.x,
+        ty: target.y,
+        life: 0.16,
+        max: 0.16,
+        type: "beam",
+        color: t.color,
+      });
+    } else {
+      bullets.push({
+        log: s.log,
+        rune,
+        radius: power.radius,
+        burn: power.burn,
+        pierce: power.pierce,
+        originX: s.x,
+        originY: s.y,
+        base: power.dmg,
+        x: s.x,
+        y: s.y - 10,
+        target,
+        dmg,
+        type: s.type,
+        color: t.color,
+        v: s.type === "ballista" ? 600 : s.type === "arrow" ? 460 : 270,
+      });
+    }
   }
 }
