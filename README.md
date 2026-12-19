@@ -5,8 +5,17 @@ Original mobile-first medieval tower-defense game. Build a fortress, survive ene
 ## Private playtest (v0.1)
 [Open the private Sites playtest](https://hold-the-crown-siege.dancingtune32.chatgpt.site) (ChatGPT sign-in may be required).
 
-## Play v1.4
+## Play v1.5
 [Public GitHub Pages playtest](https://tbsolli.github.io/hold-the-crown/)
+
+### Kingdoms at War
+Open **Menu → War Council** between waves. Existing kingdom saves keep their upgrades and stars.
+
+- **Barracks** starts with one soldier. Pick a lane and a middle or rear post, or use Auto to cover the mid-wave assault. Soldiers engage one ground enemy each and return six seconds after falling. Rams, bosses and flyers pass through. Orders reset each run. Wave intel also offers deployment.
+- **Talents** gives one point immediately and another at 1, 3, 6, 10 and 18 campaign stars. Choose Guard, Siege or Arcane upgrades. Refund all points for free between waves.
+- **Honors** offers six one-time stone and iron rewards. Claim them between waves. Talents and honors persist on this device.
+- **Threats** include knights from wave 3, regenerating trolls from 4, demons from 6 and flying dragons from 7. Dragons interrupt the nearest tower once at midfield. Check the forecast before starting.
+- **Weather** varies by map and wave after the opening wave. Every fourth wave, the assault triggers lightning in rain, chill in snow, a tower speed boost at dusk or a shorter Meteor cooldown at night.
 
 ### Legends & Artifacts
 **Menu → Bestiary** lists enemies, bosses, towers, synergies and equipped artifacts. Cinzel and Barlow Semi Condensed are served locally. See [credits](dist/CREDITS.txt).
@@ -15,9 +24,8 @@ Original mobile-first medieval tower-defense game. Build a fortress, survive ene
 - **Fuse towers** between waves. Select a level 3+ host and a level 2+ partner of a different type, then confirm for 90 gold. Both weapons fire independently from the host site with their own levels, targeting, cooldowns and runes. The partner frees its old site and stops leveling. Fusion is permanent for this run. A hybrid cannot fuse again. The workshop shows combined base DPS, host stats and partner range in purple. Selling refunds 75% of the combined spend including the fee, rounded down.
 - **Elite troops** start in wave 3. Swift enemies move 30% faster, Armored have double HP and Warded ignore movement restrictions. Swift and Warded have 35% extra HP. A diamond marks each elite and a kill pays 8 extra gold.
 - **Boss drops** equip immediately and last for this run. Each kill awards one random unowned artifact. The six effects improve range, Meteor recharge, damage to bosses and elites, repairs, attack speed or gold income. Further boss kills give 100 extra gold.
-- **Tower damage** shows MVP, damage, kills, damage share and DPS over the complete wave in simulation seconds. A hybrid shares one entry. Hero and Meteor damage are excluded.
+- **Tower damage** shows MVP, damage, kills, damage share and DPS over the complete wave in simulation seconds. A hybrid shares one entry. Soldier, weather, hero and Meteor damage are excluded.
 
-[View the mobile interface](https://tbsolli.github.io/hold-the-crown/screenshots/?v=1400)
 
 ### Mystic towers
 Tap a build site and choose **Mystic**. All four towers support both level 3 paths and an independent level 6 rune choice.
@@ -51,7 +59,6 @@ Use the pause menu to toggle sound and switch between **FX full** and **FX low**
 
 Cannon arcs, lightning, ice shards, Meteor trails and the crown on upgrade are cosmetic. Nearby coin popups combine their values. Each kill is still counted individually. Web Audio loads a single MP3 when sound is enabled. Impacts vary in timbre, pitch and stereo position. A compressor and per-effect cooldowns control overlapping hits. See [audio credits](dist/CREDITS.txt). To rebuild the bank, install NumPy, SciPy and FFmpeg, unpack Kenney Impact Sounds 1.0 and run `python3 tools/soundbank.py /path/to/Audio` from the repository root.
 
-[Watch a 14-second simulated wave with sound](https://tbsolli.github.io/hold-the-crown/screenshots/Battle140.mp4)
 
 ### Kingdom
 Open **Menu → Kingdom** or tap the resource payout on the wave reward screen. Select a district in the village and use the build button between waves. Buildings persist across runs, maps and difficulty changes. They have four levels costing 6/2, 20/7, 42/14 and 78/26 stone/iron. You start with 6 stone and 2 iron.
@@ -61,7 +68,7 @@ Open **Menu → Kingdom** or tap the resource payout on the wave reward screen. 
 | Mine | 1 extra stone per wave cleared |
 | Forge | 4% more tower damage |
 | Academy | 1 second off the next Meteor cooldown |
-| Barracks | 2 extra fortress HP repaired after a clear |
+| Barracks | 2 extra fortress HP repaired after a clear, +5 HP per guard and an extra guard at levels 1 and 3 |
 
 Each clear awards 3 stone and 1, 2 or 3 iron on Normal, Hard or Nightmare. Boss waves add 2 iron. Each campaign star gives 3 stone and 1 iron once, including stars from v1.0. There are no timers. Your kingdom and hero training are saved locally under `htc-kingdom-v1`. Use the same browser and site to keep your progress. Clearing site data will erase it.
 
@@ -155,6 +162,8 @@ With the server above and Python Playwright plus Chromium installed, run `python
 
 The 1.3 benchmark adds a mixed Mystic lineup with an Inferno cannon. In 240 seeded runs across eight scenarios, active Classic builds on Normal cleared wave 5 in 25/30 trials and wave 10 in 14/30. The Mystic lineup cleared them in 16/30 and 10/30 respectively. Passive Archers cleared wave 5 in 11/30. Veteran builds retain level 3 districts for comparison.
 
+The 1.5 benchmark covers 300 seeded runs. Mixed active Classic cleared waves 5 and 10 in 22/30 and 12/30 Normal trials. Passive Archers cleared wave 5 in 4/30. Veterans cleared waves 5 and 10 in 26/30 and 25/30 without talents, rising to 30/30 and 28/30 with full Guard and Siege. These fixed strategies use automatic deployment. Late-game talent balance and physical iPhone performance still need playtesting.
+
 The 1.4 benchmark covers 270 seeded runs. Mixed active Classic cleared wave 5 in 24/30 trials and wave 10 in 14/30. Passive Archers cleared wave 5 in 10/30. The ninth strategy prioritizes level 8 ascensions and cleared wave 10 in 7/30 trials. The simulation does not select fusions. The gameplay suite separately exercises fusion and its economy.
 
 These results measure fixed strategies. Human win rates remain unknown. First-map active mixed runs cleared wave 5 with all three seeds.
@@ -167,15 +176,15 @@ See [ROADMAP.md](ROADMAP.md). See [AGENTS.md](AGENTS.md) for coding guidance.
 
 ### Dusk visual playtest (style C)
 
-This branch uses original Blender models for ten campaign maps, nine tower families with five base models and a legendary model each, eight unit rows and ten animated boss variants. Upper levels and paths add canvas details. Canvas draws fixed-angle WebP sprites with baked lighting. Moving units use eight frames. The camera cannot rotate. No Blender installation is needed to play.
+This branch uses original Blender models for ten campaign maps, nine tower families with five base models and a legendary model each, thirteen unit rows and ten animated boss variants. Upper levels and paths add canvas details. Canvas draws fixed-angle WebP sprites with baked lighting. Moving units use eight frames. The camera cannot rotate. No Blender installation is needed to play.
 
 To rebuild the artwork from the repository root with Blender 4.3 and ImageMagick, run
 
 ```sh
-for scene in 0 1 2 3 4 5 6 7 8 9 towers units kingdom orders rulers legends; do
+for scene in 0 1 2 3 4 5 6 7 8 9 towers units kingdom orders rulers legends frontier; do
   blender -b -t 2 -P tools/dusk.py -- "$scene"
 done
-for name in map0 map1 map2 map3 map4 map5 map6 map7 map8 map9 towers units kingdom orders rulers legends; do
+for name in map0 map1 map2 map3 map4 map5 map6 map7 map8 map9 towers units kingdom orders rulers legends frontier; do
   convert "dist/dusk/$name.png" -quality 88 "dist/dusk/$name.webp"
 done
 ```

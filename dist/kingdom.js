@@ -6,7 +6,17 @@ const buildings = {
   mine: ["Mine", (n) => "+" + n + " stone per wave"],
   forge: ["Forge", (n) => "+" + 4 * n + "% tower damage"],
   academy: ["Academy", (n) => "Meteor cooldown −" + n + "s"],
-  barracks: ["Barracks", (n) => "+" + 2 * n + " fortress repair per wave"],
+  barracks: [
+    "Barracks",
+    (n) =>
+      "+" +
+      2 * n +
+      " repair · " +
+      soldierCount(n) +
+      " guards · +" +
+      5 * n +
+      " HP each",
+  ],
 };
 const construction = [
   [6, 2],
@@ -17,6 +27,8 @@ const construction = [
 const starCount = () => maps.reduce((sum, m) => sum + m.stars, 0);
 function newKingdom() {
   return {
+    talents: [0, 0, 0],
+    awards: {},
     stone: 6,
     iron: 2,
     stars: 0,
@@ -34,6 +46,17 @@ function readKingdom() {
       Number.isSafeInteger(n) && n >= 0 && n <= max;
     for (const key of ["stone", "iron", "stars"])
       if (valid(saved[key])) data[key] = saved[key];
+    let budget = capacity(data.stars);
+    for (let i = 0; i < 3; i++) {
+      const rank = saved.talents?.[i];
+      if (valid(rank, Math.min(budget, 3))) {
+        data.talents[i] = rank;
+        budget -= rank;
+      }
+    }
+    for (const key in trophies)
+      if ([1, 2].includes(saved.awards?.[key]))
+        data.awards[key] = saved.awards[key];
     for (const key in buildings) {
       const level = saved.levels?.[key];
       if (valid(level, construction.length)) data.levels[key] = level;

@@ -42,6 +42,7 @@ function loadDusk() {
       "orders",
       "rulers",
       "legends",
+      "frontier",
     ].map(async (name) => {
       const img = new Image();
       img.src = "dusk/" + name + ".webp";
@@ -251,6 +252,10 @@ function drawSlot(s, icon = false) {
   }
 }
 const sizes = {
+  knight: 1.06,
+  troll: 1.29,
+  demon: 1.04,
+  dragon: 1.55,
   sapper: 0.94,
   ironclad: 1.19,
   raider: 0.81,
@@ -271,7 +276,7 @@ function drawEnemy(e) {
   const frame = reduced ? 0 : Math.floor(clock * (air ? 15 : 10) + e.phase) % 8;
   const y = e.y - (air ? 16 : 0);
   ellipse(e.x + 2, e.y + 4, 12 * s, 5 * s, "#08132788");
-  const row = unitRows.indexOf(units[e.kind].model || e.kind);
+  const row = unitRow(e.kind);
   if (e.curse) halo(e.x, y - 8, 23, "#b744ffba");
   if (e.expires > clock) ellipse(e.x, y - 32, 9, 3, "#ffda78");
   if (e.poison) halo(e.x, y - 8, 25, "#adff39db");
@@ -280,7 +285,7 @@ function drawEnemy(e) {
   if (e.slow > 0) halo(e.x, y - 10, 22 * s, "#55dfffbd");
   if (e.flash > 0) g.globalCompositeOperation = "lighter";
   g.drawImage(
-    e.kind === "boss" ? dusk.rulers : dusk.units,
+    e.kind === "boss" ? dusk.rulers : unitSheet(e.kind),
     frame * 128,
     (e.kind === "boss" ? maps.indexOf(field) : row) * 128,
     128,

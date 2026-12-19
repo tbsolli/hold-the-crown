@@ -107,6 +107,14 @@
 - [x] Mobile interface refresh with locally bundled Cinzel and Barlow Semi Condensed
 - [ ] Playtest late-game fusion balance and safe areas on physical iPhones
 
+## v1.5 — Kingdoms at War
+- [x] Deployable soldiers, Barracks progression and lane interception
+- [x] Guard, Siege and Arcane talents with free refunds
+- [x] Knights, trolls, demons and dragons with animated models
+- [x] Weather, night lighting and forecast mid-wave events
+- [x] Six permanent honors with one-time resource rewards
+- [ ] Playtest late-game talent balance on physical iPhones
+
 ## Later — Campaign variety
 - [ ] More enemy archetypes and map-specific challenges
 

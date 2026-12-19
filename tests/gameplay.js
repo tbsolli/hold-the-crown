@@ -324,7 +324,7 @@
             );
         } else check(level === 1, "intro only");
         const warning = $("forecast").textContent;
-        for (const kind of ["bat", "wyvern"]) {
+        for (const kind of ["bat", "wyvern", "dragon"]) {
           const count = enemies.filter((e) => e.kind === kind).length;
           check(
             count
@@ -877,6 +877,98 @@
       "fourth level saved",
     );
     $("leaveTown").click();
+    {
+      field = maps[0];
+      difficulty = 0;
+      const legacy = newKingdom();
+      delete legacy.talents;
+      delete legacy.awards;
+      legacy.stone = 17;
+      localStorage.setItem(kingdomKey, JSON.stringify(legacy));
+      kingdom = readKingdom();
+      reset();
+      check(
+        unspent() === 1 && !badgesReady() && kingdom.stone === 17,
+        "legacy kingdom",
+      );
+      openCouncil("skills");
+      const first = () => $("warBody").querySelector(".warGroup button");
+      first().click();
+      check(
+        !unspent() &&
+          readKingdom().talents[0] === 1 &&
+          first().nextElementSibling.disabled,
+        "save talent and enforce budget",
+      );
+      $("warBody").lastChild.click();
+      check(unspent() === 1 && !trained(0, 1), "refund talent");
+      $("leaveCouncil").click();
+      wave = 3;
+      guardLane = 0;
+      $("start").click();
+      openCouncil("skills");
+      check(first().disabled, "no training during wave");
+      $("leaveCouncil").click();
+      spawn();
+      const guard = soldiers[0],
+        foe = enemies[0];
+      Object.assign(foe, {
+        kind: "knight",
+        lane: 0,
+        x: guard.x,
+        y: guard.y - 10,
+        hp: 999,
+        max: 999,
+      });
+      spawnTimer = 10;
+      const shot = { type: "arrow", dmg: 100, color: "#fff" };
+      impact(foe, shot);
+      check(foe.hp === 934, "knight armor");
+      step(0.05);
+      check(
+        foe.blocker === guard && foe.y === guard.y - 10 && blocks === 1,
+        "guard intercepts",
+      );
+      impact(foe, shot);
+      check(foe.hp === 834, "blocked knight loses armor");
+      guard.hp = 0.05;
+      step(0.05);
+      check(
+        !foe.blocker && guard.returning > 0 && foe.y > guard.y - 10,
+        "release on guard death",
+      );
+      guard.returning = 0.02;
+      foe.air = true;
+      step(0.05);
+      check(guard.hp === guard.max && !foe.blocker, "return and ignore air");
+      Object.assign(foe, { kind: "troll", hp: 50, max: 100, slow: 0 });
+      foeTrait(foe, 1);
+      foe.slow = 1;
+      foeTrait(foe, 1);
+      check(foe.hp === 52.5, "chill stops healing");
+      foe.kind = "dragon";
+      foeTrait(foe, 0.05);
+      check(slots[6].cd === 1.4, "dragon scorches a tower");
+      reset();
+      wave = 4;
+      $("start").click();
+      spawned = assaultFor(wave).start;
+      cooldown = 10;
+      spawn();
+      check(cooldown === 5, "moonrise at assault");
+      award("wall");
+      claim("wall");
+      check(badgesReady() === 1, "claim locked during combat");
+      reset();
+      const before = kingdom.stone;
+      claim("wall");
+      award("wall");
+      claim("wall");
+      check(
+        kingdom.stone === before + 6 && readKingdom().awards.wall === 2,
+        "honor paid once",
+      );
+    }
     // Dense waves must produce the same battle outcome at both effects settings.
     function stress(low) {
       reduced = low;
