@@ -99,14 +99,14 @@ function drawSlot(s, icon = false) {
     return;
   }
   const c = types[type].color;
-  const trim = l === 5 ? brass : c;
+  const trim = l >= 5 ? brass : c;
   const scale = icon ? 1.04 : 0.88;
   g.scale(scale, scale);
   if (type === "storm" || type === "frost") halo(0, -32, 32, c + "5e");
-  if (l === 5) halo(0, -12, 35, "#ffc14365");
+  if (l >= 5) halo(0, -12, 35, "#ffc14365");
   g.drawImage(
     dusk.towers,
-    (l - 1) * 192,
+    (Math.min(l, 5) - 1) * 192,
     towerRows.indexOf(type) * 192,
     192,
     192,
@@ -137,9 +137,36 @@ function drawSlot(s, icon = false) {
         c,
       );
     }
-    if (s.level === 5) ellipse(x, y - 53, 4, 4, c);
+    if (s.level >= 5) ellipse(x, y - 53, 4, 4, c);
   }
 
+  if (s.rune) {
+    const color = runes[type][s.rune - 1][2];
+    halo(x, y - 51, 20, color + "aa");
+    for (const d of l === 7 ? [-10, 0, 10] : [0]) {
+      const u = x + d,
+        v = y - 52 + Math.abs(d) * 0.48;
+      poly(
+        [
+          [u, v - 9],
+          [u + 7, v],
+          [u, v + 9],
+          [u - 7, v],
+        ],
+        ink,
+      );
+      poly(
+        [
+          [u, v - 6],
+          [u + 5, v],
+          [u, v + 6],
+          [u - 5, v],
+        ],
+        color,
+      );
+      line(u, v - 3, u, v + 2, "#ffffff", 2);
+    }
+  }
   if (icon) return;
   tile(x - 14, y + 2, 28, 15, 5, ink);
   g.font = "bold 12px system-ui";
@@ -153,6 +180,8 @@ function drawSlot(s, icon = false) {
   }
 }
 const sizes = {
+  sapper: 0.94,
+  ironclad: 1.19,
   raider: 0.81,
   guard: 0.96,
   swarm: 0.57,
@@ -172,6 +201,7 @@ function drawEnemy(e) {
   const y = e.y - (air ? 16 : 0);
   ellipse(e.x + 2, e.y + 4, 12 * s, 5 * s, "#08132788");
   const row = unitRows.indexOf(units[e.kind].model || e.kind);
+  if (e.poison) halo(e.x, y - 8, 25, "#adff39db");
   if (e.fire) halo(e.x, y - 8, 22, "#ff5414d0");
   if (e.root) ellipse(e.x, y, 17, 9, "#91efffac");
   if (e.slow > 0) halo(e.x, y - 10, 22 * s, "#55dfffbd");
@@ -188,6 +218,41 @@ function drawEnemy(e) {
     76 * s,
   );
   g.globalCompositeOperation = "source-over";
+  if (e.kind === "sapper") {
+    const x = e.x + 8;
+    tile(x - 6, y - 17, 12, 15, 4, ink);
+    tile(x - 5, y - 16, 10, 13, 3, "#cb592a");
+    for (const dy of [-14, -6]) line(x - 4, y + dy, x + 4, y + dy, brass, 2);
+    line(x, y - 17, x + 3, y - 21, ink, 2);
+    const hot = e.slow > 0 ? "#69ecff" : "#ff7414";
+    halo(x + 3, y - 21, e.y >= 255 ? 17 : 9, hot);
+    ellipse(x + 3, y - 21, 2, 2, "#fffada");
+  } else if (e.kind === "ironclad") {
+    const x = e.x + 4;
+    poly(
+      [
+        [x - 11, y - 21],
+        [x + 11, y - 21],
+        [x + 9, y - 5],
+        [x, y + 1],
+        [x - 9, y - 5],
+      ],
+      ink,
+    );
+    poly(
+      [
+        [x - 9, y - 19],
+        [x + 9, y - 19],
+        [x + 7, y - 6],
+        [x, y - 1],
+        [x - 7, y - 6],
+      ],
+      fade(x - 8, y, x + 9, y, "#edf9ff", "#698197", "#344255"),
+    );
+    line(x, y - 17, x, y - 6, ink, 3);
+    line(x - 5, y - 13, x + 5, y - 13, ink, 3);
+    ellipse(x, y - 13, 2, 2, brass);
+  }
   if (e.kind === "boss") {
     const tint = ["#de9fff", "#68efff", "#ff7633"][maps.indexOf(field) % 3];
     halo(e.x, y - 32, 46, tint + "99");
@@ -222,13 +287,16 @@ function drawEnemy(e) {
     rect(e.x - 12 * s, top, (24 * s * Math.max(0, e.hp)) / e.max, 3, "#ff645b");
   }
 }
-function portrait(type, level, path = 0) {
+function portrait(type, level, path = 0, rune = 0) {
   const original = g;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 160;
   g = canvas.getContext("2d");
   g.setTransform(2, 0, 0, 2, 0, 0);
-  drawSlot({ x: 40, y: 66, level, type, path, kick: 0, angle: -0.65 }, true);
+  drawSlot(
+    { x: 40, y: 66, level, type, path, rune, kick: 0, angle: -0.65 },
+    true,
+  );
   g = original;
   const img = new Image();
   img.alt = "";

@@ -5,15 +5,28 @@ Original mobile-first medieval tower-defense game. Build a fortress, survive ene
 ## Private playtest (v0.1)
 [Open the private Sites playtest](https://hold-the-crown-siege.dancingtune32.chatgpt.site) (ChatGPT sign-in may be required).
 
-## Play v1.1.3
+## Play v1.2
 [Public GitHub Pages playtest](https://tbsolli.github.io/hold-the-crown/)
+
+### Siege and runes
+From wave 2, look for a marked route and a mid-wave assault in **Wave intel**. Sappers sprint past halfway unless chilled. Ironclads resist 60% of regular Archer hits. Wing raids take a direct flight path. Escort waves concentrate rams and healers behind the boss.
+
+At level 6 choose a permanent rune in addition to your existing level 3 path. It charges every third shot, then every second shot at level 7. Only the primary hit activates the rune. Percentages use base hit damage before target-specific modifiers. Secondary damage appears in the tower report.
+
+| Tower | Choice A | Choice B |
+| --- | --- | --- |
+| Archer | Elven Volley hits two more enemies | Moon Hunt deals extra damage to wounded targets |
+| Cannon | Toxic Gas poisons a wide area for three ticks | Sunfire concentrates damage at the center |
+| Frost | Thorns roots a group except bosses | Winter Moon strikes up to five chilled enemies |
+| Ballista | Sun Lance specializes in boss damage | Skyfire hits groups with extra damage to flyers |
+| Storm | Dark Magic drains current HP with a damage cap | Starfall hits up to four foes |
 
 ### Combat feedback
 Use the pause menu to toggle sound and switch between **FX full** and **FX low**. Sound starts off. Both settings are stored on this browser. The device reduced-motion preference takes priority. Low effects removes screen shake, moving sparks and decorative animations while keeping targeting and hit areas visible.
 
-Cannon arcs, lightning, ice shards, Meteor trails and the crown on upgrade are cosmetic. Nearby coin popups combine their values. Each kill is still counted individually. The sound effects are synthesized locally using Web Audio.
+Cannon arcs, lightning, ice shards, Meteor trails and the crown on upgrade are cosmetic. Nearby coin popups combine their values. Each kill is still counted individually. Web Audio loads a single MP3 when sound is enabled. Impacts vary in timbre, pitch and stereo position. A compressor and per-effect cooldowns control overlapping hits. See [audio credits](dist/CREDITS.txt). To rebuild the bank, install NumPy, SciPy and FFmpeg, unpack Kenney Impact Sounds 1.0 and run `python3 tools/soundbank.py /path/to/Audio` from the repository root.
 
-[Watch a 12-second simulated wave with sound](https://tbsolli.github.io/hold-the-crown/screenshots/Battle113.mp4)
+[Watch a 12-second simulated wave with sound](https://tbsolli.github.io/hold-the-crown/screenshots/Battle120.mp4)
 
 ### Kingdom
 Open **Menu → Kingdom** or tap the resource payout on the wave reward screen. Select a district in the village and use the build button between waves. Buildings persist across runs, maps and difficulty changes. They have three levels costing 6/2, 20/7 and 42/14 stone/iron. You start with 6 stone and 2 iron.
@@ -33,7 +46,7 @@ The equipped hero earns 1 XP per wave cleared. At 3 and 8 XP, Focus improves Ral
 Tap an empty + to pause the action and open the five tower choices. Tap a tower to purchase it immediately. Dismiss with × or tap outside to cancel for free. The shop changes sides in landscape. During combat the bottom bar shows progress, remaining enemies, the equipped skill and Meteor recharge. The menu button pauses the game.
 
 ### Tower workshop
-Tap a built tower to pause the action and inspect its current and next models, damage per hit, shots per second and range. Upgrades cost 60, 95, 150 and 235 gold. At level 3 choose one of two permanent paths per tower. Level 5 strengthens it. The range preview compares current (blue) and upgraded (gold) reach. Base DPS is direct single-target damage before enemy modifiers, temporary boosts and secondary effects. Tap Sell twice to recover 75% of the actual build and upgrade spend, rounded down. The starting archer is free.
+Tap a built tower to pause the action and inspect its current and next models, damage per hit, shots per second and range. Upgrades cost 60, 95, 150, 235, 275 and 360 gold. At level 3 choose one of two permanent paths per tower. Level 5 strengthens it. The range preview compares current (blue) and upgraded (gold) reach. Base DPS is direct single-target damage before enemy modifiers, temporary boosts and secondary effects. Tap Sell twice to recover 75% of the actual build and upgrade spend, rounded down. The starting archer is free.
 
 A green number in the workshop indicates an increase. An orange number indicates a decrease. Reward cards show the resulting stack count for upgrades that you already own.
 
@@ -57,7 +70,7 @@ Use **Update game** in the menu to check the latest release. Accepting a new ver
 
 For each Pages release, increment the numeric data-build in index.html and match every script's v query to that number. Update the visible version and publish only the contents of dist/ together.
 
-Bats fly straight toward the keep from wave 3, followed by tougher wyverns from wave 7. Cannons only hit ground enemies. Ballistas prioritize flyers and deal double damage to them. Storm lightning jumps up to twice within 82 units per jump, losing 20% damage each time. Archers, Frost and Meteor can hit both groups.
+Bats fly straight toward the keep from wave 3, with tougher wyverns from wave 7 or earlier in wing raids. Cannons only hit ground enemies. Ballistas prioritize flyers and deal double damage to them. Storm lightning jumps up to twice within 82 units per jump, losing 20% damage each time. Archers, Frost and Meteor can hit both groups.
 
 ## Play locally
 Serve the entire `dist/` directory. Keep index.html and all its sibling JavaScript files together for deployment after review. No dependencies or build step.
@@ -88,7 +101,7 @@ Open Menu → Banners between waves. Pick one banner at a time. Your selection a
 From wave six, shield guards halve arrow and cannon damage until chilled. Watch for the blue shield moving aside. Meteor ignores shields. Enemy health scales faster after the first boss.
 
 ## Combat
-Waves start at 34 enemies and grow to 150. Every fifth consecutive kill within the combo window awards five extra gold. After each wave, pick one of three distinct cards. Bonuses stack for the run. Try Shatter with frost and a cannon to amplify splash damage against chilled enemies.
+Waves start at 34 enemies and grow to 150. Every fifth consecutive kill within the combo window awards three extra gold. After each wave, pick one of three distinct cards. Bonuses stack for the run. Try Shatter with frost and a cannon to amplify splash damage against chilled enemies.
 
 Open Wave intel to check enemy counts, healing, resurrection and siege units. Every fifth wave a boss prepares a special attack. The Storm King deals 20 fortress damage, the Frost Queen disables towers and the Ash Lord heals while dealing 10 fortress damage. Save Meteor for the four-second countdown to interrupt and stun him for three seconds. Otherwise Meteor targets the densest group. Its cooldown is 20 game seconds, or 18 with the Hourglass.
 
@@ -96,13 +109,26 @@ Open Wave intel to check enemy counts, healing, resurrection and siege units. Ev
 Run from the repository root on a fresh local origin to isolate the test record.
 
 ```sh
-node --check dist/audio.js && node --check dist/effects.js && node --check dist/kingdom.js && node --check dist/art.js && node --check dist/workshop.js && node --check dist/campaign.js && node --check dist/maps.js && node --check dist/combat.js && node --check dist/update.js && node --check dist/banners.js && node --check dist/render.js && node --check tests/gameplay.js
+for file in dist/*.js tests/*.js; do node --check "$file" || exit 1; done
 python3 -m http.server 8001
 ```
 
 Open http://localhost:8001/tests/ and expect PASS. The seeded browser test exercises buying, upgrades, pause, speed, wave rewards, card selection, boss timing, Meteor, synergy, defeat, records and restart.
 
 Chromium portrait checks covered 320×568, 375×667, 390×844, 430×810 and 768×1024. The terrain is cached and particle counts are capped. Frame pacing, audio and touch on physical iOS devices still need playtesting. Late-wave balance remains provisional.
+
+### Balance simulation
+With the server above and Python Playwright plus Chromium installed, run `python3 tests/balance.py http://localhost:8001/dist/`. Each strategy plays all ten maps with three seeds at 30 simulation steps per second, buying between waves and taking the first reward. The first six strategies stop upgrading at level 5 for comparisons with 1.1.3. The rune strategy buys the first rune and level 7 when affordable. Passive strategies skip Meteor and hero skills. Veteran, Hard and Nightmare scenarios start with trained heroes and upgraded buildings.
+
+| Normal strategy | Wave 5 in 1.1.3 | Wave 5 in 1.2 | Wave 10 in 1.2 |
+| --- | ---: | ---: | ---: |
+| Archers only, passive | 30/30 | 10/30 | 0/30 |
+| Mixed, passive | 30/30 | 14/30 | 5/30 |
+| Mixed, active | 30/30 | 22/30 | 12/30 |
+| Veteran, active | 30/30 | 28/30 | 24/30 |
+| Mixed, rush first rune | — | 22/30 | 7/30 |
+
+These are fixed strategy comparisons, not estimates of human win rates. First-map active mixed runs cleared wave 5 with all three seeds.
 
 ## Development workflow
 GitHub is the source of truth for development. Use Codex to create changes and open pull requests. Test gameplay locally before merging. The Sites playtest is the separate deployment target; after changes have been accepted, publish the matching version to the existing Sites project. GitHub commits do not automatically deploy to Sites yet.

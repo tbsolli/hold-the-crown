@@ -48,6 +48,39 @@ function paintTerrain() {
 }
 let cachedBanner;
 
+function markAssault(plan) {
+  const route = field.lanes[plan.lane],
+    x = laneX(route, 48);
+  g.save();
+  g.beginPath();
+  g.moveTo(x, 52);
+  for (let y = 56; y <= 445; y += 4) {
+    const flight = x + ((210 - x) * (y - 48)) / 397;
+    g.lineTo(plan.key === "sky" ? flight : laneX(route, y), y);
+  }
+  g.strokeStyle = plan.color;
+  g.globalAlpha = inAssault(plan, spawned) ? 0.92 : 0.55;
+  g.lineWidth = 3;
+  g.setLineDash([6, 10]);
+  g.stroke();
+  g.restore();
+  poly(
+    [
+      [x - 12, 38],
+      [x + 12, 38],
+      [x, 53],
+    ],
+    ink,
+  );
+  poly(
+    [
+      [x - 8, 40],
+      [x + 8, 40],
+      [x, 50],
+    ],
+    plan.color,
+  );
+}
 function render() {
   if (cachedBanner !== banner) paintTerrain();
   g.setTransform(C.width / W, 0, 0, C.height / H, 0, 0);
@@ -56,6 +89,9 @@ function render() {
   if (!reduced && shake > 0)
     g.translate((rand() - 0.5) * shake * 0.48, (rand() - 0.5) * shake * 0.48);
   g.drawImage(background, -20, -20, W + 40, H + 40);
+  const plan = ended ? null : assaultFor(wave);
+  const warning = plan && (!active || spawned < plan.end);
+  if (warning) markAssault(plan);
   healthBar();
   for (const t of slots) miniature(t, drawSlot);
   if (shop.open && buildSite) {
@@ -144,6 +180,20 @@ function render() {
   v.addColorStop(0.92, "#10221a00");
   v.addColorStop(1, "#10221a99");
   rect(0, 0, W, H, v);
+  if (warning && !boss) {
+    tile(80, 4, 260, 28, 9, "#111825ed");
+    g.font = "bold 15px system-ui";
+    g.textAlign = "center";
+    g.fillStyle = plan.color;
+    g.fillText(
+      plan.name +
+        " · " +
+        laneName(plan) +
+        (active && spawned >= plan.start ? " · NOW" : " · Mid-wave"),
+      210,
+      23,
+    );
+  }
   if (boss) {
     rect(65, 2, 290, 30, boss.windup > 0 ? "#812c29" : "#351d2c");
     g.font = "bold 15px system-ui";

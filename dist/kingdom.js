@@ -165,8 +165,7 @@ $("construct").onclick = () => {
   saveKingdom();
   updateTreasury();
   showTown();
-  tone(480, 0.22);
-  tone(720, 0.32, 0.04);
+  cue("build");
 };
 $("kingdomButton").onclick = $("spoils").onclick = () => {
   showTown();

@@ -313,6 +313,16 @@
         );
         $("start").click();
         while (spawned < total) spawn();
+        const plan = assaultFor(level);
+        if (plan) {
+          check(plan.end <= total && plan.start > total / 3, "assault window");
+          for (let i = plan.start; i < plan.end; i++)
+            check(
+              enemies[i].kind === assaultKind(plan, i) &&
+                enemies[i].lane === plan.lane,
+              "scouted assault",
+            );
+        } else check(level === 1, "intro only");
         const warning = $("forecast").textContent;
         for (const kind of ["bat", "wyvern"]) {
           const count = enemies.filter((e) => e.kind === kind).length;
@@ -326,6 +336,19 @@
       }
     }
     field = original;
+    reset();
+    slots[6].type = null;
+    spawn();
+    const siegeUnit = enemies[0];
+    Object.assign(siegeUnit, { kind: "ironclad", hp: 1000 });
+    impact(siegeUnit, { type: "arrow", dmg: 100, color: "#ffffff" });
+    check(siegeUnit.hp === 960, "iron armor");
+    Object.assign(siegeUnit, { kind: "sapper", v: 100, y: 260 });
+    step(0.05);
+    check(siegeUnit.y === 268.5, "sprint");
+    siegeUnit.slow = 1;
+    step(0.05);
+    check(Math.abs(siegeUnit.y - 270.9) < 0.01, "sprint counter");
     reset();
     const scores = maps.map((m) => m.best);
     const savedHero = hero;
@@ -468,11 +491,75 @@
               (type === "storm" ? path === 1 : path === 2),
             "multi hit",
           );
+        gold = 700;
         clickSlot(site);
+        check(
+          $("upgrade").disabled && $("branches").children.length === 2,
+          "rune required",
+        );
+        $("branches").children[2 - path].click();
+        $("upgrade").click();
+        check(
+          site.level === 6 &&
+            site.rune === 3 - path &&
+            site.path === path &&
+            gold === 425,
+          "independent rune",
+        );
+        check(
+          !chargeRune(site) && !chargeRune(site) && chargeRune(site),
+          "every third",
+        );
+        clickSlot(site);
+        $("upgrade").click();
+        check(
+          site.level === 7 && gold === 65 && site.rune === 3 - path,
+          "rune mastery",
+        );
+        check(!chargeRune(site) && chargeRune(site), "every second");
+        const rune = runes[type][site.rune - 1];
+        bullets = [];
+        for (const e of enemies) e.fire = null;
+        const target = enemies[0];
+        for (const e of enemies)
+          Object.assign(e, {
+            hp: 5000,
+            max: 5000,
+            slow: 2,
+            dead: false,
+            x: site.x,
+            y: site.y,
+          });
+        const before = site.log.dmg;
+        triggerRune(rune, target, 100, site.log);
+        const expected = {
+          elf: 110,
+          moon: 90,
+          gas: 264,
+          sun: 560,
+          thorn: 200,
+          winter: 440,
+          lance: 110,
+          skyfire: 180,
+          dark: 300,
+          star: 300,
+        };
+        if (rune[3] === "gas") {
+          site.cd = 9;
+          for (let i = 0; i < 55; i++) step(0.02);
+        }
+        check(
+          Math.abs(site.log.dmg - before - expected[rune[3]]) < 0.01,
+          "rune damage " + rune[0],
+        );
+        clickSlot(site);
+        check($("upgrade").disabled, "level cap");
+        const refund = Math.floor(site.spent * 0.75);
         $("sell").click();
         $("sell").click();
+        check(gold === 65 + refund, "refund includes rune");
         build(site, type);
-        check(!site.path, "sale clears branch");
+        check(!site.path && !site.rune, "sale clears branch");
       }
     reset();
     wave = 5;
