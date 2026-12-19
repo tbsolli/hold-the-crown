@@ -432,6 +432,53 @@
     check(lastReport[0].sold && lastReport.length === 3, "sold and rebuilt");
     reset();
     check(!lastReport.length && slots[6].spent === 0, "restart clears damage");
+    reset();
+    spawn();
+    spawn();
+    spawn();
+    {
+      const [ground, neighbor, flying] = enemies;
+      for (const e of enemies)
+        Object.assign(e, { hp: 1000, max: 1000, x: 210, y: 210 });
+      flying.air = true;
+      const caster = {
+        type: "alchemist",
+        x: 210,
+        y: 190,
+        log: { total: 0, dmg: 0 },
+        path: 0,
+        level: 1,
+      };
+      orderAttack(caster, ground, 100);
+      check(ground.poison && neighbor.poison && !flying.poison, "ground gas");
+      ignite(ground);
+      ignite(ground);
+      check(
+        ground.hp === 760 && neighbor.hp === 956.25 && flying.hp === 1000,
+        "one ignition per gas",
+      );
+      check(caster.log.dmg === 283.75, "ignition credit");
+      caster.type = "shrine";
+      orderAttack(caster, ground, 100);
+      check(ground.hp === 645, "shrine mark");
+      clock += 2.1;
+      damage(ground, 100, "#fff");
+      check(ground.hp === 545, "mark expiry");
+      caster.type = "druid";
+      orderAttack(caster, ground, 100);
+      check(ground.root === 0.29, "druid root");
+      ground.kind = "boss";
+      ground.root = 0;
+      orderAttack(caster, ground, 100);
+      check(!ground.root, "boss resists vines");
+      caster.type = "necromancer";
+      ground.hp = 1;
+      orderAttack(caster, ground, 100);
+      check(ground.dead && neighbor.hp === 871.25, "curse echo");
+      neighbor.slow = 1;
+      chainLightning(caster, neighbor, 100, "#fff", 1);
+      check(neighbor.hp === 751.25, "shock");
+    }
     for (const type in types) {
       const first = stats(type, 1),
         max = stats(type, 5);
@@ -530,6 +577,10 @@
             x: site.x,
             y: site.y,
           });
+        for (const e of enemies) {
+          e.expires = 0;
+          e.poison = e.curse = null;
+        }
         const before = site.log.dmg;
         triggerRune(rune, target, 100, site.log);
         const expected = {
@@ -596,6 +647,50 @@
     const ash = { windup: 0.01, attacked: true, hp: 42, max: 100 };
     charging(ash, 0.02);
     check(ash.hp === 77 && hp === 90, "Ash Lord restores health");
+    for (const [i, map] of maps.entries()) {
+      field = map;
+      reset();
+      wave = 5;
+      $("start").click();
+      spawned = Math.floor(total / 3);
+      spawn();
+      spawn();
+      const [boss, escort] = enemies;
+      Object.assign(boss, { y: 201, x: 210, hp: 500, max: 1000, v: 20 });
+      Object.assign(escort, {
+        y: 200,
+        x: 210,
+        hp: 10,
+        max: 100,
+        v: 20,
+        slow: 1,
+      });
+      charging(boss, 0.01);
+      updateHUD();
+      $("meteor").click();
+      check(boss.stun === 3 && !boss.windup, "interrupt " + map.name);
+      Object.assign(boss, { stun: 0, windup: 0.01, hp: 500 });
+      Object.assign(escort, { hp: 10, dead: false });
+      cooldown = 0;
+      charging(boss, 0.02);
+      check(
+        [
+          hp === 80,
+          slots[6].cd === 3,
+          boss.hp === 850,
+          escort.v === 29,
+          boss.max === 1220,
+          cooldown === 7 && hp === 88,
+          escort.hp === 70 && !escort.slow,
+          boss.y === 286,
+          slots[6].cd === 5,
+          hp === 85 && boss.v === 25,
+        ][i],
+        "unique attack " + map.name,
+      );
+    }
+    reset();
+    field = maps[2];
     selectMap(maps[9], 2);
     check(
       field === maps[9] && difficulty === 2 && gold === 210,
@@ -674,6 +769,19 @@
     $("leaveTown").click();
     $("options").firstChild.click();
 
+    kingdom.stone = 78;
+    kingdom.iron = 26;
+    kingdom.levels.mine = 3;
+    $("kingdomButton").click();
+    $("districts").firstChild.click();
+    $("construct").click();
+    check(
+      readKingdom().levels.mine === 4 &&
+        $("construct").disabled &&
+        kingdom.iron === 0,
+      "fourth level saved",
+    );
+    $("leaveTown").click();
     // Dense waves must produce the same battle outcome at both effects settings.
     function stress(low) {
       reduced = low;

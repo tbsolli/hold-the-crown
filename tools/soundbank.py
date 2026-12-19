@@ -122,6 +122,25 @@ def mix(name, length, variant):
             env = (1 - np.exp(-u * 33)) * np.exp(-u * 3.9)
             for k in range(1, 8):
                 out += env * 0.33 * np.sin(phase * k) / k**1.35
+    elif name == "alchemist":
+        layer("Glass_light", .38, .8)
+        air(650, 3800, .16, .2, .018, .035)
+        for i in range(4):
+            drum(260+i*71, .26, .028, .03+i*.045)
+    elif name == "necromancer":
+        air(140, 740, .21, .25, 0, .065)
+        layer("Soft_heavy", .5, .55, .08)
+        drum(109, .36, .23, .06)
+        out += .16*np.sin(2*np.pi*(235*t-96*t*t))*np.exp(-t*6)
+    elif name == "druid":
+        layer("Plank_medium", .56, .85)
+        layer("Wood_light", .64, .69, .074, 1)
+        air(500, 5500, .09, .14)
+    elif name == "shrine":
+        layer("Bell_heavy", .52, 1.12)
+        air(1600, 4700, .04, .13)
+        for freq in (440, 660, 880):
+            out += .13*np.sin(2*np.pi*freq*t)*np.exp(-t*6)
     elif name == "coin":
         layer("Metal_light", 0.52, 1.6)
         layer("Plate_light", 0.36, 1.28, 0.046, 2)
@@ -169,6 +188,10 @@ for name, length, variants in [
     ("win", 1.72, 1),
     ("hero", 1.25, 1),
     ("gate", 0.85, 3),
+    ("alchemist", .61, 3),
+    ("necromancer", .78, 3),
+    ("druid", .42, 3),
+    ("shrine", .74, 3),
 ]:
     markers[name] = []
     for i in range(variants):

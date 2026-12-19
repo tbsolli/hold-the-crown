@@ -152,6 +152,31 @@ function drawEffects() {
           i % 2 ? "#acebff" : "#ebfcff",
         );
       }
+    } else if (orders[f.kind]) {
+      g.globalAlpha = 1 - t;
+      for (let i = 0; i < 6; i++) {
+        const angle = (i * tau) / 6 + t;
+        const x = Math.cos(angle) * f.r,
+          y = Math.sin(angle) * f.r * 0.55;
+        if (f.kind === "alchemist") {
+          halo(x * t, y * t - t * 19, 13, f.color + "a0");
+          ellipse(x * t, y * t - t * 19, 3, 3, f.color);
+        } else if (f.kind === "druid") {
+          poly(
+            [
+              [x - 5, y],
+              [x + 5, y],
+              [x * 0.62, y - 27 * Math.sin(t * Math.PI)],
+            ],
+            f.color,
+          );
+        } else if (f.kind === "shrine") {
+          star(x, y - t * 26, 7, f.color);
+        } else {
+          halo(x * (1 - t), y * (1 - t), 11, f.color + "de");
+          ellipse(x * (1 - t), y * (1 - t), 2, 2, "#ffeaff");
+        }
+      }
     } else explosion(f, t);
     g.restore();
   }

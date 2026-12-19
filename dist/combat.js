@@ -7,6 +7,7 @@ const $ = (id) => document.getElementById(id),
   rnd = (a, b) => a + Math.random() * (b - a),
   clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const types = {
+  ...orders,
   ballista: {
     name: "Ballista",
     cost: 100,
@@ -250,9 +251,39 @@ function toast(t) {
   toastTimer = setTimeout(() => $("toast").classList.remove("show"), 1600);
 }
 const shop = $("builder");
+for (const [type, t] of Object.entries(orders)) {
+  const btn = document.createElement("button");
+  btn.className = "tower";
+  btn.dataset.type = type;
+  btn.setAttribute("aria-label", t.name + ", " + t.cost + " gold. " + t.hint);
+  btn.style.setProperty("--glow", t.color);
+  for (const [tag, text] of [
+    ["span", ""],
+    ["b", t.short],
+    ["i", t.role],
+    ["em", t.cost + "g"],
+  ]) {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    btn.append(el);
+  }
+  $("orders").append(btn);
+}
+function buildTab(magic) {
+  shop.querySelector(".choices").hidden = magic;
+  $("orders").hidden = !magic;
+  $("magic").setAttribute("aria-pressed", magic);
+  $("arsenal").setAttribute("aria-pressed", !magic);
+  $("buildTip").textContent = magic
+    ? "Gas + fire explodes · Shrine marks foes for +15% DMG"
+    : "Frost + Storm deals +20% · Cannon hits ground only";
+}
+$("magic").onclick = () => buildTab(true);
+$("arsenal").onclick = () => buildTab(false);
 const towerButtons = shop.querySelectorAll("[data-type]");
 function showBuilder(site) {
   buildSite = site;
+  buildTab(false);
   $("buildTitle").textContent = "Build · Site " + (slots.indexOf(site) + 1);
   $("funds").textContent = gold + " gold";
   shop.classList.toggle("above", site.y > H * 0.54);
@@ -403,7 +434,8 @@ $("meteor").onclick = () => {
   burst(x, y, "#ff7e3c", 24, 160);
   burst(x, y, "#ffe68e", 18, 120);
   for (const e of [...enemies])
-    if (Math.hypot(e.x - x, e.y - y) < 110)
+    if (Math.hypot(e.x - x, e.y - y) < 110) {
+      ignite(e);
       damage(
         e,
         (110 + wave * 8) *
@@ -411,6 +443,7 @@ $("meteor").onclick = () => {
           (1 + 0.35 * (perks.fire || 0)),
         "#ffbc6a",
       );
+    }
   cue("meteor");
   toast(boss ? "Strike interrupted!" : "METEOR!");
   updateHUD();
@@ -442,6 +475,7 @@ function float(x, y, t, c) {
 }
 function damage(e, dmg, color, log) {
   if (e.dead) return;
+  if (e.expires > clock) dmg *= 1 + e.exposed;
   if (log) {
     const actual = Math.min(e.hp, dmg);
     log.dmg += actual;
@@ -454,6 +488,7 @@ function damage(e, dmg, color, log) {
     e.dead = true;
     waveKills++;
     kills++;
+    if (e.curse) spirit(e);
     combo++;
     comboT = 1.05;
     if (
@@ -494,9 +529,16 @@ const kings = [
   ["Storm King", "Deals 20 fortress damage."],
   ["Frost Queen", "Freezes every tower for 3 seconds."],
   ["Ash Lord", "Restores 35% of his health and deals 10 fortress damage."],
+  ["Amber Regent", "Hastens all current escorts by 45%."],
+  ["Gorge Titan", "Gains 22% extra health as armor."],
+  ["Cinder Warden", "Adds 7 seconds to Meteor recharge and deals 12 damage."],
+  ["Briar Queen", "Heals nearby escorts by 60% and cleanses them."],
+  ["Moon Oracle", "Warps 85 steps toward the gate."],
+  ["Glacier Knight", "Freezes rear towers for 5 seconds."],
+  ["Crown Usurper", "Deals 15 damage and hastens the entire army by 25%."],
 ];
 function ruler() {
-  return kings[maps.indexOf(field) % 3];
+  return kings[maps.indexOf(field)];
 }
 const units = {
   sapper: { hp: 32, v: 36, gold: 2, hit: 13, model: "runner" },
@@ -635,6 +677,8 @@ function support(e, dt) {
       slow: 0,
       fire: null,
       poison: null,
+      curse: null,
+      expires: 0,
       flash: 0,
     });
     revivals++;
@@ -710,6 +754,47 @@ function charging(e, dt) {
         e.hp = Math.min(e.max, e.hp + e.max * 0.35);
         hp = Math.max(0, hp - 10);
         toast("Ash Lord healed! −10% HP");
+      } else if (boss !== kings[0]) {
+        const id = kings.indexOf(boss);
+        if (id === 3 || id === 9) {
+          for (const ally of enemies)
+            if (id === 9 || ally !== e) ally.v *= id === 3 ? 1.45 : 1.25;
+          if (id === 9) hp = Math.max(0, hp - 15);
+        }
+        if (id === 4) {
+          const shield = Math.round(e.max * 0.22);
+          e.max += shield;
+          e.hp += shield;
+        }
+        if (id === 5) {
+          cooldown += 7;
+          meteorDelay = Math.max(meteorDelay, cooldown);
+          hp = Math.max(0, hp - 12);
+        }
+        if (id === 6)
+          for (const ally of enemies) {
+            if (
+              ally === e ||
+              ally.dead ||
+              Math.hypot(ally.x - e.x, ally.y - e.y) > 155
+            )
+              continue;
+            ally.hp = Math.min(ally.max, ally.hp + ally.max * 0.6);
+            ally.slow = ally.root = ally.expires = 0;
+            ally.fire = ally.poison = ally.curse = null;
+            ring(ally.x, ally.y, "#7cfd90", 18);
+          }
+        if (id === 7) {
+          e.y += 85;
+          e.x = laneX(field.lanes[e.lane], e.y);
+        }
+        if (id === 8)
+          for (const s of slots)
+            if (s.type && s.y > 300) {
+              s.cd = Math.max(s.cd, 5);
+              ring(s.x, s.y, "#9edefe", 36);
+            }
+        toast(boss[1]);
       } else {
         hp = Math.max(0, hp - 20);
         toast("Fortress hit! −20% HP");
@@ -855,7 +940,11 @@ function chainLightning(tower, first, dmg, color, limit) {
       ring(target.x, target.y, "#ffe5ff", 37);
       burst(target.x, target.y, color, 14, 95);
     }
-    damage(target, dmg, color, tower.log);
+    if (target.slow > 0) {
+      ring(target.x, target.y, "#91faff", 20);
+      if (hit.length === 1) float(target.x, target.y - 24, "SHOCK", "#92edff");
+    }
+    damage(target, dmg * (target.slow > 0 ? 1.2 : 1), color, tower.log);
     dmg *= 0.8;
     from = target;
     target = null;
@@ -951,7 +1040,8 @@ function step(dt) {
     let target = null,
       priority = -Infinity;
     for (const e of enemies) {
-      if (e.dead || (s.type === "cannon" && e.air)) continue;
+      if (e.dead || ((s.type === "cannon" || s.type === "alchemist") && e.air))
+        continue;
       const score = e.y + (s.type === "ballista" && e.air ? H : 0);
       if (score > priority && Math.hypot(e.x - s.x, e.y - s.y) < power.range) {
         target = e;
@@ -965,7 +1055,10 @@ function step(dt) {
       s.kick = 1;
       const dmg =
         power.dmg * (s.type === "ballista" && target.air ? power.air : 1);
-      if (s.type === "storm") {
+      if (orders[s.type]) {
+        orderAttack(s, target, dmg);
+        triggerRune(rune, target, power.dmg, s.log);
+      } else if (s.type === "storm") {
         chainLightning(s, target, dmg, t.color, power.chain);
         triggerRune(rune, target, power.dmg, s.log);
       } else if (s.type === "frost") {
@@ -1039,6 +1132,7 @@ function step(dt) {
         shake = Math.max(shake, 3);
         for (const e of enemies)
           if (!e.dead && !e.air && Math.hypot(e.x - x, e.y - y) < radius) {
+            if (p.burn) ignite(e);
             impact(e, p);
             if (!e.dead && p.burn)
               e.fire = {

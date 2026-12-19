@@ -2,6 +2,10 @@
 
 // Relative gain and minimum real seconds between hits, independent of game speed.
 const mix = {
+  alchemist: [0.34, 0.25],
+  necromancer: [0.4, 0.3],
+  druid: [0.32, 0.22],
+  shrine: [0.23, 0.32],
   arrow: [0.29, 0.105],
   ballista: [0.44, 0.15],
   storm: [0.34, 0.21],
@@ -60,7 +64,7 @@ function unlockAudio() {
     }
     if (audio.state !== "running") audio.resume().catch(() => {});
     if (!loadingBank && !bank) {
-      loadingBank = fetch("siege.mp3?v=1200")
+      loadingBank = fetch("siege.mp3?v=1300")
         .then((r) => {
           if (!r.ok) throw Error(r.status);
           return r.arrayBuffer();
