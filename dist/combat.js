@@ -71,8 +71,9 @@ let slots,
   paused,
   ended,
   speed,
-  selected,
+  buildSite,
   cooldown,
+  meteorDelay = 20,
   combo,
   comboT,
   shake,
@@ -199,7 +200,8 @@ function reset() {
   paused = false;
   ended = false;
   speed = 1;
-  selected = "arrow";
+  buildSite = null;
+  $("builder").close();
   cooldown = 0;
   combo = 0;
   comboT = 0;
@@ -209,7 +211,7 @@ function reset() {
   $("overlay").classList.remove("show");
   $("speed").textContent = "1×";
   $("menu").close();
-  choose("arrow");
+
   updateHUD();
 }
 function toast(t) {
@@ -218,19 +220,29 @@ function toast(t) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => $("toast").classList.remove("show"), 1600);
 }
-function choose(type) {
-  selected = type;
-  document
-    .querySelectorAll("[data-type]")
-    .forEach((b) => b.classList.toggle("active", b.dataset.type === type));
+const shop = $("builder");
+const towerButtons = shop.querySelectorAll("[data-type]");
+function showBuilder(site) {
+  buildSite = site;
+  $("buildTitle").textContent = "Build · Site " + (slots.indexOf(site) + 1);
+  $("funds").textContent = gold + " gold";
+  shop.classList.toggle("above", site.y > H * 0.54);
+  shop.classList.toggle("left", site.x > W / 2);
+  for (const b of towerButtons) b.disabled = gold < types[b.dataset.type].cost;
+  shop.showModal();
 }
-document.querySelectorAll("[data-type]").forEach(
-  (b) =>
-    (b.onclick = () => {
-      choose(b.dataset.type);
-      toast(types[selected].hint);
-    }),
-);
+$("dismissBuild").onclick = () => shop.close();
+shop.onclick = (e) => {
+  if (e.target !== shop) return;
+  const r = shop.getBoundingClientRect();
+  if (
+    e.clientX < r.left ||
+    e.clientX > r.right ||
+    e.clientY < r.top ||
+    e.clientY > r.bottom
+  )
+    shop.close();
+};
 function tone(freq, dur = 0.09, vol = 0.035, shape = "triangle") {
   if (!sound) return;
   try {
@@ -307,29 +319,42 @@ $("start").onclick = () => {
     total = waveSize(wave);
     spawnTimer = 0.15;
     tone(230, 0.22, 0.05);
-    toast(
-      wave % 5 === 0
-        ? "Interrupt " + ruler()[0] + " with Meteor!"
-        : "WAVE " + wave + "!",
-    );
+    $("toast").classList.remove("show");
+    if (wave % 5 === 0) toast("Interrupt " + ruler()[0] + " with Meteor!");
     updateHUD();
   }
 };
 $("restart").onclick = reset;
-C.addEventListener("pointerdown", (e) => {
-  if (ended || paused) return;
+C.addEventListener("click", (e) => {
+  if (ended || paused || shop.open) return;
   const b = C.getBoundingClientRect(),
     x = ((e.clientX - b.left) * W) / b.width,
     y = ((e.clientY - b.top) * H) / b.height;
-  const s = slots.find((t) => Math.hypot(t.x - x, t.y - y) < 28);
+  // Choose the closest site with a touch target at least 44 CSS pixels wide.
+  let s,
+    distance = Infinity;
+  for (const t of slots) {
+    const d = Math.hypot(((t.x - x) * b.width) / W, ((t.y - y) * b.height) / H);
+    if (d < distance && (d < 22 || Math.hypot(t.x - x, t.y - y) < 28)) {
+      s = t;
+      distance = d;
+    }
+  }
   if (!s) return;
   if (s.type) return inspectTower(s);
-  {
+  showBuilder(s);
+});
+for (const button of towerButtons) {
+  button.onclick = () => {
+    const s = buildSite,
+      selected = button.dataset.type;
+    if (!shop.open || !s || s.type || ended || paused) return;
     const t = types[selected];
     if (gold < t.cost) {
       toast("Not enough gold");
       return;
     }
+    shop.close();
     gold -= t.cost;
     s.type = selected;
     s.level = 1;
@@ -338,10 +363,10 @@ C.addEventListener("pointerdown", (e) => {
     burst(s.x, s.y, t.color, 20, 55);
     ring(s.x, s.y, t.color, 35);
     toast(t.name + " built!");
-  }
-  tone(660, 0.13, 0.07);
-  updateHUD();
-});
+    tone(660, 0.13, 0.07);
+    updateHUD();
+  };
+}
 $("meteor").onclick = () => {
   if (!active || cooldown > 0 || paused || !enemies.length) return;
   const living = enemies.filter((e) => !e.dead);
@@ -368,7 +393,7 @@ $("meteor").onclick = () => {
     }
   let x = target.x,
     y = target.y;
-  cooldown = (relic(8) ? 18 : 20) - kingdom.levels.academy;
+  cooldown = meteorDelay = (relic(8) ? 18 : 20) - kingdom.levels.academy;
   shake = 14;
   ring(x, y, "#ffa34c", 113);
   ring(x, y, "#fff2b0", 85);
@@ -704,8 +729,12 @@ function updateHUD() {
     : "START WAVE " + wave;
   $("start").disabled = active || ended;
   $("meteor").disabled = !active || cooldown > 0 || ended || !enemies.length;
-  $("meteor").textContent =
-    cooldown > 0 ? "☄️ " + Math.ceil(cooldown) + " s" : "☄️ Meteor";
+  $("meteor").style.setProperty(
+    "--charge",
+    cooldown > 0 ? 100 * (1 - cooldown / meteorDelay) + "%" : "0%",
+  );
+  $("meteorLabel").textContent =
+    cooldown > 0 ? Math.ceil(cooldown) + " s" : "Meteor";
 }
 function end() {
   finishTally();

@@ -64,6 +64,12 @@
 - [x] Mobile kingdom view and a shortcut from wave rewards
 - [ ] Tune resource costs and hero progression after playtesting
 
+## v1.1.1 — Mobile interface
+- [x] Compact HUD and contextual build menu with an automatic combat pause
+- [x] Keep selected sites visible and preserve model proportions across screen sizes
+- [x] Show Meteor recharge and move the boss warning above the lanes
+- [ ] Check physical iPhone Safari and home screen layouts
+
 ## Later — Campaign variety
 - [ ] More enemy archetypes and map-specific challenges
 
