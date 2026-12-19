@@ -57,13 +57,22 @@ function render() {
     g.translate(rnd(-shake, shake) * 0.32, rnd(-shake, shake) * 0.32);
   g.drawImage(background, -20, -20, W + 40, H + 40);
   healthBar();
-  for (const t of slots) drawSlot(t);
+  for (const t of slots) miniature(t, drawSlot);
+  if (shop.open && buildSite) {
+    const { x, y } = buildSite;
+    ellipse(x, y, 31, 31 / aspect, "#ffdc7538");
+    g.beginPath();
+    g.ellipse(x, y, 31, 31 / aspect, 0, 0, Math.PI * 2);
+    g.lineWidth = 2;
+    g.strokeStyle = "#ffe094";
+    g.stroke();
+  }
   let boss;
   for (const e of enemies)
     if (e.kind === "boss") boss = e;
-    else if (!e.air) drawEnemy(e);
-  if (boss) drawEnemy(boss);
-  for (const e of enemies) if (e.air) drawEnemy(e);
+    else if (!e.air) miniature(e, drawEnemy);
+  if (boss) miniature(boss, drawEnemy);
+  for (const e of enemies) if (e.air) miniature(e, drawEnemy);
   for (const p of bullets) {
     if (p.type === "beam") {
       g.globalAlpha = p.life / p.max;
@@ -152,7 +161,7 @@ function render() {
   v.addColorStop(1, "#10221a99");
   rect(0, 0, W, H, v);
   if (boss) {
-    rect(65, 44, 290, 30, boss.windup > 0 ? "#812c29" : "#351d2c");
+    rect(65, 2, 290, 30, boss.windup > 0 ? "#812c29" : "#351d2c");
     g.font = "bold 15px system-ui";
     g.textAlign = "center";
     g.fillStyle = "#ffedbb";
@@ -163,16 +172,37 @@ function render() {
           ? ruler()[0] + " stunned"
           : ruler()[0] + " · " + Math.ceil(boss.hp) + " HP",
       210,
-      64,
+      22,
     );
-    rect(65, 74, (290 * boss.hp) / boss.max, 4, "#ffc452");
+    rect(65, 32, (290 * boss.hp) / boss.max, 4, "#ffc452");
   }
+}
+// Terrain follows the viewport. Keep units and towers proportional around
+// their feet even when the road is longer on a tall phone.
+let aspect = 1;
+new ResizeObserver(([entry]) => {
+  const { width, height } = entry.contentRect;
+  if (width && height) aspect = height / H / (width / W);
+}).observe(C);
+function miniature(entity, draw) {
+  g.save();
+  g.translate(entity.x, entity.y);
+  g.scale(Math.sqrt(aspect), 1 / Math.sqrt(aspect));
+  g.translate(-entity.x, -entity.y);
+  draw(entity);
+  g.restore();
 }
 let hudClock = 0;
 function frame(now) {
   let dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
   last = now;
-  if (!paused && !ended && !$("workshop").open && !$("report").open)
+  if (
+    !paused &&
+    !ended &&
+    !shop.open &&
+    !$("workshop").open &&
+    !$("report").open
+  )
     step(dt * speed);
   render();
   hudClock += dt;
