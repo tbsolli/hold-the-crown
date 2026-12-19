@@ -34,12 +34,14 @@ const heroes = [
     color: "#ff9977",
     detail: "Burn every enemy on the field for 30% of its remaining health.",
     cast() {
-      for (const e of enemies)
+      for (const e of enemies) {
+        ignite(e);
         damage(
           e,
           Math.ceil((e.hp * (30 + 5 * mastery(this))) / 100),
           this.color,
         );
+      }
     },
   },
 ];

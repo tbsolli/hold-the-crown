@@ -5,8 +5,22 @@ Original mobile-first medieval tower-defense game. Build a fortress, survive ene
 ## Private playtest (v0.1)
 [Open the private Sites playtest](https://hold-the-crown-siege.dancingtune32.chatgpt.site) (ChatGPT sign-in may be required).
 
-## Play v1.2
+## Play v1.3
 [Public GitHub Pages playtest](https://tbsolli.github.io/hold-the-crown/)
+
+### Mystic towers
+Tap a build site and choose **Mystic**. All four towers support both level 3 paths and an independent level 6 rune choice.
+
+| Tower | Price | Ability | Specializations | Runes |
+| --- | ---: | --- | --- | --- |
+| Alchemist | 90 | Poisons nearby ground enemies for three ticks | Miasma / Venom | Sunfire / Starfall |
+| Necromancer | 105 | Cursed kills send a spirit to the nearest foe within 130 | Soul Reap / Doom | Dark Magic / Moon Hunt |
+| Druid | 75 | Roots a non-boss target | Briarwood / Entangle | Thorns / Elven Volley |
+| Holy Shrine | 95 | Marks an enemy for 15% extra damage for two seconds | Judgment / Halo | Sun Lance / Starfall |
+
+**Ignite** consumes gas once, dealing four ticks of damage at the center and 1.25 ticks to other ground enemies within 51. Damage goes to the gas tower. Combine Alchemist or Toxic Gas with Inferno, Meteor, Wildfire, Sunfire or Skyfire. **Shock** boosts each Storm hit on a chilled enemy by 20%.
+
+Each map has a ruler. Check **Wave intel** before a boss wave for its ability. Amber Regent hastens escorts, Gorge Titan gains armor, Cinder Warden disrupts Meteor, Briar Queen cleanses nearby allies, Moon Oracle warps forward, Glacier Knight freezes rear towers and Crown Usurper hastens the army while hitting the gate.
 
 ### Siege and runes
 From wave 2, look for a marked route and a mid-wave assault in **Wave intel**. Sappers sprint past halfway unless chilled. Ironclads resist 60% of regular Archer hits. Wing raids take a direct flight path. Escort waves concentrate rams and healers behind the boss.
@@ -26,10 +40,10 @@ Use the pause menu to toggle sound and switch between **FX full** and **FX low**
 
 Cannon arcs, lightning, ice shards, Meteor trails and the crown on upgrade are cosmetic. Nearby coin popups combine their values. Each kill is still counted individually. Web Audio loads a single MP3 when sound is enabled. Impacts vary in timbre, pitch and stereo position. A compressor and per-effect cooldowns control overlapping hits. See [audio credits](dist/CREDITS.txt). To rebuild the bank, install NumPy, SciPy and FFmpeg, unpack Kenney Impact Sounds 1.0 and run `python3 tools/soundbank.py /path/to/Audio` from the repository root.
 
-[Watch a 12-second simulated wave with sound](https://tbsolli.github.io/hold-the-crown/screenshots/Battle120.mp4)
+[Watch a 14-second simulated wave with sound](https://tbsolli.github.io/hold-the-crown/screenshots/Battle130.mp4)
 
 ### Kingdom
-Open **Menu → Kingdom** or tap the resource payout on the wave reward screen. Select a district in the village and use the build button between waves. Buildings persist across runs, maps and difficulty changes. They have three levels costing 6/2, 20/7 and 42/14 stone/iron. You start with 6 stone and 2 iron.
+Open **Menu → Kingdom** or tap the resource payout on the wave reward screen. Select a district in the village and use the build button between waves. Buildings persist across runs, maps and difficulty changes. They have four levels costing 6/2, 20/7, 42/14 and 78/26 stone/iron. You start with 6 stone and 2 iron.
 
 | District | Effect per level |
 | --- | --- |
@@ -43,7 +57,7 @@ Each clear awards 3 stone and 1, 2 or 3 iron on Normal, Hard or Nightmare. Boss 
 The equipped hero earns 1 XP per wave cleared. At 3 and 8 XP, Focus improves Rally or Blizzard by 1 and 2 seconds respectively, or Wildfire to 35% and 40% of current enemy health. Guardian instead repairs 6 or 12 HP when casting. Switch freely in **Menu → Heroes** between waves.
 
 ### Building on a phone
-Tap an empty + to pause the action and open the five tower choices. Tap a tower to purchase it immediately. Dismiss with × or tap outside to cancel for free. The shop changes sides in landscape. During combat the bottom bar shows progress, remaining enemies, the equipped skill and Meteor recharge. The menu button pauses the game.
+Tap an empty + to pause the action and open the Classic and Mystic tower choices. Tap a tower to purchase it immediately. Dismiss with × or tap outside to cancel for free. The shop changes sides in landscape. During combat the bottom bar shows progress, remaining enemies, the equipped skill and Meteor recharge. The menu button pauses the game.
 
 ### Tower workshop
 Tap a built tower to pause the action and inspect its current and next models, damage per hit, shots per second and range. Upgrades cost 60, 95, 150, 235, 275 and 360 gold. At level 3 choose one of two permanent paths per tower. Level 5 strengthens it. The range preview compares current (blue) and upgraded (gold) reach. Base DPS is direct single-target damage before enemy modifiers, temporary boosts and secondary effects. Tap Sell twice to recover 75% of the actual build and upgrade spend, rounded down. The starting archer is free.
@@ -83,7 +97,7 @@ Open `http://localhost:8000` to play locally.
 
 ## Current features
 - Two to four enemy lanes and endless waves
-- Archer, cannon, frost, ballista and storm towers; five upgrade levels
+- Nine tower families with seven levels and 36 path/rune combinations
 - Automatic targeting, splash damage, slow effects, meteor ability
 - Gold rewards, combos, particles, optional audio, speed and pause
 - Touch-friendly controls and local best-wave record
@@ -128,7 +142,9 @@ With the server above and Python Playwright plus Chromium installed, run `python
 | Veteran, active | 30/30 | 28/30 | 24/30 |
 | Mixed, rush first rune | — | 22/30 | 7/30 |
 
-These are fixed strategy comparisons, not estimates of human win rates. First-map active mixed runs cleared wave 5 with all three seeds.
+The 1.3 benchmark adds a mixed Mystic lineup with an Inferno cannon. In 240 seeded runs across eight scenarios, active Classic builds on Normal cleared wave 5 in 25/30 trials and wave 10 in 14/30. The Mystic lineup cleared them in 16/30 and 10/30 respectively. Passive Archers cleared wave 5 in 11/30. Veteran builds retain level 3 districts for comparison.
+
+These results measure fixed strategies. Human win rates remain unknown. First-map active mixed runs cleared wave 5 with all three seeds.
 
 ## Development workflow
 GitHub is the source of truth for development. Use Codex to create changes and open pull requests. Test gameplay locally before merging. The Sites playtest is the separate deployment target; after changes have been accepted, publish the matching version to the existing Sites project. GitHub commits do not automatically deploy to Sites yet.
@@ -138,15 +154,15 @@ See [ROADMAP.md](ROADMAP.md). See [AGENTS.md](AGENTS.md) for coding guidance.
 
 ### Dusk visual playtest (style C)
 
-This branch uses original Blender models for ten campaign maps, five tower families at five levels each and eight enemy types. Canvas draws fixed-angle WebP sprites with baked lighting. Moving units use eight frames. The camera cannot rotate. No Blender installation is needed to play.
+This branch uses original Blender models for ten campaign maps, nine tower families with five base models each, eight unit rows and ten animated boss variants. Upper levels and paths add canvas details. Canvas draws fixed-angle WebP sprites with baked lighting. Moving units use eight frames. The camera cannot rotate. No Blender installation is needed to play.
 
 To rebuild the artwork from the repository root with Blender 4.3 and ImageMagick, run
 
 ```sh
-for scene in 0 1 2 3 4 5 6 7 8 9 towers units kingdom; do
+for scene in 0 1 2 3 4 5 6 7 8 9 towers units kingdom orders rulers; do
   blender -b -t 2 -P tools/dusk.py -- "$scene"
 done
-for name in map0 map1 map2 map3 map4 map5 map6 map7 map8 map9 towers units kingdom; do
+for name in map0 map1 map2 map3 map4 map5 map6 map7 map8 map9 towers units kingdom orders rulers; do
   convert "dist/dusk/$name.png" -quality 88 "dist/dusk/$name.webp"
 done
 ```

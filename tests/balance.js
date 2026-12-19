@@ -33,7 +33,18 @@
       [1, "frost"],
     ]) {
       const s = slots[k],
-        t = archers ? "arrow" : type,
+        lineup =
+          strategy === "mystic"
+            ? [
+                "ballista",
+                "druid",
+                "cannon",
+                "necromancer",
+                "alchemist",
+                "shrine",
+              ]
+            : null,
+        t = archers ? "arrow" : (lineup?.[k] ?? type),
         cost = types[t].cost;
       if (s.type || gold < cost) continue;
       gold -= cost;
@@ -54,7 +65,9 @@
         s.spent += costs[s.level];
         s.level++;
         s.log.level = s.level;
-        if (s.level >= 3) s.path = s.log.path = 1;
+        if (s.level >= 3)
+          s.path = s.log.path =
+            strategy === "mystic" && s.type === "cannon" ? 2 : 1;
         if (s.level >= 6) s.rune = s.log.rune = 1;
         s.cd = 0;
       }

@@ -89,6 +89,15 @@
 - [x] Replace oscillator cues with layered impact samples, magic and horns
 - [ ] Check rune choices, late-wave pacing and audio on physical phones
 
+## v1.3 — Mystic towers
+- [x] Alchemist, Necromancer, Druid and Holy Shrine with eight specializations
+- [x] Ignite and Shock reactions with tower damage attribution
+- [x] Mystic build tab, distinct sound effects and visible specialization upgrades
+- [x] Ten animated rulers with interruptible attacks
+- [x] Fourth permanent level for each kingdom district
+- [x] Compare Classic and Mystic strategies across all maps
+- [ ] Validate sound, legibility and balance with physical iPhone playtests
+
 ## Later — Campaign variety
 - [ ] More enemy archetypes and map-specific challenges
 

@@ -204,7 +204,7 @@ if sys.argv[-1].isdigit():
 def tower(x,y,tier,kind):
     h=18+tier*4
     r=14+tier
-    color=['c9622b','e05025','2facfd','40c681','b352ec'][kind]
+    color=['c9622b','e05025','2facfd','40c681','b352ec','94d738','ab62f3','42b67a','ffbf36'][kind]
     cyl(x,y,0,r+3,4,'4a4243')
     cyl(x,y,2,r-1,h,'554a49',16)
     for j in range(h//4):
@@ -227,6 +227,44 @@ def tower(x,y,tier,kind):
     for k in [-1,1]:
         box(x+k*8,y-r,h-13,3,2,8,fire)
     h+=8
+    if kind==5:  # alembic and copper flues
+        for side in [-1,1]:
+            cyl(x+side*12,y+4,h,3,13+tier*2,trim)
+            cyl(x+side*12,y+4,h+12+tier*2,4,3,metal)
+        cyl(x,y-4,h,6,9,'398451',12,13)
+        cyl(x,y-4,h+9,13,8,color+'+',12,5)
+        cyl(x,y-4,h+17,5,6,'327563')
+        cyl(x,y-4,h+23,7,2,gold)
+        return
+    if kind==6:  # skull and horns
+        for side in [-1,1]:
+            pole((x+side*7,y,h+5),(x+side*15,y,h+25),5,'8228ac',6,.4)
+        cyl(x,y,h,7,10,'ab9c94')
+        cyl(x,y,h+9,11,10,'eadfc5',10,9)
+        for side in [-1,1]:
+            box(x+side*4,y-9,h+11,6,3,6,'291337')
+            box(x+side*4,y-11,h+12,3,1,3,color+'+')
+        return
+    if kind==7:  # sacred grove
+        cyl(x,y,h,6,20,wood,9,3)
+        for i in range(7):
+            a=i*pi*2/7
+            u,v=x+12*cos(a),y+12*sin(a)
+            pole((x,y,h),(u,v,h+12),3,wood)
+            cyl(u,v,h+9,10,10,pick(['338952','548632','176246']),7,3)
+            cyl(u,v-6,h+12,2,4,'99ff77+',6,0)
+        cyl(x,y,h+14,13,15,'58a53e',8,0)
+        return
+    if kind==8:  # winged shrine
+        for side in [-1,1]:
+            for j in range(4):
+                pole((x+side*5,y,h+j*2),(x+side*(12+j*3),y,h+5+j*6),4,'fff3be',5,.3)
+        cyl(x,y,h,6,23,gold,6,1)
+        cyl(x,y,h+15,4,10,color+'+',6,1)
+        for j in range(16):
+            a=j*pi/8
+            pole((x+10*cos(a),y,h+19+9*sin(a)),(x+10*cos(a+pi/8),y,h+19+9*sin(a+pi/8)),1.4,gold)
+        return
     if kind==1:
         for shift in ([-6,6] if tier==5 else [0]):
             p=Vector((x+shift,y-4,h+5));d=Vector((.78,.57,.38))
@@ -265,9 +303,18 @@ def tower(x,y,tier,kind):
             pole((x+12*cos(a),y,h+11+12*sin(a)),(x+12*cos(a+pi/7),y,h+11+12*sin(a+pi/7)),1.3,trim)
     light('POINT',(x,y-5,h+14),(.2,.65,1) if kind==2 else (.65,.12,1),3800,4)
 
-def warrior(x,y,k,f):
+def warrior(x,y,k,f,realm=None):
     beat=sin(f*pi/4)
     c=['ba3024','1e749c','617432','b94515','7d3429','9f1245','803b82','9d3721'][k]
+    if realm is not None:
+        c=['af3ed6','48dafa','ec5023','efa939','a7c6da','cf243a','58b94b','884be8','218ec9','ffd753'][realm]
+        for side in [-1,1]:
+            for j in range(1+realm%3):
+                pole((x+side*5,y+2,16+j*4),(x+side*(13+j*3),y+4,24+j*5),4,c,6,.3)
+            if realm%2:
+                pole((x+side*4,y,25),(x+side*11,y,36),3,gold,5,0)
+        if realm>=4:
+            cyl(x+13,y-4,22+beat*2,5,8,c+'+',5,0)
     if k>=6:
         pole((x,y-8,10),(x,y+17,16),5,c,8,0)
         cyl(x,y-8,8,4,7,'342037')
@@ -302,6 +349,16 @@ def warrior(x,y,k,f):
         pole((x-7,y-3,14),(x-7,y-7,14),7,gold,10)
         pole((x-7,y-7,14),(x-7,y-8,14),6,c,10)
         pole((x-7,y-8,14),(x-7,y-10,14),2,gold)
+if sys.argv[-1]=='orders':
+    camera(480,384,'orders')
+    for k in range(4):
+        for f in range(5):tower(f*96+48,-(k*96+73)/sy,f+1,k+5)
+    finish()
+if sys.argv[-1]=='rulers':
+    camera(512,640,'rulers')
+    for k in range(10):
+        for f in range(8):warrior(f*64+32,-(k*64+46)/sy,5,f,k)
+    finish()
 if sys.argv[-1]=='units':
     camera(512,512,'units')
     for k in range(8):

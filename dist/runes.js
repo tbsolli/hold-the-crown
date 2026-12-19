@@ -103,13 +103,17 @@ function triggerRune(rune, center, base, log) {
     if ((key === "winter" && !e.slow) || (key === "elf" && e === center))
       continue;
     if (key === "gas") {
-      e.poison = { timer: 0.35, ticks: 3, dmg: base * 0.22, log, color };
+      applyGas(e, base * 0.22, log);
     } else if (key === "thorn") {
       if (e.kind !== "boss") e.root = Math.max(e.root || 0, 0.55);
       hit(e, 0.5);
-    } else if (key === "sun") hit(e, 1.4);
-    else if (key === "skyfire") hit(e, e.air ? 1.25 : 0.45);
-    else {
+    } else if (key === "sun") {
+      ignite(e);
+      hit(e, 1.4);
+    } else if (key === "skyfire") {
+      ignite(e);
+      hit(e, e.air ? 1.25 : 0.45);
+    } else {
       bullets.push({
         type: "beam",
         x,

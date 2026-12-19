@@ -12,6 +12,7 @@ const construction = [
   [6, 2],
   [20, 7],
   [42, 14],
+  [78, 26],
 ];
 const starCount = () => maps.reduce((sum, m) => sum + m.stars, 0);
 function newKingdom() {
