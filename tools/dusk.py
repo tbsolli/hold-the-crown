@@ -312,3 +312,73 @@ if sys.argv[-1]=='towers':
     for k in range(5):
         for f in range(5):tower(f*96+48,-(k*96+73)/sy,f+1,k)
     finish()
+
+def kingdom():
+    """Four districts surrounding the royal road in the kingdom menu."""
+    camera(420, 268, 'kingdom')
+    box(210, -180, -5, 460, 420, 5, '53623c')
+    for j in range(72):
+        y = 4*j
+        for i in range(55):
+            x = i*8+j%2*4
+            if abs(x-210) < 23 or abs(y-137) < 14 or (x-210)**2+(y-137)**2 < 34**2:
+                box(x, -y/sy, 0, 7.7, 4.9, U(.5,1.5), pick(stone))
+    for i in range(880):
+        x, y = U(-8,428), U(-20,278)
+        if abs(x-210)<34 or abs(y-137)<17:continue
+        if x<36 or x>384 or y<12 or (abs(x-210)<57 and y>150):
+            s=U(.6,1.3)
+            for j in range(5):
+                cyl(x,-y/sy,j*8*s,(14-2*j)*s,20*s,pick(['223c35','214434','3d6035']),9,.2,.35)
+        else:
+            cyl(x,-y/sy,0,U(1,4),U(1,4),pick(stone+['4c7135']),6,.2,.4)
+    # Mine entrance, timber shoring and ore tracks
+    y=-65/sy
+    for i in range(65):
+        x=U(48,164)
+        cyl(x,y+U(-15,52),0,U(10,24),U(19,56),pick(stone[:3]),6,7,.35)
+    box(106,y-32,0,38,15,32,'17131a')
+    for x in (85,127):
+        box(x,y-40,0,7,8,34,wood)
+        torch(x,y-47,15,4300)
+    box(106,y-40,32,58,9,7,trim)
+    for j in range(9):box(106,y-42-j*6,1,29,3,2,wood)
+    for x in (99,113):box(x,y-65,3,2,52,2,metal)
+    # Twin forge stacks and furnace
+    x,y=310,-75/sy
+    house(x,y,1.95)
+    for u in (x-42,x+42):
+        cyl(u,y,0,15,79,'744033',8,9)
+        for z in (22,45,73):cyl(u,y,z,15-z*.07,4,metal,8)
+        cyl(u,y,79,7,1,fire)
+    box(x,y-41,1,28,9,19,metal)
+    box(x,y-46,1,19,2,15,fire)
+    light('POINT',(x,y-54,13),(1,.21,.04),9500,6)
+    # Academy, gold trim and blue spires
+    for x,h in [(66,44),(137,49),(101,74)]:
+        y=-216/sy
+        cyl(x,y,0,20,h,'c6b18b',12)
+        for z in (0,h-8,h):cyl(x,y,z,22,4,trim,12)
+        for dx in (-8,8):box(x+dx,y-18,h-24,4,4,12,'78deff+')
+        cyl(x,y,h+4,25,42,'28467b',12,1)
+        cyl(x,y,h+46,2,7,gold)
+    # Drill yard and barracks
+    for x in (282,336):house(x,-209/sy,1.57)
+    for x in (259,364):
+        cyl(x,-236/sy,0,2,67,trim)
+        box(x+11,-236/sy,38,22,2,29,'ae3023')
+        box(x+11,-236/sy-2,46,4,1,14,gold)
+    for x in (178,242):
+        for y in (45,111,165,230):torch(x,-y/sy,12,7500)
+    y=-137/sy
+    cyl(210,y,1,22,6,stone[1],16)
+    cyl(210,y,7,17,3,'407697',16)
+    cyl(210,y,10,6,29,stone[3])
+    for j in range(8):
+        a=j*pi/4
+        cyl(210+7*cos(a),y+7*sin(a),39,3,14,gold,6,.1)
+    torch(210,y,41,6000)
+    finish()
+
+if sys.argv[-1]=='kingdom':
+    kingdom()

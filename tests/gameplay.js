@@ -1,6 +1,7 @@
 (() => {
   const result = parent.document.getElementById("result");
   const saveKeys = [
+    kingdomKey,
     "htc-best",
     "htc-banner",
     "htc-hero",
@@ -11,6 +12,8 @@
   ];
   const saves = saveKeys.map((key) => localStorage.getItem(key));
   try {
+    kingdom = newKingdom();
+    hero = undefined;
     difficulty = 0;
     field = maps[0];
     for (const m of maps) {
@@ -492,6 +495,75 @@
     openMaps();
     check($("world").querySelectorAll("button").length === 10, "atlas");
     $("closeMaps").click();
+
+    kingdom = newKingdom();
+    $("kingdomButton").click();
+    $("construct").click();
+    $("construct").click();
+    check(
+      kingdom.levels.mine === 1 && kingdom.stone === 0 && kingdom.iron === 0,
+      "one affordable mine",
+    );
+    $("leaveTown").click();
+    check(
+      creditStars() === 30 && creditStars() === 0,
+      "credit old records once",
+    );
+    const { stone, iron } = kingdom;
+    wave = 5;
+    difficulty = 1;
+    hero = heroes[0];
+    collectResources(hero);
+    check(
+      kingdom.stone === stone + 4 && kingdom.iron === iron + 4,
+      "mine, boss and hard income",
+    );
+    check(trainingFor(hero).xp === 1, "hero xp");
+    $("kingdomButton").click();
+    const beforeForge = stats("arrow", 1).dmg;
+    for (const button of Array.from($("districts").children).slice(1)) {
+      button.click();
+      $("construct").click();
+    }
+    $("leaveTown").click();
+    check(stats("arrow", 1).dmg === beforeForge * 1.04, "forge damage");
+    reset();
+    check(
+      JSON.stringify(kingdom) === JSON.stringify(readKingdom()),
+      "saved kingdom survives restart",
+    );
+    trainingFor(hero).xp = 3;
+    $("start").click();
+    spawn();
+    updateHUD();
+    $("skill").click();
+    check(rally === 6, "hero focus");
+    $("meteor").click();
+    check(cooldown === 17, "academy with relic");
+    $("pause").click();
+    $("kingdomButton").click();
+    check($("construct").disabled, "no construction during wave");
+    $("leaveTown").click();
+    $("resume").click();
+    reset();
+    trainingFor(hero).xp = 8;
+    $("heroPicker").click();
+    $("training").lastChild.click();
+    $("closeHeroes").click();
+    hp = 50;
+    $("start").click();
+    spawn();
+    updateHUD();
+    $("skill").click();
+    check(rally === 5 && hp === 62, "guardian replaces focus");
+    enemies = [];
+    spawned = total;
+    step(0.01);
+    check(hp === 62 + 5 + (banner.repair || 0) + 2 + 2, "barracks repair");
+    $("spoils").click();
+    check($("cards").open && $("kingdom").open, "inspect kingdom from spoils");
+    $("leaveTown").click();
+    $("options").firstChild.click();
     result.textContent = "PASS";
   } catch (error) {
     result.textContent = error.stack;

@@ -5,9 +5,24 @@ Original mobile-first medieval tower-defense game. Build a fortress, survive ene
 ## Private playtest (v0.1)
 [Open the private Sites playtest](https://hold-the-crown-siege.dancingtune32.chatgpt.site) (ChatGPT sign-in may be required).
 
-## Play v1.0
+## Play v1.1
 [Public GitHub Pages playtest](https://tbsolli.github.io/hold-the-crown/)
 
+### Kingdom
+Open **Menu → Kingdom** or tap the resource payout on the wave reward screen. Select a district in the village and use the build button between waves. Buildings persist across runs, maps and difficulty changes. They have three levels costing 6/2, 20/7 and 42/14 stone/iron. You start with 6 stone and 2 iron.
+
+| District | Effect per level |
+| --- | --- |
+| Mine | 1 extra stone per wave cleared |
+| Forge | 4% more tower damage |
+| Academy | 1 second off the next Meteor cooldown |
+| Barracks | 2 extra fortress HP repaired after a clear |
+
+Each clear awards 3 stone and 1, 2 or 3 iron on Normal, Hard or Nightmare. Boss waves add 2 iron. Each campaign star gives 3 stone and 1 iron once, including stars from v1.0. There are no timers. Your kingdom and hero training are saved locally under `htc-kingdom-v1`. Use the same browser and site to keep your progress. Clearing site data will erase it.
+
+The equipped hero earns 1 XP per wave cleared. At 3 and 8 XP, Focus improves Rally or Blizzard by 1 and 2 seconds respectively, or Wildfire to 35% and 40% of current enemy health. Guardian instead repairs 6 or 12 HP when casting. Switch freely in **Menu → Heroes** between waves.
+
+### Tower workshop
 Tap a built tower to pause the action and inspect its current and next models, damage per hit, shots per second and range. Upgrades cost 60, 95, 150 and 235 gold. At level 3 choose one of two permanent paths per tower. Level 5 strengthens it. The range preview compares current (blue) and upgraded (gold) reach. Base DPS is direct single-target damage before enemy modifiers, temporary boosts and secondary effects. Tap Sell twice to recover 75% of the actual build and upgrade spend, rounded down. The starting archer is free.
 
 Open **Top DMG** on the reward screen or **Tower damage** in the menu to see the latest wave. Site numbers match the labels between waves. Sold towers and their in-flight shots retain their own rows. Values are rounded after summing actual health lost, excluding overkill, Meteor and heroes. Restarting clears the report.
@@ -69,7 +84,7 @@ Open Wave intel to check enemy counts, healing, resurrection and siege units. Ev
 Run from the repository root on a fresh local origin to isolate the test record.
 
 ```sh
-node --check dist/art.js && node --check dist/workshop.js && node --check dist/campaign.js && node --check dist/maps.js && node --check dist/combat.js && node --check dist/update.js && node --check dist/banners.js && node --check dist/render.js && node --check tests/gameplay.js
+node --check dist/kingdom.js && node --check dist/art.js && node --check dist/workshop.js && node --check dist/campaign.js && node --check dist/maps.js && node --check dist/combat.js && node --check dist/update.js && node --check dist/banners.js && node --check dist/render.js && node --check tests/gameplay.js
 python3 -m http.server 8001
 ```
 
@@ -90,10 +105,10 @@ This branch uses original Blender models for ten campaign maps, five tower famil
 To rebuild the artwork from the repository root with Blender 4.3 and ImageMagick, run
 
 ```sh
-for scene in 0 1 2 3 4 5 6 7 8 9 towers units; do
+for scene in 0 1 2 3 4 5 6 7 8 9 towers units kingdom; do
   blender -b -t 2 -P tools/dusk.py -- "$scene"
 done
-for name in map0 map1 map2 map3 map4 map5 map6 map7 map8 map9 towers units; do
+for name in map0 map1 map2 map3 map4 map5 map6 map7 map8 map9 towers units kingdom; do
   convert "dist/dusk/$name.png" -quality 88 "dist/dusk/$name.webp"
 done
 ```
