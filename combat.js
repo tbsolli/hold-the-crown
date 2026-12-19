@@ -320,7 +320,7 @@ $("start").onclick = () => {
     spawned = 0;
     total = waveSize(wave);
     spawnTimer = 0.15;
-    tone(230, 0.22, 0.05);
+    cue("horn");
     $("toast").classList.remove("show");
     if (wave % 5 === 0) toast("Interrupt " + ruler()[0] + " with Meteor!");
     updateHUD();
@@ -365,7 +365,7 @@ for (const button of towerButtons) {
     burst(s.x, s.y, t.color, 20, 55);
     ring(s.x, s.y, t.color, 35);
     toast(t.name + " built!");
-    tone(660, 0.13, 0.07);
+    cue("build");
     updateHUD();
   };
 }
@@ -480,11 +480,11 @@ function damage(e, dmg, color, log) {
     burst(e.x, e.y, "#e9bb67", 12, 85);
     burst(e.x, e.y, "#bd8e72", 7, 55);
     if (combo >= 5 && combo % 5 === 0) {
-      gold += 5;
-      float(clamp(e.x, 90, 330), e.y - 24, combo + "× COMBO +5G", "#fff0a3");
+      gold += 3;
+      float(clamp(e.x, 90, 330), e.y - 24, combo + "× COMBO +3G", "#fff0a3");
       shake = Math.max(shake, 4);
-      tone(760, 0.13, 0.065);
-    } else if (reward) cue("coin");
+      cue("coin", e.x);
+    }
   }
 }
 
@@ -499,6 +499,8 @@ function ruler() {
   return kings[maps.indexOf(field) % 3];
 }
 const units = {
+  sapper: { hp: 32, v: 36, gold: 2, hit: 13, model: "runner" },
+  ironclad: { hp: 76, v: 24, gold: 3, hit: 12, model: "guard" },
   healer: { hp: 32, v: 26, gold: 5, hit: 5, model: "raider" },
   necro: { hp: 48, v: 22, gold: 7, hit: 8, model: "guard" },
   siege: { hp: 116, v: 17, gold: 9, hit: 22, model: "brute" },
@@ -509,12 +511,13 @@ const units = {
   runner: { hp: 16, v: 53, gold: 2, hit: 4 },
   brute: { hp: 68, v: 22, gold: 4, hit: 12 },
   swarm: { hp: 12, v: 39, gold: 1, hit: 3 },
-  boss: { hp: 600, v: 19, gold: 60, hit: 35 },
+  boss: { hp: 600, v: 19, gold: 40, hit: 45 },
 };
 const waveSize = (level) => Math.min(150, 26 + level * 8);
-function enemyKind(wave, spawned, total) {
+function enemyKind(wave, spawned, total, plan = assaultFor(wave)) {
   const boss = wave % 5 === 0 && spawned === Math.floor(total / 3);
   if (boss) return "boss";
+  if (inAssault(plan, spawned)) return assaultKind(plan, spawned);
   if (wave >= 3 && spawned % 23 === 12) return "healer";
   if (wave >= 4 && spawned % 29 === 16) return "necro";
   if (wave >= 5 && spawned % 31 === 22) return "siege";
@@ -533,6 +536,8 @@ function enemyKind(wave, spawned, total) {
               : "raider";
 }
 const intel = {
+  sapper: "Sapper · Sprints unless chilled. Deals 13 gate damage.",
+  ironclad: "Ironclad · Resists 60% of Archer damage.",
   healer: "Healer · Restores nearby allies every 3s.",
   necro: "Necromancer · Revives up to two fallen troops.",
   siege: "Siege ram · Deals 22 damage at the gate.",
@@ -547,6 +552,14 @@ const intel = {
 $("planning").onclick = () => {
   const list = $("scouts");
   list.replaceChildren();
+  const plan = assaultFor(wave);
+  if (plan) {
+    const row = document.createElement("div");
+    row.style.color = plan.color;
+    row.textContent =
+      plan.name + " · " + laneName(plan) + " · Mid-wave. " + plan.tip;
+    list.append(row);
+  }
   $("intelTitle").textContent =
     field.name + " · " + modes[difficulty] + " · Wave " + wave;
   const count = waveSize(wave),
@@ -557,6 +570,8 @@ $("planning").onclick = () => {
   }
   for (const kind of [
     "boss",
+    "sapper",
+    "ironclad",
     "bat",
     "wyvern",
     "healer",
@@ -619,6 +634,7 @@ function support(e, dt) {
       root: 0,
       slow: 0,
       fire: null,
+      poison: null,
       flash: 0,
     });
     revivals++;
@@ -639,18 +655,17 @@ function airForecast(level) {
     .join(" + ");
 }
 function spawn() {
-  const kind = enemyKind(wave, spawned, total);
-  const lane = kind === "boss" ? 1 : spawned % field.lanes.length;
+  const plan = assaultFor(wave);
+  const kind = enemyKind(wave, spawned, total, plan);
+  const lane = inAssault(plan, spawned)
+    ? plan.lane
+    : kind === "boss"
+      ? 1
+      : spawned % field.lanes.length;
+  if (plan && spawned === plan.start) cue("horn", laneX(field.lanes[lane], 48));
   const unit = units[kind],
     health = Math.round(
-      unit.hp *
-        field.strength *
-        (1 + (factors[difficulty] - 1) * Math.min(1, 0.48 + 0.17 * wave)) *
-        (1 + 0.115 * clamp(wave - 2, 0, 3)) *
-        (1 +
-          0.12 * wave +
-          0.025 * wave ** 2 +
-          0.1 * Math.max(0, wave - 5) ** 2),
+      unit.hp * wavePressure(wave) * (kind === "boss" ? 1.1 : 1),
     ),
     off = rnd(-17, 17);
   enemies.push({
@@ -660,7 +675,7 @@ function spawn() {
     y: 48,
     hp: health,
     max: health,
-    v: unit.v + wave,
+    v: (unit.v + wave) * (1 + 0.014 * clamp(wave - 1, 0, 5)),
     slow: 0,
     flash: 0,
     lane,
@@ -678,7 +693,7 @@ function charging(e, dt) {
   if (!e.attacked && e.y >= 200) {
     e.attacked = true;
     e.windup = 4;
-    tone(140, 0.6, 0.09);
+    cue("boss");
   }
   if (e.windup > 0) {
     e.windup -= dt;
@@ -774,7 +789,12 @@ function end() {
   updateHUD();
 }
 function impact(e, p) {
-  const armor = e.kind === "guard" && e.slow <= 0 ? 0.5 : 1;
+  const armor =
+    e.kind === "ironclad" && p.type === "arrow"
+      ? 0.4
+      : e.kind === "guard" && e.slow <= 0
+        ? 0.5
+        : 1;
   damage(
     e,
     armor *
@@ -834,7 +854,6 @@ function chainLightning(tower, first, dmg, color, limit) {
     if (limit === 1) {
       ring(target.x, target.y, "#ffe5ff", 37);
       burst(target.x, target.y, color, 14, 95);
-      tone(114, 0.23, 0.05, "triangle");
     }
     damage(target, dmg, color, tower.log);
     dmg *= 0.8;
@@ -850,7 +869,7 @@ function chainLightning(tower, first, dmg, color, limit) {
       }
     }
   }
-  cue("storm");
+  cue("storm", first.x);
 }
 function step(dt) {
   clock += dt;
@@ -863,11 +882,21 @@ function step(dt) {
     spawnTimer -= dt;
     if (spawned < total && spawnTimer <= 0) {
       spawn();
-      spawnTimer = Math.max(0.145, 0.37 - wave * 0.019);
+      spawnTimer = interval(wave, spawned, assaultFor(wave));
     }
   }
   for (const e of enemies) {
     if (e.dead) continue;
+    if (e.poison) {
+      const f = e.poison;
+      f.timer -= dt;
+      if (f.timer <= 0) {
+        damage(e, f.dmg, f.color, f.log);
+        f.timer += 0.35;
+        if (!--f.ticks) e.poison = null;
+        if (e.dead) continue;
+      }
+    }
     if (e.fire) {
       const f = e.fire;
       f.timer -= dt;
@@ -887,7 +916,8 @@ function step(dt) {
     }
     if (e.root > 0) continue;
     if (e.kind === "healer" || e.kind === "necro") support(e, dt);
-    e.y += e.v * dt * (e.slow > 0 ? 0.48 : 1);
+    const sprint = e.kind === "sapper" && e.y >= 255 && e.slow <= 0 ? 1.7 : 1;
+    e.y += e.v * dt * sprint * (e.slow > 0 ? 0.48 : 1);
     const route = field.lanes[e.lane];
     const progress = clamp((e.y - 48) / 397, 0, 1);
     const center = e.air
@@ -895,7 +925,7 @@ function step(dt) {
       : laneX(route, e.y);
     const desired =
       center + e.off * (1 - progress) + Math.sin(e.y / 33 + e.phase) * 5;
-    const stride = e.v * dt * 2.5;
+    const stride = e.v * dt * sprint * 2.5;
     e.x += clamp(desired - e.x, -stride, stride);
     if (e.y > 475) {
       e.dead = true;
@@ -904,7 +934,7 @@ function step(dt) {
       shake = 8;
       burst(e.x, 490, "#f26f53", 16, 85);
       float(e.x, 480, "−" + units[e.kind].hit, "#ff8872");
-      tone(100, 0.18, 0.06);
+      cue("gate", e.x);
       if (hp <= 0) {
         end();
         return;
@@ -929,14 +959,16 @@ function step(dt) {
       }
     }
     if (target) {
+      const rune = chargeRune(s);
       s.cd = power.delay;
       s.angle = Math.atan2(target.y - s.y, target.x - s.x);
       s.kick = 1;
       const dmg =
         power.dmg * (s.type === "ballista" && target.air ? power.air : 1);
-      if (s.type === "storm")
+      if (s.type === "storm") {
         chainLightning(s, target, dmg, t.color, power.chain);
-      else if (s.type === "frost") {
+        triggerRune(rune, target, power.dmg, s.log);
+      } else if (s.type === "frost") {
         if (power.root && target.kind !== "boss") target.root = power.root;
         target.slow = Math.max(target.slow, power.slow);
         if (power.chill)
@@ -946,9 +978,10 @@ function step(dt) {
               Math.hypot(e.x - target.x, e.y - target.y) <= power.chill
             )
               e.slow = Math.max(e.slow, power.slow);
-        cue("frost");
+        cue("frost", target.x);
         effect("frost", target.x, target.y, power.chill || 23, t.color, 0.38);
         damage(target, dmg, t.color, s.log);
+        triggerRune(rune, target, power.dmg, s.log);
         ring(target.x, target.y, t.color, power.chill || 23);
         bullets.push({
           x: s.x,
@@ -963,6 +996,7 @@ function step(dt) {
       } else {
         bullets.push({
           log: s.log,
+          rune,
           radius: power.radius,
           burn: power.burn,
           pierce: power.pierce,
@@ -1016,12 +1050,13 @@ function step(dt) {
                 dmg: p.dmg * p.burn,
               };
           }
-        cue("cannon");
+        cue("cannon", p.x);
       } else {
         impact(p.target, p);
         if (p.pierce) pierce(p);
-        cue(p.type);
+        cue(p.type, p.x);
       }
+      triggerRune(p.rune, p.target, p.base, p.log);
     } else {
       p.x += (dx / d) * p.v * dt;
       p.y += (dy / d) * p.v * dt;
@@ -1073,6 +1108,6 @@ function step(dt) {
     updateHUD();
     ring(210, 480, "#ffda83", 90);
     burst(210, 480, "#ffe3a2", 42, 120);
-    tone(620, 0.3, 0.06);
+    cue("win");
   }
 }

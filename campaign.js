@@ -160,7 +160,7 @@ $("skill").onclick = () => {
   const talent = trainingFor(hero);
   if (talent.ward) hp = Math.min(100, hp + 6 * rankOf(talent));
   ring(210, 420, hero.color, 130);
-  tone(520, 0.35, 0.065);
+  cue("hero");
   toast(hero.name + " · " + hero.skill);
   updateHUD();
 };
