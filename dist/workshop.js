@@ -71,7 +71,7 @@ function stats(type, level, path = 0) {
       [0, 1, 1.65, 2.25, 3.05, 4.1, 5.15, 6.25, 7.45][level],
     delay:
       t.rate /
-      (trained(1, 3) ? 1.08 : 1) /
+      (trained(1, 3) ? 1.06 : 1) /
       (loot.has("crest") ? 1.09 : 1) /
       speed /
       (type === "arrow" ? banner.speed || 1 : 1) /
@@ -79,7 +79,7 @@ function stats(type, level, path = 0) {
       Math.pow(1.08, level - 1),
     range:
       t.range +
-      (trained(1, 1) ? 8 : 0) +
+      (trained(1, 1) ? 6 : 0) +
       (loot.has("lens") ? 14 : 0) +
       level * 6 +
       (type === "arrow" && relic(6) ? 8 : 0) +
@@ -125,7 +125,9 @@ function beginTally() {
       return s.log;
     });
 }
+let lastDefense;
 function finishTally() {
+  lastDefense = { ...defense, blocked: blocks };
   reportDuration = Math.max(0.01, clock - waveStart);
   reportWave = wave;
   for (const t of waveTowers) t.previous = t.dmg;
@@ -154,8 +156,19 @@ function label(t) {
   );
 }
 function showReport() {
-  $("reportTitle").textContent = "Wave " + reportWave + " · Tower damage";
+  renderReport(false);
+  $("report").showModal();
+}
+$("towerTab").onclick = () => renderReport(false);
+$("defenseTab").onclick = () => renderReport(true);
+function renderReport(isDefense) {
+  $("reportTitle").textContent = "Wave " + reportWave + " · Battle report";
+  $("towerTab").setAttribute("aria-pressed", !isDefense);
+  $("defenseTab").setAttribute("aria-pressed", isDefense);
   $("ranking").replaceChildren();
+  $("ranking").scrollTop = 0;
+  if (isDefense) return showDefense(lastDefense);
+  $("reportTip").textContent = "Tower damage only. Overkill excluded.";
   const sum = lastReport.reduce((n, t) => n + t.dmg, 0);
   $("reportTime").textContent =
     reportDuration.toFixed(1) +
@@ -194,7 +207,63 @@ function showReport() {
     $("ranking").append(row);
   }
   if (!lastReport.length) $("ranking").textContent = "No towers this wave.";
-  $("report").showModal();
+}
+function showDefense(d) {
+  const loss = d.lanes.reduce((sum, l) => sum + l.lost, d.spells);
+  $("reportTime").textContent = loss
+    ? loss + "% fortress HP lost before repairs"
+    : "Flawless · No fortress damage";
+  function lineItem(title, value, description, color, width) {
+    const row = document.createElement("div");
+    const amount = document.createElement("b");
+    const detail = document.createElement("small");
+    row.textContent = title;
+    amount.textContent = value;
+    detail.textContent = description;
+    row.style.setProperty("--ink", color);
+    row.style.setProperty("--fill", width + "%");
+    row.append(amount, detail);
+    $("ranking").append(row);
+  }
+  lineItem(
+    "Soldiers · Lane " + (d.lane + 1),
+    Math.round(d.damage).toLocaleString("en") + " DMG",
+    d.blocked + " blocked · " + d.kills + " kills · " + d.falls + " fallen",
+    "#81efca",
+    100,
+  );
+  const threats = {};
+  d.lanes.forEach((lane, i) => {
+    const kinds = Object.keys(lane.threats).sort(
+      (a, b) => lane.threats[b] - lane.threats[a],
+    );
+    for (const k of kinds) threats[k] = (threats[k] || 0) + lane.threats[k];
+    const main = kinds[0];
+    const name =
+      main === "boss" ? ruler()[0] : main && intel[main].split(" · ")[0];
+    lineItem(
+      "Lane " + (i + 1),
+      lane.lost ? "−" + lane.lost + "%" : "Held",
+      main ? lane.hits + " through · Top threat · " + name : "No breaches",
+      lane.lost ? "#ff9985" : "#81efca",
+      (100 * lane.lost) / (loss || 1),
+    );
+  });
+  if (d.spells)
+    lineItem(
+      "Boss ability",
+      "−" + d.spells + "%",
+      "Damage dealt away from the gate",
+      "#e1b2ff",
+      (100 * d.spells) / loss,
+    );
+  const worst = Object.keys(threats).sort((a, b) => threats[b] - threats[a])[0];
+  $("reportTip").textContent =
+    d.spells || worst === "boss"
+      ? "Use Meteor during the boss countdown to interrupt it."
+      : worst
+        ? intel[worst]
+        : "Archers deal 25% extra damage to enemies held by soldiers.";
 }
 for (const id of ["summary", "history", "finalStats"])
   $(id).onclick = showReport;

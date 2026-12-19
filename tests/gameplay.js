@@ -155,6 +155,21 @@
     hp = 30;
     step(0.05);
     check(ended, "breach");
+    $("finalStats").click();
+    $("defenseTab").click();
+    check(
+      lastDefense.spells === 20 &&
+        lastDefense.lanes[king.lane].lost === 30 &&
+        $("reportTime").textContent.includes("50%") &&
+        $("ranking").textContent.includes("Boss ability"),
+      "boss ability separate from capped gate loss",
+    );
+    $("towerTab").click();
+    check(
+      $("ranking").children.length === lastReport.length,
+      "tower ranking restored",
+    );
+    $("return").click();
     $("restart").click();
     check(
       wave === 1 &&
@@ -343,6 +358,12 @@
     Object.assign(siegeUnit, { kind: "ironclad", hp: 1000 });
     impact(siegeUnit, { type: "arrow", dmg: 100, color: "#ffffff" });
     check(siegeUnit.hp === 960, "iron armor");
+    for (let i = 0; i < 3; i++)
+      impact(siegeUnit, { type: "arrow", dmg: 100, color: "#fff" });
+    check(
+      siegeUnit.hp === 780 && siegeUnit.arrowHits === 3,
+      "fourth arrow hits exposed ironclad",
+    );
     Object.assign(siegeUnit, { kind: "sapper", v: 100, y: 260 });
     step(0.05);
     check(siegeUnit.y === 268.5, "sprint");
@@ -930,13 +951,20 @@
         "guard intercepts",
       );
       impact(foe, shot);
-      check(foe.hp === 834, "blocked knight loses armor");
+      check(
+        foe.hp === 809,
+        "blocked knight loses armor and takes bonus arrow damage",
+      );
+      guard.cool = 0;
+      step(0.05);
+      check(defense.damage > 0 && defense.kills === 0, "guard damage recorded");
       guard.hp = 0.05;
       step(0.05);
       check(
         !foe.blocker && guard.returning > 0 && foe.y > guard.y - 10,
         "release on guard death",
       );
+      check(defense.falls === 1, "guard falls recorded");
       guard.returning = 0.02;
       foe.air = true;
       step(0.05);
