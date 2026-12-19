@@ -62,7 +62,7 @@ function showBanners() {
       } catch {}
       $("banners").close();
       updateHUD();
-      tone(720, 0.16);
+      cue("build");
     };
     $("standards").append(button);
   }

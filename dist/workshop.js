@@ -1,8 +1,8 @@
 "use strict";
-const costs = [0, 60, 95, 150, 235];
+const costs = [0, 60, 95, 150, 235, 275, 360];
 const paths = {
   arrow: [
-    ["Rapid Fire", "60% faster volleys. At L5, double speed."],
+    ["Rapid Fire", "40% faster volleys. 70% faster at L5."],
     ["Sniper", "Double damage, +60 range, slower shots. Triple damage at L5."],
   ],
   cannon: [
@@ -24,7 +24,7 @@ const paths = {
 };
 function stats(type, level, path = 0) {
   const t = types[type],
-    max = level === 5;
+    max = level >= 5;
   const a = path === 1,
     b = path === 2;
   const sniper = type === "arrow" && b,
@@ -38,20 +38,20 @@ function stats(type, level, path = 0) {
         ? 3.5
         : 2.5
       : 1;
-  const speed = sniper ? 0.7 : type === "arrow" && a ? (max ? 2 : 1.6) : 1;
+  const speed = sniper ? 0.7 : type === "arrow" && a ? (max ? 1.7 : 1.4) : 1;
   return {
     dmg:
       t.dmg *
       (1 + 0.04 * kingdom.levels.forge) *
       multiplier *
       (type === "frost" ? 1 : 1 + 0.25 * (perks[type] || 0)) *
-      [0, 1, 1.65, 2.35, 3.25, 4.5][level],
+      [0, 1, 1.65, 2.25, 3.05, 4.1, 5.15, 6.25][level],
     delay:
       t.rate /
       speed /
       (type === "arrow" ? banner.speed || 1 : 1) /
       (1 + 0.12 * (perks.haste || 0)) /
-      Math.pow(1.09, level - 1),
+      Math.pow(1.08, level - 1),
     range:
       t.range +
       level * 6 +
@@ -71,6 +71,7 @@ let waveTowers = [],
   lastReport = [],
   reportWave = 0;
 function registerTower(s, spent) {
+  s.rune = s.charge = 0;
   s.spent = spent;
   s.path = 0;
   s.log = {
@@ -109,7 +110,11 @@ function label(t) {
     "#" +
     t.site +
     " " +
-    (t.path ? paths[t.type][t.path - 1][0] : types[t.type].name)
+    (t.rune
+      ? runes[t.type][t.rune - 1][0]
+      : t.path
+        ? paths[t.type][t.path - 1][0]
+        : types[t.type].name)
   );
 }
 function showReport() {
@@ -135,32 +140,40 @@ for (const id of ["summary", "history", "finalStats"])
   $(id).onclick = showReport;
 $("return").onclick = () => $("report").close();
 
-function inspectTower(s, choice = s.path || 0) {
+function inspectTower(s, choice = s.level >= 5 ? s.rune : s.path || 0) {
   const workshop = $("workshop");
-  const picking = s.level === 2;
-  const options = paths[s.type];
+  const attuning = s.level >= 5;
+  const picking = s.level === 2 || s.level === 5;
+  const options = (attuning ? runes : paths)[s.type];
+  const path = attuning ? s.path : choice;
   const needsChoice = picking && !choice;
   $("branches").replaceChildren();
   if (picking)
     options.forEach(([name], i) => {
       const btn = document.createElement("button");
       btn.textContent = name;
+      if (attuning) btn.style.color = options[i][2];
       btn.setAttribute("aria-pressed", choice === i + 1);
       btn.onclick = () => inspectTower(s, i + 1);
       $("branches").append(btn);
     });
-  $("milestones").textContent = choice
-    ? options[choice - 1][1]
-    : picking
-      ? "Choose a permanent path to see its stats."
-      : "Level 3 · " + options.map((o) => o[0]).join(" or ");
+  $("milestones").textContent = attuning
+    ? choice
+      ? (s.level === 5 ? "Every 3rd shot · " : "Every 2nd at L7 · ") +
+        options[choice - 1][1]
+      : "Choose a rune to add to " + paths[s.type][s.path - 1][0] + "."
+    : choice
+      ? options[choice - 1][1]
+      : picking
+        ? "Choose a permanent path to see its stats."
+        : "Level 3 · " + options.map((o) => o[0]).join(" or ");
 
   const type = s.type,
     t = types[type],
     level = s.level;
   const now = stats(type, level, s.path),
     cost = costs[level],
-    next = cost && !needsChoice ? stats(type, level + 1, choice) : null;
+    next = cost && !needsChoice ? stats(type, level + 1, path) : null;
   const preview = $("coverage");
   const ctx = preview.getContext("2d");
   ctx.drawImage(C, 0, 0, W, H);
@@ -193,8 +206,12 @@ function inspectTower(s, choice = s.path || 0) {
     Math.round(active ? s.log.dmg : s.log.previous) +
     " DMG · Total " +
     Math.round(s.log.total);
-  $("models").replaceChildren(portrait(type, level, s.path));
-  if (next) $("models").append("→", portrait(type, level + 1, choice));
+  $("models").replaceChildren(portrait(type, level, s.path, s.rune));
+  if (next)
+    $("models").append(
+      "→",
+      portrait(type, level + 1, path, attuning ? choice : 0),
+    );
   $("attributes").replaceChildren();
   const attributes = [
     ["Base DPS", (a) => a.dmg / a.delay],
@@ -221,7 +238,9 @@ function inspectTower(s, choice = s.path || 0) {
     sell = $("sell");
   buy.disabled = needsChoice || !cost || gold < cost;
   buy.textContent = needsChoice
-    ? "Choose path · 95 gold"
+    ? attuning
+      ? "Choose rune · 275 gold"
+      : "Choose path · 95 gold"
     : !cost
       ? "Max level"
       : gold < cost
@@ -232,14 +251,15 @@ function inspectTower(s, choice = s.path || 0) {
     gold -= cost;
     s.spent += cost;
     s.log.level = ++s.level;
-    s.path = s.log.path = choice;
+    if (attuning) s.rune = s.log.rune = choice;
+    else s.path = s.log.path = choice;
     s.cd = 0;
     $("workshop").close();
     ring(s.x, s.y, t.color, 54);
     effect("upgrade", s.x, s.y, 34, t.color, 0.84);
     burst(s.x, s.y, t.color, 32, 105);
     float(s.x, s.y - 40, "LEVEL " + s.level, "#ffe68d");
-    cue(s.level === 3 || s.level === 5 ? "evolve" : "upgrade");
+    cue(s.level === 3 || s.level >= 5 ? "evolve" : "upgrade");
     toast((choice ? options[choice - 1][0] : t.name) + " · Level " + s.level);
     updateHUD();
   };
@@ -257,6 +277,8 @@ function inspectTower(s, choice = s.path || 0) {
     Object.assign(s, {
       type: null,
       path: 0,
+      rune: 0,
+      charge: 0,
       level: 0,
       spent: 0,
       log: null,

@@ -81,6 +81,14 @@
 - [x] Check that a seeded 150-enemy encounter has the same outcome in both modes
 - [ ] Measure performance and check sound on physical iPhones
 
+## v1.2 — Siege and survival
+- [x] Preview mid-wave lane attacks on all ten maps with counters in Wave intel
+- [x] Add Ironclads, Sappers, air raids and ram escorts
+- [x] Compare seeded builds and tune enemy pressure, boss damage, upgrades and gold
+- [x] Extend all five towers to level 7 with ten selectable runes
+- [x] Replace oscillator cues with layered impact samples, magic and horns
+- [ ] Check rune choices, late-wave pacing and audio on physical phones
+
 ## Later — Campaign variety
 - [ ] More enemy archetypes and map-specific challenges
 

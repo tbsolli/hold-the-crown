@@ -1,0 +1,88 @@
+// Execute in a disposable browser context. Each run resets campaign and economy.
+({ strategy, mapIndex, mode, seed, maxWave }) => {
+  let state = seed;
+  Math.random = () => (state = (state * 16807) % 2147483647) / 2147483647;
+  const full = mode > 0 || strategy === "veteran";
+  const passive = strategy === "archers" || strategy === "idle";
+  const archers = strategy === "archers";
+  field = maps[mapIndex];
+  difficulty = mode;
+  for (const [i, m] of maps.entries()) {
+    m.best = full || i < mapIndex ? 5 : 0;
+    m.records = [m.best, 0, 0];
+    m.stars = m.best ? 1 : 0;
+  }
+  kingdom = newKingdom();
+  if (full) {
+    for (const k in kingdom.levels) kingdom.levels[k] = 3;
+    for (const h of kingdom.training) h.xp = 8;
+  }
+  hero = full || mapIndex ? heroes[0] : undefined;
+  banner = full || mapIndex ? banners[1] : banners[0];
+  best = mapIndex || full ? 5 : 0;
+  reset();
+  reduced = true;
+  const result = [];
+  for (let level = 1; level <= maxWave; level++) {
+    for (const [k, type] of [
+      [4, "storm"],
+      [5, "arrow"],
+      [2, "cannon"],
+      [3, "storm"],
+      [0, "ballista"],
+      [1, "frost"],
+    ]) {
+      const s = slots[k],
+        t = archers ? "arrow" : type,
+        cost = types[t].cost;
+      if (s.type || gold < cost) continue;
+      gold -= cost;
+      s.type = t;
+      s.level = 1;
+      s.cd = 0.1;
+      registerTower(s, cost);
+    }
+    for (const i of [6, 4, 3, 2, 5, 0, 1]) {
+      const s = slots[i];
+      while (
+        s.type &&
+        (s.level < 5 || strategy === "runes") &&
+        costs[s.level] &&
+        gold >= costs[s.level]
+      ) {
+        gold -= costs[s.level];
+        s.spent += costs[s.level];
+        s.level++;
+        s.log.level = s.level;
+        if (s.level >= 3) s.path = s.log.path = 1;
+        if (s.level >= 6) s.rune = s.log.rune = 1;
+        s.cd = 0;
+      }
+    }
+    $("start").click();
+    let low = hp;
+    for (let tick = 0; tick < 3600 && active; tick++) {
+      step(1 / 30);
+      low = Math.min(low, hp);
+      if (!passive && active && tick % 6 === 0) {
+        if (hero && !spent && enemies.length >= 9) {
+          updateSkill();
+          $("skill").click();
+        }
+        if (
+          !cooldown &&
+          (enemies.some((e) => e.windup > 0) ||
+            (level % 5 && enemies.length >= 11))
+        ) {
+          updateHUD();
+          $("meteor").click();
+        }
+      }
+    }
+    if (active) throw new Error("Wave timeout");
+    result.push([hp, low, gold]);
+    if (ended) break;
+    $("options").firstChild.click();
+  }
+  return result;
+};

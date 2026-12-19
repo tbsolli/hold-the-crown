@@ -1,134 +1,127 @@
 "use strict";
 
-// No downloaded samples. Limit overlapping sounds even at double speed.
+// Relative gain and minimum real seconds between hits, independent of game speed.
+const mix = {
+  arrow: [0.29, 0.105],
+  ballista: [0.44, 0.15],
+  storm: [0.34, 0.21],
+  cannon: [0.54, 0.23],
+  frost: [0.27, 0.28],
+  coin: [0.22, 0.55],
+  gate: [0.58, 0.24],
+  meteor: [0.9, 0.5],
+  boss: [0.82, 0.7],
+  horn: [0.65, 1],
+  hero: [0.77, 0.4],
+  win: [0.8, 0.6],
+  build: [0.67, 0.09],
+  upgrade: [0.67, 0.14],
+  evolve: [0.74, 0.25],
+};
 let sound = false,
   audio = null,
   bus,
-  noise;
+  inputBus,
+  bank,
+  loadingBank,
+  pendingCue;
 const voices = new Set(),
-  lastCue = new Map();
+  lastCue = new Map(),
+  variant = new Map();
 try {
   sound = localStorage.getItem("htc-sound") === "1";
 } catch {}
-function unlockAudio() {
-  if (!sound) return;
-  try {
-    if (!audio) {
-      audio = new (window.AudioContext || window.webkitAudioContext)();
-      bus = audio.createGain();
-      bus.connect(audio.destination);
-      noise = audio.createBuffer(
-        1,
-        Math.ceil(audio.sampleRate * 0.6),
-        audio.sampleRate,
-      );
-      const samples = noise.getChannelData(0);
-      let n = 981;
-      for (let i = 0; i < samples.length; i++) {
-        n = (n * 16807) % 2147483647;
-        samples[i] = n / 1073741824 - 1;
-      }
-    }
-    if (audio.state !== "running") audio.resume().catch(() => {});
-  } catch {
-    sound = false;
-    updateAudioButton();
-  }
-}
-document.addEventListener("click", unlockAudio, true);
 function updateAudioButton() {
   $("sound").textContent = sound ? "Sound on" : "Sound off";
   $("sound").setAttribute("aria-pressed", sound);
   $("sound").style.borderColor = sound ? "#ffce73" : "";
 }
-function playVoice(freq, duration, volume, shape, end, delay = 0) {
-  if (!sound || !audio || voices.size >= 18) return;
-  const start = audio.currentTime + delay;
-  const gain = audio.createGain();
-  gain.gain.setValueAtTime(0, start);
-  gain.gain.linearRampToValueAtTime(volume, start + 0.005);
-  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-  gain.connect(bus);
-  let src;
-  if (shape === "noise") {
-    src = audio.createBufferSource();
-    src.buffer = noise;
-    const filter = audio.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(freq, start);
-    filter.frequency.exponentialRampToValueAtTime(end, start + duration);
-    src.connect(filter).connect(gain);
-  } else {
-    src = audio.createOscillator();
-    src.type = shape;
-    src.frequency.setValueAtTime(freq, start);
-    src.frequency.exponentialRampToValueAtTime(end, start + duration);
-    src.connect(gain);
+function audioFailed() {
+  loadingBank = null;
+  pendingCue = null;
+  sound = false;
+  updateAudioButton();
+  $("sound").textContent = "Retry sound";
+}
+function unlockAudio() {
+  if (!sound) return;
+  try {
+    if (!audio) {
+      audio = new (window.AudioContext || window.webkitAudioContext)();
+      const limiter = audio.createDynamicsCompressor();
+      limiter.threshold.value = -13;
+      limiter.knee.value = 8;
+      limiter.ratio.value = 5;
+      limiter.attack.value = 0.003;
+      limiter.release.value = 0.17;
+      bus = audio.createGain();
+      limiter.connect(bus).connect(audio.destination);
+      inputBus = limiter;
+    }
+    if (audio.state !== "running") audio.resume().catch(() => {});
+    if (!loadingBank && !bank) {
+      loadingBank = fetch("siege.mp3?v=1200")
+        .then((r) => {
+          if (!r.ok) throw Error(r.status);
+          return r.arrayBuffer();
+        })
+        .then((data) => audio.decodeAudioData(data))
+        .then((decoded) => {
+          bank = decoded;
+          if (pendingCue) cue(...pendingCue);
+          pendingCue = null;
+        })
+        .catch(audioFailed);
+    }
+  } catch {
+    audioFailed();
   }
+}
+document.addEventListener("click", unlockAudio, true);
+function cue(name, x = 210) {
+  if (!sound || !audio) return;
+  if (!bank) {
+    pendingCue = [name, x];
+    return;
+  }
+  const [level, gap] = mix[name];
+  const now = audio.currentTime;
+  if (
+    voices.size >= (level < 0.6 ? 10 : 15) ||
+    now - (lastCue.get(name) ?? -Infinity) < gap
+  )
+    return;
+  lastCue.set(name, now);
+  const n = variant.get(name) ?? 0;
+  variant.set(name, n + 1);
+  const [offset, length] = samples[name][n % samples[name].length];
+  const src = audio.createBufferSource(),
+    gain = audio.createGain();
+  src.buffer = bank;
+  src.playbackRate.value = [1, 0.966, 1.035, 0.988, 1.018][n % 5];
+  gain.gain.value = level;
+  src.connect(gain);
+  const pan = audio.createStereoPanner?.();
+  if (pan) {
+    pan.pan.value = clamp((x - 210) / 490, -0.42, 0.42);
+    gain.connect(pan).connect(inputBus);
+  } else gain.connect(inputBus);
   voices.add(src);
   src.onended = () => {
     voices.delete(src);
     src.disconnect();
     gain.disconnect();
+    pan?.disconnect();
   };
-  src.start(start);
-  src.stop(start + duration);
-}
-function tone(freq, dur = 0.09, vol = 0.035, shape = "triangle") {
-  playVoice(freq, dur, vol, shape, Math.max(40, freq * 0.5));
-}
-const sounds = {
-  arrow: [
-    [1600, 0.07, 0.055, "noise", 500],
-    [530, 0.065, 0.018, "triangle", 190],
-  ],
-  ballista: [
-    [2200, 0.14, 0.08, "noise", 350],
-    [245, 0.16, 0.04, "triangle", 82],
-  ],
-  cannon: [
-    [150, 0.26, 0.12, "sine", 39],
-    [3100, 0.25, 0.16, "noise", 110],
-  ],
-  meteor: [
-    [220, 0.56, 0.17, "sine", 34],
-    [4800, 0.55, 0.25, "noise", 100],
-    [88, 0.34, 0.08, "triangle", 43, 0.09],
-  ],
-  frost: [
-    [1180, 0.25, 0.025, "sine", 1140],
-    [1760, 0.17, 0.018, "sine", 1790, 0.04],
-  ],
-  storm: [
-    [5200, 0.14, 0.09, "noise", 680],
-    [295, 0.13, 0.032, "sawtooth", 85],
-  ],
-  coin: [[1190, 0.075, 0.016, "sine", 1300]],
-  upgrade: [
-    [523, 0.32, 0.05, "triangle", 523],
-    [659, 0.33, 0.045, "triangle", 659, 0.085],
-    [784, 0.42, 0.04, "triangle", 784, 0.17],
-  ],
-  evolve: [
-    [392, 0.36, 0.05, "triangle", 392],
-    [523, 0.34, 0.045, "triangle", 523, 0.075],
-    [659, 0.4, 0.04, "triangle", 659, 0.15],
-    [1046, 0.54, 0.035, "sine", 1046, 0.24],
-  ],
-};
-function cue(name) {
-  if (!sound || !audio) return;
-  const gap = name === "coin" ? 0.11 : 0.06;
-  if (audio.currentTime - (lastCue.get(name) ?? -1) < gap) return;
-  lastCue.set(name, audio.currentTime);
-  for (const layer of sounds[name]) playVoice(...layer);
+  src.start(now, offset, length);
 }
 $("sound").onclick = () => {
   sound = !sound;
   if (sound) {
     unlockAudio();
-    tone(550, 0.1);
-  } else if (audio) {
+    cue("build");
+  } else {
+    pendingCue = null;
     for (const src of voices) src.stop();
     lastCue.clear();
   }
