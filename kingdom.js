@@ -1,0 +1,209 @@
+"use strict";
+
+// Campaign stars earned before this release also count toward the treasury.
+const kingdomKey = "htc-kingdom-v1";
+const buildings = {
+  mine: ["Mine", (n) => "+" + n + " stone per wave"],
+  forge: ["Forge", (n) => "+" + 4 * n + "% tower damage"],
+  academy: ["Academy", (n) => "Meteor cooldown −" + n + "s"],
+  barracks: ["Barracks", (n) => "+" + 2 * n + " fortress repair per wave"],
+};
+const construction = [
+  [6, 2],
+  [20, 7],
+  [42, 14],
+];
+const starCount = () => maps.reduce((sum, m) => sum + m.stars, 0);
+function newKingdom() {
+  return {
+    stone: 6,
+    iron: 2,
+    stars: 0,
+    levels: { mine: 0, forge: 0, academy: 0, barracks: 0 },
+    training: heroes.map(() => ({ xp: 0, ward: false })),
+  };
+}
+let persistent = true;
+function readKingdom() {
+  const data = newKingdom();
+  try {
+    const saved = JSON.parse(localStorage.getItem(kingdomKey));
+    if (!saved) return data;
+    const valid = (n, max = 1000000) =>
+      Number.isSafeInteger(n) && n >= 0 && n <= max;
+    for (const key of ["stone", "iron", "stars"])
+      if (valid(saved[key])) data[key] = saved[key];
+    for (const key in buildings) {
+      const level = saved.levels?.[key];
+      if (valid(level, construction.length)) data.levels[key] = level;
+    }
+    data.training.forEach((entry, i) => {
+      const skill = saved.training?.[i];
+      if (valid(skill?.xp, 8)) entry.xp = skill.xp;
+      entry.ward = skill?.ward === true;
+    });
+  } catch {
+    persistent = false;
+  }
+  return data;
+}
+let kingdom = readKingdom();
+function saveKingdom() {
+  try {
+    localStorage.setItem(kingdomKey, JSON.stringify(kingdom));
+    persistent = true;
+  } catch {
+    persistent = false;
+  }
+  $("storageWarning").hidden = persistent;
+}
+function creditStars() {
+  const count = starCount(),
+    newStars = Math.max(0, count - kingdom.stars);
+  kingdom.stars += newStars;
+  kingdom.stone += newStars * 3;
+  kingdom.iron += newStars;
+  return newStars;
+}
+creditStars();
+saveKingdom();
+
+const trainingFor = (item) => kingdom.training[heroes.indexOf(item)];
+const rankOf = (skill) => (skill.xp >= 8 ? 2 : skill.xp >= 3 ? 1 : 0);
+function mastery(item) {
+  const skill = trainingFor(item);
+  return skill.ward ? 0 : rankOf(skill);
+}
+function collectResources(fighter) {
+  const stars = creditStars();
+  const stone = 3 + kingdom.levels.mine;
+  const iron = 1 + difficulty + (wave % 5 === 0 ? 2 : 0);
+  kingdom.stone += stone;
+  kingdom.iron += iron;
+  const gains = [
+    "+" + (stone + 3 * stars) + " stone",
+    "+" + (iron + stars) + " iron",
+  ];
+  if (fighter) {
+    const skill = trainingFor(fighter);
+    if (skill.xp < 8) {
+      const rank = rankOf(skill);
+      skill.xp++;
+      gains.push(
+        fighter.name + (rankOf(skill) > rank ? " leveled up!" : " +1 XP"),
+      );
+    }
+  }
+  $("spoils").textContent = gains.join(" · ") + " ›";
+  saveKingdom();
+  updateTreasury();
+}
+function updateTreasury() {
+  $("kingdomButton").textContent =
+    "Kingdom · " + kingdom.stone + " stone · " + kingdom.iron + " iron";
+}
+let district = "mine";
+function showTown() {
+  const level = kingdom.levels[district];
+  const [name, effect] = buildings[district];
+  const cost = construction[level];
+  $("resources").textContent =
+    kingdom.stone + " stone   ·   " + kingdom.iron + " iron";
+  for (const button of $("districts").children) {
+    const key = button.dataset.key;
+    const tier = kingdom.levels[key];
+    button.setAttribute("aria-pressed", key === district);
+    button.querySelector("span").textContent =
+      buildings[key][0] + " · " + (tier ? "★".repeat(tier) : "Build");
+  }
+  $("districtName").textContent =
+    name + " · " + (level ? "Level " + level : "Unbuilt");
+  $("districtDetail").textContent = level ? effect(level) : "No bonus yet";
+  $("districtNext").textContent = cost
+    ? "Next · " + effect(level + 1)
+    : "Fully upgraded";
+  const buy = $("construct");
+  buy.disabled =
+    active || !cost || kingdom.stone < cost[0] || kingdom.iron < cost[1];
+  buy.textContent = active
+    ? "Build between waves"
+    : !cost
+      ? "Max level"
+      : (level ? "Upgrade" : "Build") +
+        " · " +
+        cost[0] +
+        " stone · " +
+        cost[1] +
+        " iron";
+  $("income").textContent =
+    "Each clear earns " +
+    (3 + kingdom.levels.mine) +
+    " stone and " +
+    (1 + difficulty) +
+    " iron. Boss waves add 2 iron. Each new star adds 3 stone and 1 iron.";
+}
+for (const key in buildings) {
+  const b = document.createElement("button");
+  b.dataset.key = key;
+  b.append(document.createElement("span"));
+  b.onclick = () => {
+    district = key;
+    showTown();
+  };
+  $("districts").append(b);
+}
+$("construct").onclick = () => {
+  if (active || !$("kingdom").open) return;
+  const cost = construction[kingdom.levels[district]];
+  if (!cost || kingdom.stone < cost[0] || kingdom.iron < cost[1]) return;
+  kingdom.stone -= cost[0];
+  kingdom.iron -= cost[1];
+  kingdom.levels[district]++;
+  saveKingdom();
+  updateTreasury();
+  showTown();
+  tone(480, 0.22);
+  tone(720, 0.32, 0.04);
+};
+$("kingdomButton").onclick = $("spoils").onclick = () => {
+  showTown();
+  $("kingdom").showModal();
+};
+$("leaveTown").onclick = () => $("kingdom").close();
+updateTreasury();
+
+function showTraining() {
+  $("training").replaceChildren();
+  if (!hero) return;
+  const skill = trainingFor(hero),
+    rank = rankOf(skill);
+  const title = document.createElement("strong");
+  title.textContent =
+    hero.name + " · Level " + (rank + 1) + " · " + skill.xp + "/8 XP";
+  const status = document.createElement("small");
+  status.textContent =
+    rank === 2
+      ? "Mastered. Choose a talent between waves."
+      : "Clear waves with " +
+        hero.name +
+        " for +1 XP. Next level at " +
+        (rank ? 8 : 3) +
+        " XP.";
+  $("training").append(title, status);
+  const n = rank || 1;
+  for (const ward of [false, true]) {
+    const b = document.createElement("button");
+    b.textContent = ward
+      ? "Guardian · Repair " + 6 * n + " HP on cast"
+      : "Focus · " + hero.bonus(n);
+    b.disabled = !rank;
+    b.setAttribute("aria-pressed", rank > 0 && skill.ward === ward);
+    b.onclick = () => {
+      if (active || !rank) return;
+      skill.ward = ward;
+      saveKingdom();
+      showTraining();
+    };
+    $("training").append(b);
+  }
+}

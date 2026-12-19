@@ -368,7 +368,7 @@ $("meteor").onclick = () => {
     }
   let x = target.x,
     y = target.y;
-  cooldown = relic(8) ? 18 : 20;
+  cooldown = (relic(8) ? 18 : 20) - kingdom.levels.academy;
   shake = 14;
   ring(x, y, "#ffa34c", 113);
   ring(x, y, "#fff2b0", 85);
@@ -1005,8 +1005,18 @@ function step(dt) {
       localStorage.setItem("htc-best", best);
     } catch (e) {}
     gold += 40 + wave * 8;
-    hp = Math.min(100, hp + 5 + (banner.repair || 0) + (relic(4) ? 2 : 0));
+    hp = Math.min(
+      100,
+      hp +
+        5 +
+        2 * kingdom.levels.barracks +
+        (banner.repair || 0) +
+        (relic(4) ? 2 : 0),
+    );
+    // A newly unlocked hero did not fight in the wave just completed.
+    const fighter = hero;
     $("victory").textContent = recordClear();
+    collectResources(fighter);
     finishTally();
     offer(unlocked);
     wave++;

@@ -42,6 +42,7 @@ function stats(type, level, path = 0) {
   return {
     dmg:
       t.dmg *
+      (1 + 0.04 * kingdom.levels.forge) *
       multiplier *
       (type === "frost" ? 1 : 1 + 0.25 * (perks[type] || 0)) *
       [0, 1, 1.65, 2.35, 3.25, 4.5][level],
