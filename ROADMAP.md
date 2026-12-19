@@ -74,6 +74,13 @@
 - [x] Compare upgrades next to coverage with color-coded changes
 - [x] Compact wave recap and visual reward choices for portrait and landscape
 
+## v1.1.3 — Combat feedback
+- [x] Distinct weapon sounds, cannon arcs, ice and lightning effects
+- [x] Meteor impact and upgrade animation, grouped coin rewards
+- [x] Saved sound and effect settings with system reduced-motion support
+- [x] Check that a seeded 150-enemy encounter has the same outcome in both modes
+- [ ] Measure performance and check sound on physical iPhones
+
 ## Later — Campaign variety
 - [ ] More enemy archetypes and map-specific challenges
 

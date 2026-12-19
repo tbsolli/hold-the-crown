@@ -586,6 +586,51 @@
     check($("cards").open && $("kingdom").open, "inspect kingdom from spoils");
     $("leaveTown").click();
     $("options").firstChild.click();
+
+    // Dense waves must produce the same battle outcome at both effects settings.
+    function stress(low) {
+      reduced = low;
+      seedTest = 31;
+      reset();
+      wave = 20;
+      for (const [i, site] of slots.entries()) {
+        site.type = towerRows[i % 5];
+        site.level = 3;
+        registerTower(site, 200);
+        site.path = 1;
+      }
+      $("start").click();
+      while (spawned < total) spawn();
+      check(enemies.length === 150, "full spawn budget");
+      updateHUD();
+      $("meteor").click();
+      check(
+        effects.some((f) => f.kind === "meteor") === !low,
+        "Meteor respects low FX",
+      );
+      for (let i = 0; i < 90; i++) {
+        step(1 / 30);
+        if (i % 15 === 0) render();
+        check(
+          effects.length <= 18 &&
+            particles.length <= 150 &&
+            rings.length <= 24 &&
+            floats.length <= 18,
+          "effects budget",
+        );
+      }
+      return JSON.stringify([
+        gold,
+        hp,
+        kills,
+        enemies.map((e) => [e.x, e.y, e.hp]),
+        slots.map((s) => s.log.dmg),
+      ]);
+    }
+    check(stress(false) === stress(true), "effects never change combat");
+    applyMotion();
+    reset();
+    check(!effects.length && !particles.length, "clear effects on restart");
     result.textContent = "PASS";
   } catch (error) {
     result.textContent = error.stack;

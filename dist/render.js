@@ -54,7 +54,7 @@ function render() {
   g.clearRect(0, 0, W, H);
   g.save();
   if (!reduced && shake > 0)
-    g.translate(rnd(-shake, shake) * 0.32, rnd(-shake, shake) * 0.32);
+    g.translate((rand() - 0.5) * shake * 0.48, (rand() - 0.5) * shake * 0.48);
   g.drawImage(background, -20, -20, W + 40, H + 40);
   healthBar();
   for (const t of slots) miniature(t, drawSlot);
@@ -76,15 +76,8 @@ function render() {
   for (const p of bullets) {
     if (p.type === "beam") {
       g.globalAlpha = p.life / p.max;
-      if (p.color === types.storm.color) {
-        const mx = (p.x + p.tx) / 2 + 7,
-          my = (p.y + p.ty) / 2 - 6;
-        for (const width of [6, 2]) {
-          const c = width === 6 ? "#b159ed" : "#fff";
-          line(p.x, p.y, mx, my, c, width);
-          line(mx, my, p.tx, p.ty, c, width);
-        }
-      } else line(p.x, p.y, p.tx, p.ty, p.color, 4);
+      if (!reduced && p.color === types.storm.color) bolt(p);
+      else line(p.x, p.y, p.tx, p.ty, p.color, 4);
       g.globalAlpha = 1;
     } else if (p.type === "arrow" || p.type === "ballista") {
       g.save();
@@ -115,36 +108,27 @@ function render() {
         p.color,
       );
       g.restore();
-    } else {
-      line(
-        p.x,
-        p.y,
-        p.x - (p.target.x - p.x) * 0.19,
-        p.y - (p.target.y - p.y) * 0.19,
-        "#ff9046aa",
-        7,
-      );
-      ellipse(p.x, p.y, 5, 5, "#242622");
-      ellipse(p.x - 1, p.y - 1, 2, 2, "#ffbe70");
-    }
+    } else shell(p);
   }
+  drawEffects();
   for (const r of rings) {
     g.globalAlpha = r.life / r.max;
     g.strokeStyle = r.color;
     g.lineWidth = 3;
     g.beginPath();
-    g.arc(r.x, r.y, r.r * (1 - r.life / r.max) + 5, 0, 7);
+    g.arc(r.x, r.y, reduced ? r.r : r.r * (1 - r.life / r.max) + 5, 0, 7);
     g.stroke();
     g.globalAlpha = 1;
   }
-  for (const p of particles) {
-    g.globalAlpha = Math.min(1, p.life * 3);
-    ellipse(p.x, p.y, p.size, p.size, p.color);
-    g.globalAlpha = 1;
-  }
+  if (!reduced)
+    for (const p of particles) {
+      g.globalAlpha = Math.min(1, p.life * 3);
+      line(p.x, p.y, p.x - p.vx * 0.036, p.y - p.vy * 0.036, p.color, p.size);
+      g.globalAlpha = 1;
+    }
   for (const f of floats) {
     g.globalAlpha = Math.min(1, f.life * 2.5);
-    g.font = "bold 15px system-ui";
+    g.font = f.coins ? "bold 12px system-ui" : "bold 15px system-ui";
     g.textAlign = "center";
     g.lineWidth = 3;
     g.strokeStyle = "#253322";
