@@ -34,7 +34,13 @@ const unitRows = [
 const dusk = {};
 function loadDusk() {
   return Promise.all(
-    [...maps.map((_, i) => "map" + i), "towers", "units"].map(async (name) => {
+    [
+      ...maps.map((_, i) => "map" + i),
+      "towers",
+      "units",
+      "orders",
+      "rulers",
+    ].map(async (name) => {
       const img = new Image();
       img.src = "dusk/" + name + ".webp";
       await img.decode();
@@ -105,9 +111,9 @@ function drawSlot(s, icon = false) {
   if (type === "storm" || type === "frost") halo(0, -32, 32, c + "5e");
   if (l >= 5) halo(0, -12, 35, "#ffc14365");
   g.drawImage(
-    dusk.towers,
+    orders[type] ? dusk.orders : dusk.towers,
     (Math.min(l, 5) - 1) * 192,
-    towerRows.indexOf(type) * 192,
+    (orders[type] ? orderRows : towerRows).indexOf(type) * 192,
     192,
     192,
     -48,
@@ -127,6 +133,31 @@ function drawSlot(s, icon = false) {
     halo(x, y - 34, 20, c + "70");
     for (const side of [-1, 1]) {
       const u = x + side * 19;
+      if (s.path === 1) {
+        tile(u - 4, y - 32, 8, 31, 2, "#45342a");
+        for (const dy of [4, 16, 27]) line(u - 4, y - dy, u + 4, y - dy, c, 2);
+        poly(
+          [
+            [u - 7, y - 32],
+            [u, y - 44],
+            [u + 7, y - 32],
+          ],
+          types[type].color,
+        );
+      } else {
+        const tip = u + side * 10;
+        line(u, y - 5, tip, y - 39, ink, 6);
+        line(u, y - 6, tip, y - 39, c, 3);
+        poly(
+          [
+            [tip - 4, y - 38],
+            [tip, y - 48],
+            [tip + 4, y - 38],
+            [tip, y - 32],
+          ],
+          types[type].color,
+        );
+      }
       line(u, y, u, y - 29, "#45342a", 2);
       poly(
         [
@@ -201,15 +232,17 @@ function drawEnemy(e) {
   const y = e.y - (air ? 16 : 0);
   ellipse(e.x + 2, e.y + 4, 12 * s, 5 * s, "#08132788");
   const row = unitRows.indexOf(units[e.kind].model || e.kind);
+  if (e.curse) halo(e.x, y - 8, 23, "#b744ffba");
+  if (e.expires > clock) ellipse(e.x, y - 32, 9, 3, "#ffda78");
   if (e.poison) halo(e.x, y - 8, 25, "#adff39db");
   if (e.fire) halo(e.x, y - 8, 22, "#ff5414d0");
   if (e.root) ellipse(e.x, y, 17, 9, "#91efffac");
   if (e.slow > 0) halo(e.x, y - 10, 22 * s, "#55dfffbd");
   if (e.flash > 0) g.globalCompositeOperation = "lighter";
   g.drawImage(
-    dusk.units,
+    e.kind === "boss" ? dusk.rulers : dusk.units,
     frame * 128,
-    row * 128,
+    (e.kind === "boss" ? maps.indexOf(field) : row) * 128,
     128,
     128,
     e.x - 38 * s,
@@ -254,7 +287,18 @@ function drawEnemy(e) {
     ellipse(x, y - 13, 2, 2, brass);
   }
   if (e.kind === "boss") {
-    const tint = ["#de9fff", "#68efff", "#ff7633"][maps.indexOf(field) % 3];
+    const tint = [
+      "#de9fff",
+      "#68efff",
+      "#ff7633",
+      "#ffbe37",
+      "#cfebff",
+      "#fc4058",
+      "#6de374",
+      "#aa65e2",
+      "#24bbff",
+      "#ffc944",
+    ][maps.indexOf(field)];
     halo(e.x, y - 32, 46, tint + "99");
     for (let i = 0; i < 5; i++) {
       const angle = i * Math.PI * 0.4 + (reduced ? 0 : clock * 1.6);

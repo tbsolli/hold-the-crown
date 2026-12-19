@@ -1,6 +1,28 @@
 "use strict";
 const costs = [0, 60, 95, 150, 235, 275, 360];
+Object.assign(runes, {
+  alchemist: [runes.cannon[1], runes.storm[1]],
+  necromancer: [runes.storm[0], runes.arrow[1]],
+  druid: [runes.frost[0], runes.arrow[0]],
+  shrine: [runes.ballista[0], runes.storm[1]],
+});
 const paths = {
+  alchemist: [
+    ["Miasma", "Gas radius 56, then 69 at L5."],
+    ["Venom", "Gas ticks for 55% damage, then 72% at L5."],
+  ],
+  necromancer: [
+    ["Soul Reap", "On death, strike a nearby foe for 150%. 200% at L5."],
+    ["Doom", "Deal 1.85× below half health. 2.4× at L5."],
+  ],
+  druid: [
+    ["Briarwood", "Root a group within 42 range. 58 at L5."],
+    ["Entangle", "Root one foe for 0.55s. 0.75s at L5."],
+  ],
+  shrine: [
+    ["Judgment", "Mark for +24% damage. +32% at L5."],
+    ["Halo", "Mark foes within 48 range. 68 at L5."],
+  ],
   arrow: [
     ["Rapid Fire", "40% faster volleys. 70% faster at L5."],
     ["Sniper", "Double damage, +60 range, slower shots. Triple damage at L5."],
@@ -166,7 +188,8 @@ function inspectTower(s, choice = s.level >= 5 ? s.rune : s.path || 0) {
       ? options[choice - 1][1]
       : picking
         ? "Choose a permanent path to see its stats."
-        : "Level 3 · " + options.map((o) => o[0]).join(" or ");
+        : (orders[s.type] ? orders[s.type].hint + " · " : "Level 3 · ") +
+          options.map((o) => o[0]).join(" or ");
 
   const type = s.type,
     t = types[type],
