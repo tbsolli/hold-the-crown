@@ -112,34 +112,64 @@ $("cards").oncancel = (e) => e.preventDefault();
 function offer(unlocked) {
   const pool = deck.slice();
   $("options").replaceChildren();
-  $("reward").textContent =
-    "Wave " +
-    wave +
-    " cleared · +" +
-    (40 + wave * 8) +
-    " gold · Choose one card";
-  if (unlocked)
-    $("reward").textContent += " · " + unlocked.name + " banner unlocked!";
+  $("reward").textContent = "Wave " + wave + " cleared";
+  const goldReward = document.createElement("span");
+  goldReward.textContent = "+" + (40 + wave * 8) + " gold";
+  $("reward").append(goldReward);
+  if (unlocked) {
+    const award = document.createElement("small");
+    award.textContent = unlocked.name + " banner unlocked";
+    $("reward").append(award);
+  }
   const air = airForecast(wave + 1);
-  $("airNotice").textContent = air
-    ? "Wave " +
-      (wave + 1) +
-      " · " +
-      air +
-      ". Ballistas target air first. Cannons only hit ground."
-    : "";
-  if (wave === 5)
-    $("reward").textContent += " · Next wave: Frost disables shields.";
+  $("airNotice").textContent = [
+    air ? "Next · " + air : "Next · Ground only",
+    wave === 5
+      ? "Frost breaks shields"
+      : (wave + 1) % 5 === 0
+        ? ruler()[0]
+        : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  $("airNotice").classList.toggle("air", !!air);
+  $("pickTitle").textContent =
+    wave === milestone ? "Choose one to play Endless" : "Choose one reward";
   for (let i = 0; i < 3; i++) {
     const [[key, title, info]] = pool.splice(
       Math.floor(Math.random() * pool.length),
       1,
     );
     const button = document.createElement("button");
-    button.textContent = title;
+    const icon = document.createElement("span");
+    icon.className = "perkIcon";
+    icon.setAttribute("aria-hidden", "true");
+    if (Object.hasOwn(types, key)) icon.append(portrait(key, 3));
+    else
+      icon.textContent = {
+        repair: "✚",
+        bounty: "♛",
+        haste: "»",
+        fire: "✦",
+        shatter: "❄",
+      }[key];
+    icon.style.color =
+      types[key]?.color ||
+      { repair: "#88dabc", fire: "#ff9768", shatter: "#95ddff" }[key] ||
+      "#ffda81";
+    const name = document.createElement("b");
+    name.textContent = title;
+    button.append(icon, name);
     const detail = document.createElement("small");
     detail.textContent = info;
     button.append(detail);
+    if (perks[key] && key !== "bounty" && key !== "repair") {
+      const stack = document.createElement("span");
+      stack.className = "stack";
+      stack.textContent = "×" + (perks[key] + 1);
+      stack.setAttribute("aria-label", "New stack count " + (perks[key] + 1));
+      button.append(stack);
+    }
     button.onclick = () => {
       if (!$("cards").open) return;
       perks[key] = (perks[key] || 0) + 1;

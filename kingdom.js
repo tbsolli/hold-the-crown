@@ -94,7 +94,10 @@ function collectResources(fighter) {
       );
     }
   }
-  $("spoils").textContent = gains.join(" · ") + " ›";
+  $("spoils").textContent = gains.slice(0, 2).join(" · ");
+  const xp = document.createElement("small");
+  xp.textContent = (gains[2] || "Kingdom") + " ›";
+  $("spoils").append(xp);
   saveKingdom();
   updateTreasury();
 }
