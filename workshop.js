@@ -236,11 +236,10 @@ function inspectTower(s, choice = s.path || 0) {
     s.cd = 0;
     $("workshop").close();
     ring(s.x, s.y, t.color, 54);
-    ring(s.x, s.y, "#ffe6a0", 35);
+    effect("upgrade", s.x, s.y, 34, t.color, 0.84);
     burst(s.x, s.y, t.color, 32, 105);
     float(s.x, s.y - 40, "LEVEL " + s.level, "#ffe68d");
-    tone(520, 0.22, 0.05);
-    tone(780, 0.34, 0.04);
+    cue(s.level === 3 || s.level === 5 ? "evolve" : "upgrade");
     toast((choice ? options[choice - 1][0] : t.name) + " · Level " + s.level);
     updateHUD();
   };
