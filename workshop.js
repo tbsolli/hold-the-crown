@@ -65,11 +65,13 @@ function stats(type, level, path = 0) {
     dmg:
       t.dmg *
       (1 + 0.04 * kingdom.levels.forge) *
+      (trained(1, 2) ? 1.05 : 1) *
       multiplier *
       (type === "frost" ? 1 : 1 + 0.25 * (perks[type] || 0)) *
       [0, 1, 1.65, 2.25, 3.05, 4.1, 5.15, 6.25, 7.45][level],
     delay:
       t.rate /
+      (trained(1, 3) ? 1.08 : 1) /
       (loot.has("crest") ? 1.09 : 1) /
       speed /
       (type === "arrow" ? banner.speed || 1 : 1) /
@@ -77,6 +79,7 @@ function stats(type, level, path = 0) {
       Math.pow(1.08, level - 1),
     range:
       t.range +
+      (trained(1, 1) ? 8 : 0) +
       (loot.has("lens") ? 14 : 0) +
       level * 6 +
       (type === "arrow" && relic(6) ? 8 : 0) +
@@ -327,6 +330,7 @@ function inspectTower(s, choice = s.level >= 5 ? s.rune : s.path || 0) {
     gold -= cost;
     s.spent += cost;
     s.log.level = ++s.level;
+    if (s.echo && s.level === 8) award("arsenal");
     if (attuning) s.rune = s.log.rune = choice;
     else s.path = s.log.path = choice;
     s.cd = 0;

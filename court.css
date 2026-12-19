@@ -578,3 +578,112 @@ dialog small,
     font-size: 12px;
   }
 }
+#council {
+  width: min(94vw, 440px);
+  padding: 14px;
+}
+#council button,
+#ordersButton,
+#medalButton {
+  text-align: center;
+}
+#council h1 {
+  margin-bottom: 5px;
+}
+#warTabs,
+.warGroup {
+  display: flex;
+  gap: 5px;
+  margin: 6px 0;
+}
+#warTabs button,
+.warGroup > * {
+  min-width: 0;
+  flex: 1;
+}
+#warTabs button,
+.warGroup button {
+  margin: 0;
+  padding: 4px 1px;
+  min-height: 42px;
+  font-size: 15px;
+}
+#warBody {
+  max-height: min(62dvh, 540px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 6px 1px;
+}
+#warBody canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid #8d815c;
+  margin: 10px auto;
+}
+#warBody strong {
+  color: #ffda90;
+  font-size: 18px;
+}
+#warBody small {
+  font-size: 14px;
+  line-height: 1.2;
+  margin: 5px 0;
+}
+#warBody button:disabled {
+  opacity: 0.75;
+}
+#warBody button[aria-pressed="true"] {
+  opacity: 1;
+}
+#warBody .warGroup div {
+  font-family: var(--display);
+  color: #ffdb93;
+  font-size: 14px;
+  padding-top: 8px;
+}
+#warBody .warGroup div button {
+  min-height: 76px;
+  margin: 6px 0;
+  position: relative;
+}
+#warBody .warGroup div button:enabled {
+  border-color: #efc26b;
+  box-shadow: inset 0 0 16px #efc26b22;
+}
+#warBody .warGroup div button small {
+  font-size: 13px;
+}
+#warBody > button {
+  margin-top: 6px;
+  padding: 7px;
+  font-size: 16px;
+}
+#menu #councilButton,
+#ordersButton,
+#medalButton {
+  color: #ffdd89;
+  background: linear-gradient(130deg, #493629, #21292c);
+  border-color: #a7804e;
+}
+#medalButton {
+  font-size: 14px;
+  padding: 5px;
+  min-height: 36px;
+  margin-top: 5px;
+}
+#intel #scouts {
+  max-height: 50dvh;
+}
+@media (max-height: 460px) {
+  #warBody {
+    max-height: calc(92dvh - 167px);
+  }
+  #warBody canvas {
+    max-width: 250px;
+  }
+  #intel #scouts {
+    max-height: 38dvh;
+  }
+}

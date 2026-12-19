@@ -96,6 +96,7 @@ function fuse(host, donor) {
   host.spent += donor.spent + fusionCost;
   host.echo = { ...donor, x: host.x, y: host.y, log: host.log, cd: 0 };
   host.log.partner = donor.type;
+  if (host.level === 8 || donor.level === 8) award("arsenal");
   clearSite(donor);
   cue("evolve");
   effect("upgrade", host.x, host.y, 40, brass, 0.84);
@@ -156,9 +157,9 @@ function enemyIcon(kind, realm) {
   img.width = img.height = 108;
   const boss = realm !== undefined;
   const ctx = img.getContext("2d");
-  const row = boss ? realm : unitRows.indexOf(units[kind].model || kind);
+  const row = boss ? realm : unitRow(kind);
   ctx.drawImage(
-    boss ? dusk.rulers : dusk.units,
+    boss ? dusk.rulers : unitSheet(kind),
     24,
     row * 128 + 8,
     80,

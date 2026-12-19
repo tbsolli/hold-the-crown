@@ -89,6 +89,7 @@ function render() {
   if (!reduced && shake > 0)
     g.translate((rand() - 0.5) * shake * 0.48, (rand() - 0.5) * shake * 0.48);
   g.drawImage(background, -20, -20, W + 40, H + 40);
+  paintWeather();
   const plan = ended ? null : assaultFor(wave);
   const warning = plan && (!active || spawned < plan.end);
   if (warning) markAssault(plan);
@@ -108,6 +109,7 @@ function render() {
     if (e.kind === "boss") boss = e;
     else if (!e.air) miniature(e, drawEnemy);
   if (boss) miniature(boss, drawEnemy);
+  drawGuards();
   for (const e of enemies) if (e.air) miniature(e, drawEnemy);
   for (const p of bullets) {
     if (p.type === "beam") {
