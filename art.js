@@ -305,7 +305,7 @@ function drawEnemy(e) {
     const hot = e.slow > 0 ? "#69ecff" : "#ff7414";
     halo(x + 3, y - 21, e.y >= 255 ? 17 : 9, hot);
     ellipse(x + 3, y - 21, 2, 2, "#fffada");
-  } else if (e.kind === "ironclad") {
+  } else if (e.kind === "ironclad" && !(e.arrowHits >= 3)) {
     const x = e.x + 4;
     poly(
       [

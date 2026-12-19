@@ -28,7 +28,7 @@ const types = {
   },
   arrow: {
     name: "Archer",
-    hint: "Rapid fire · Air + land",
+    hint: "Air + land · +25% vs blocked",
     cost: 50,
     range: 150,
     rate: 0.45,
@@ -610,12 +610,14 @@ function enemyKind(wave, spawned, total, plan = assaultFor(wave)) {
               : "raider";
 }
 const intel = {
-  knight: "Knight · Blocks 35% of projectile damage until chilled or engaged.",
+  knight:
+    "Knight · Blocks 35% of projectile damage. Chill, block or hit with 3 arrows.",
   troll: "Troll · Regenerates until chilled or burning.",
   demon: "Demon · Deals 80% more damage to soldiers.",
   dragon: "Dragon · Flying. Scorches the nearest tower once at mid-field.",
   sapper: "Sapper · Sprints unless chilled. Deals 13 gate damage.",
-  ironclad: "Ironclad · Resists 60% of Archer damage.",
+  ironclad:
+    "Ironclad · Resists 60% of Archer damage until 3 arrows break armor.",
   healer: "Healer · Restores nearby allies every 3s.",
   necro: "Necromancer · Revives up to two fallen troops.",
   siege: "Siege ram · Deals 22 damage at the gate.",
@@ -940,8 +942,14 @@ function end() {
   updateHUD();
 }
 function impact(e, p) {
-  const armor =
-    e.kind === "knight" && !e.blocker && e.slow <= 0
+  const plated = e.kind === "knight" || e.kind === "ironclad";
+  const broken = e.arrowHits >= 3;
+  if (plated && !broken && p.type === "arrow") {
+    e.arrowHits = (e.arrowHits || 0) + 1;
+  }
+  const armor = broken
+    ? 1
+    : e.kind === "knight" && !e.blocker && e.slow <= 0
       ? 0.65
       : e.kind === "ironclad" && p.type === "arrow"
         ? 0.4
@@ -950,7 +958,8 @@ function impact(e, p) {
           : 1;
   damage(
     e,
-    armor *
+    (p.type === "arrow" && e.blocker ? 1.25 : 1) *
+      armor *
       p.dmg *
       (e.slow > 0 && p.type !== "ballista"
         ? 1 + 0.5 * (perks.shatter || 0)
@@ -958,6 +967,8 @@ function impact(e, p) {
     p.color,
     p.log,
   );
+  if (plated && !broken && e.arrowHits === 3 && !e.dead)
+    float(e.x, e.y - 18, "Break", "#ffcf83");
 }
 function pierce(p) {
   const { x, y } = p.target,
@@ -1090,7 +1101,7 @@ function step(dt) {
     if (e.y > 475) {
       e.dead = true;
       waveKills++;
-      recordWound(units[e.kind].hit);
+      recordWound(units[e.kind].hit, e);
       shake = 8;
       burst(e.x, 490, "#f26f53", 16, 85);
       float(e.x, 480, "−" + units[e.kind].hit, "#ff8872");

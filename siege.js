@@ -12,7 +12,7 @@ const assaults = {
     name: "Iron column",
     color: "#c9deef",
     kinds: ["ironclad", "brute", "raider", "ironclad"],
-    tip: "Ironclads block 60% of Archer damage. Use Cannons or Storm.",
+    tip: "Ironclads block 60% of Archer damage until three arrows break their armor. Use Cannons or Storm.",
   },
   sky: {
     name: "Wing raid",
@@ -61,7 +61,8 @@ function wavePressure(level) {
     (1 + (factors[difficulty] - 1) * Math.min(1, 0.48 + 0.17 * level)) *
     (1 + 0.115 * clamp(level - 2, 0, 3)) *
     (1 + 0.12 * level + 0.025 * level ** 2 + 0.135 * late ** 2) *
-    (1 + 0.04 * clamp(level - 1, 0, 4))
+    (1 + 0.04 * clamp(level - 1, 0, 4)) *
+    (1 + (difficulty === 2 ? 0.01 : 0.02) * Math.min(late, 5))
   );
 }
 function interval(level, index, plan) {

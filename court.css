@@ -687,3 +687,16 @@ dialog small,
     max-height: 38dvh;
   }
 }
+#reportTabs button[aria-pressed="true"] {
+  color: #b2ffe0;
+  background: #214d45;
+  border-color: #73d6aa;
+}
+#report #ranking {
+  max-height: min(50dvh, max(110px, calc(92dvh - 250px)));
+}
+#reportTip {
+  display: block;
+  line-height: 1.25;
+  color: #c6ddd6;
+}
