@@ -57,9 +57,15 @@
 - [x] Migrate existing map records to Normal
 - [ ] Confirm touch, performance and balance on physical iPhones
 
-## Later — Fortress progression
+## v1.1 — Kingdom
+- [x] Persistent stone and iron from combat, including credit for existing stars
+- [x] Four upgradeable buildings with immediate purchases between waves
+- [x] Per-hero experience with a choice of Focus or Guardian at level two
+- [x] Mobile kingdom view and a shortcut from wave rewards
+- [ ] Tune resource costs and hero progression after playtesting
+
+## Later — Campaign variety
 - [ ] More enemy archetypes and map-specific challenges
-- [ ] Fortress building and resource production; keep menus and waiting to a minimum
 
 ## Principles
 Short play sessions, satisfying combat, mobile-first, no pay-to-win design, original assets and an independent visual identity.

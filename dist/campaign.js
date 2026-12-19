@@ -5,10 +5,11 @@ const heroes = [
   {
     name: "Rowan",
     skill: "Rally",
+    bonus: (n) => "Rally +" + n + "s",
     color: "#f8ce76",
     detail: "All towers fire twice as fast for 5 seconds.",
     cast() {
-      rally = 5;
+      rally = 5 + mastery(this);
       for (const tower of slots)
         if (tower.type) ring(tower.x, tower.y, this.color, 28);
     },
@@ -16,11 +17,12 @@ const heroes = [
   {
     name: "Eira",
     skill: "Blizzard",
+    bonus: (n) => "Blizzard +" + n + "s",
     color: "#a9efff",
     detail: "Chill every enemy on the field for 6 seconds, disabling shields.",
     cast() {
       for (const e of enemies) {
-        e.slow = Math.max(e.slow, 6);
+        e.slow = Math.max(e.slow, 6 + mastery(this));
         burst(e.x, e.y, this.color, 3);
       }
     },
@@ -28,10 +30,16 @@ const heroes = [
   {
     name: "Kael",
     skill: "Wildfire",
+    bonus: (n) => "Wildfire " + (30 + 5 * n) + "% of current HP",
     color: "#ff9977",
     detail: "Burn every enemy on the field for 30% of its remaining health.",
     cast() {
-      for (const e of enemies) damage(e, Math.ceil(e.hp * 0.3), this.color);
+      for (const e of enemies)
+        damage(
+          e,
+          Math.ceil((e.hp * (30 + 5 * mastery(this))) / 100),
+          this.color,
+        );
     },
   },
 ];
@@ -150,16 +158,19 @@ $("skill").onclick = () => {
     return;
   spent = true;
   hero.cast();
+  const talent = trainingFor(hero);
+  if (talent.ward) hp = Math.min(100, hp + 6 * rankOf(talent));
   ring(210, 420, hero.color, 130);
   tone(520, 0.35, 0.065);
   toast(hero.name + " · " + hero.skill);
   updateHUD();
 };
-$("heroPicker").onclick = () => {
+function drawRoster() {
   $("roster").replaceChildren();
   for (const [i, item] of heroes.entries()) {
     const button = document.createElement("button");
     button.disabled = !earned(item);
+    button.setAttribute("aria-pressed", hero === item);
     button.textContent =
       item.name + " · " + item.skill + (item === hero ? " ✓" : "");
     const detail = document.createElement("small");
@@ -169,11 +180,14 @@ $("heroPicker").onclick = () => {
     button.append(detail);
     button.onclick = () => {
       equip(item);
-      $("heroes").close();
-      $("atlas").close();
+      drawRoster();
     };
     $("roster").append(button);
   }
+  showTraining();
+}
+$("heroPicker").onclick = () => {
+  drawRoster();
   $("heroes").showModal();
 };
 $("closeHeroes").onclick = () => $("heroes").close();
