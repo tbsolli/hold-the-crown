@@ -349,6 +349,67 @@ def warrior(x,y,k,f,realm=None):
         pole((x-7,y-3,14),(x-7,y-7,14),7,gold,10)
         pole((x-7,y-7,14),(x-7,y-8,14),6,c,10)
         pole((x-7,y-8,14),(x-7,y-10,14),2,gold)
+def frontier(x,y,k,f):
+    # Eight gait frames. The garrison faces uphill, away from the camera.
+    beat=sin(f*pi/4)
+    if k==3:
+        # A long spine, swept horns, animated wings and an ember throat.
+        for i in range(12):
+            u=x+sin(i*.6+f*pi/4)*max(0,i-4)*.65
+            v=y-14+3*i
+            r=max(1,7-abs(i-4)*.85)
+            cyl(u,v,10,r,r*1.6,'b43524',7,r*.55)
+            cyl(u,v,10+r,2,6,'ff942d',5,0)
+        for side in (-1,1):
+            wing=[(x+side*3,y-4,14),(x+side*12,y-12,25+beat*5),
+                  (x+side*28,y+1,14+beat*10),(x+side*21,y+3,11+beat*7),
+                  (x+side*15,y+12,10+beat*6),(x+side*8,y+10,9)]
+            mesh(wing,[(0,1,2,3),(0,3,4,5)],'982138')
+            for i,j in [(0,1),(1,2),(1,3),(1,4),(1,5)]:pole(wing[i],wing[j],1.6,'f3a447',6,.5)
+            pole((x+side*3,y-13,17),(x+side*8,y-7,26),2,'f5e2ad',6,0)
+            cyl(x+side*3,y-17,15,1.4,2,fire)
+        box(x,y-19,11,7,6,4,'823029')
+        box(x,y-22,11,6,1,1.6,fire)
+        return
+    c=['9b2534','587838','9c2449','000000','20858c'][k]
+    for side in (-1,1):
+        foot=(x+side*3,y+side*beat*4,2)
+        pole((x+side*3,y,11),foot,2.7,metal)
+        box(foot[0],foot[1],0,5,6,3,wood)
+        pole((x+side*5,y,18),(x+side*9,y-side*beat*3,10),3.6,c if k==1 else metal)
+        cyl(x+side*6,y,16,4,5,trim if k!=4 else gold,7,3)
+    cyl(x,y,7,6,13,c,9,8)
+    cyl(x,y,11,7,2,wood)
+    cyl(x,y,19,5.5,8,c if k in [1,2] else '909bb9')
+    if k in [0,4]:
+        d=1 if k==4 else -1
+        box(x,y+5*d,21,9,2,2,'0d1326')
+        cyl(x,y,25,6,5,metal,9,2)
+        pole((x,y,29),(x+beat*2,y-6*d,34),3,c,7,1)
+        pole((x-7,y,14),(x-7,y+7*d,14),8,gold,8)
+        pole((x-7,y+7*d,14),(x-7,y+8*d,14),6.7,c,8)
+        box(x-7,y+9*d,10,2,1,9,'ede6bc')
+        box(x-7,y+9*d,14,8,1,2,'ede6bc')
+        pole((x+9,y-4,6),(x+10,y+beat*5,32),1,wood)
+        cyl(x+10,y+beat*5,29,2.7,7,'e0ecff',5,0)
+        box(x,y-6*d,9,11,1,12,c)
+        box(x,y-7*d,12,2,1,7,gold)
+    else:
+        for side in (-1,1):
+            pole((x+side*4,y,24),(x+side*10,y,35 if k==2 else 26),3,'edcf99',7,0)
+            box(x+side*2,y-5,22,2,2,2,fire)
+        if k==1:
+            pole((x+8,y,10),(x+13,y-2,24+beat*3),2,wood,7,5)
+            cyl(x+13,y-2,20+beat*3,6,8,'674638',8,5)
+        else:
+            for side in (-1,1):
+                pole((x+side*7,y,10),(x+side*17,y-3,22+beat*4),3,fire,5,0)
+                pole((x+side*6,y,17),(x+side*12,y+6,29),4,'451b40',6,0)
+if sys.argv[-1]=='frontier':
+    camera(512,320,'frontier')
+    for k in range(5):
+        for f in range(8):frontier(f*64+32,-(k*64+46)/sy,k,f)
+    finish()
 if sys.argv[-1]=='legends':
     camera(288,288,'legends')
     for k,c in enumerate(['ff9534','ff5920','40d9ff','54ffc7','e87bff','bdff47','bc6fff','68ff65','ffce51']):

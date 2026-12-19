@@ -64,7 +64,7 @@ function unlockAudio() {
     }
     if (audio.state !== "running") audio.resume().catch(() => {});
     if (!loadingBank && !bank) {
-      loadingBank = fetch("siege.mp3?v=1400")
+      loadingBank = fetch("siege.mp3?v=1500")
         .then((r) => {
           if (!r.ok) throw Error(r.status);
           return r.arrayBuffer();

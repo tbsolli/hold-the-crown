@@ -110,6 +110,7 @@ let perks;
 $("cards").oncancel = (e) => e.preventDefault();
 function offer(unlocked) {
   showDrop();
+  updateCouncil();
   const pool = deck.slice();
   $("options").replaceChildren();
   $("reward").textContent = "Wave " + wave + " cleared";
@@ -192,6 +193,11 @@ function offer(unlocked) {
   $("cards").showModal();
 }
 function reset() {
+  guardLane = -1;
+  formation = 0;
+  soldiers = [];
+  blocks = 0;
+  breached = false;
   loot.clear();
   drop = null;
   spent = false;
@@ -322,6 +328,7 @@ $("pause").onclick = () => {
   paused = true;
   $("resume").textContent = active ? "Resume wave" : "Return to game";
   $("bookButton").textContent = "Bestiary · " + loot.size + "/6 artifacts";
+  updateCouncil();
   $("menu").showModal();
 };
 $("resume").onclick = resumeGame;
@@ -352,6 +359,7 @@ $("start").onclick = () => {
     fallen = [];
     revivals = 0;
     drop = null;
+    muster();
     beginTally();
     waveKills = 0;
     spawned = 0;
@@ -435,6 +443,7 @@ $("meteor").onclick = () => {
   cooldown = meteorDelay =
     (relic(8) ? 18 : 20) -
     kingdom.levels.academy -
+    (trained(2, 2) ? 2 : 0) -
     (loot.has("hourglass") ? 3 : 0);
   shake = 10;
   effect("meteor", x, y, 110, null, 0.72);
@@ -448,6 +457,7 @@ $("meteor").onclick = () => {
       damage(
         e,
         (110 + wave * 8) *
+          (trained(2, 1) ? 1.12 : 1) *
           (relic(5) ? 1.1 : 1) *
           (1 + 0.35 * (perks.fire || 0)),
         "#ffbc6a",
@@ -485,6 +495,7 @@ function float(x, y, t, c) {
 function damage(e, dmg, color, log) {
   if (e.dead) return;
   if (log && (e.elite || e.kind === "boss") && loot.has("hammer")) dmg *= 1.25;
+  if (log && e.kind === "boss" && trained(2, 3)) dmg *= 1.2;
   if (e.expires > clock) dmg *= 1 + e.exposed;
   if (log) {
     const actual = Math.min(e.hp, dmg);
@@ -500,6 +511,7 @@ function damage(e, dmg, color, log) {
     kills++;
     if (log) log.kills = (log.kills || 0) + 1;
     if (e.kind === "boss") lootBoss();
+    if (e.kind === "dragon") award("dragon");
     if (e.curse) spirit(e);
     combo++;
     comboT = 1.05;
@@ -553,6 +565,10 @@ function ruler() {
   return kings[maps.indexOf(field)];
 }
 const units = {
+  knight: { hp: 48, v: 29, gold: 4, hit: 9 },
+  troll: { hp: 75, v: 20, gold: 5, hit: 13 },
+  demon: { hp: 50, v: 38, gold: 5, hit: 11 },
+  dragon: { hp: 97, v: 30, gold: 9, hit: 17, air: true },
   sapper: { hp: 32, v: 36, gold: 2, hit: 13, model: "runner" },
   ironclad: { hp: 76, v: 24, gold: 3, hit: 12, model: "guard" },
   healer: { hp: 32, v: 26, gold: 5, hit: 5, model: "raider" },
@@ -572,6 +588,10 @@ function enemyKind(wave, spawned, total, plan = assaultFor(wave)) {
   const boss = wave % 5 === 0 && spawned === Math.floor(total / 3);
   if (boss) return "boss";
   if (inAssault(plan, spawned)) return assaultKind(plan, spawned);
+  if (wave >= 3 && spawned % 39 === 6) return "knight";
+  if (wave >= 4 && spawned % 41 === 10) return "troll";
+  if (wave >= 6 && spawned % 47 === 20) return "demon";
+  if (wave >= 7 && spawned === 17) return "dragon";
   if (wave >= 3 && spawned % 23 === 12) return "healer";
   if (wave >= 4 && spawned % 29 === 16) return "necro";
   if (wave >= 5 && spawned % 31 === 22) return "siege";
@@ -590,6 +610,10 @@ function enemyKind(wave, spawned, total, plan = assaultFor(wave)) {
               : "raider";
 }
 const intel = {
+  knight: "Knight · Blocks 35% of projectile damage until chilled or engaged.",
+  troll: "Troll · Regenerates until chilled or burning.",
+  demon: "Demon · Deals 80% more damage to soldiers.",
+  dragon: "Dragon · Flying. Scorches the nearest tower once at mid-field.",
   sapper: "Sapper · Sprints unless chilled. Deals 13 gate damage.",
   ironclad: "Ironclad · Resists 60% of Archer damage.",
   healer: "Healer · Restores nearby allies every 3s.",
@@ -606,6 +630,7 @@ const intel = {
 $("planning").onclick = () => {
   const list = $("scouts");
   list.replaceChildren();
+  frontIntel(list);
   eliteIntel(list);
   const plan = assaultFor(wave);
   if (plan) {
@@ -625,6 +650,10 @@ $("planning").onclick = () => {
   }
   for (const kind of [
     "boss",
+    "dragon",
+    "troll",
+    "knight",
+    "demon",
     "sapper",
     "ironclad",
     "bat",
@@ -685,6 +714,8 @@ function support(e, dt) {
       hp: life,
       max: life,
       raised: true,
+      blocker: null,
+      intercepted: false,
       elite: null,
       dead: false,
       root: 0,
@@ -700,15 +731,21 @@ function support(e, dt) {
   }
 }
 function airForecast(level) {
-  let bats = 0,
+  let dragons = 0,
+    bats = 0,
     wyverns = 0;
   const count = waveSize(level);
   for (let i = 0; i < count; i++) {
     const kind = enemyKind(level, i, count);
+    if (kind === "dragon") dragons++;
     if (kind === "bat") bats++;
     if (kind === "wyvern") wyverns++;
   }
-  return [bats && bats + " bats", wyverns && wyverns + " wyverns"]
+  return [
+    bats && bats + " bats",
+    wyverns && wyverns + " wyverns",
+    dragons && dragons + " dragon",
+  ]
     .filter(Boolean)
     .join(" + ");
 }
@@ -749,6 +786,7 @@ function spawn() {
     phase: rnd(0, 6),
     dead: false,
   });
+  if (active && wave % 4 === 0 && spawned === plan?.start) weatherEvent();
   spawned++;
 }
 function charging(e, dt) {
@@ -775,14 +813,14 @@ function charging(e, dt) {
         toast("Towers frozen!");
       } else if (boss === kings[2]) {
         e.hp = Math.min(e.max, e.hp + e.max * 0.35);
-        hp = Math.max(0, hp - 10);
+        recordWound(10);
         toast("Ash Lord healed! −10% HP");
       } else if (boss !== kings[0]) {
         const id = kings.indexOf(boss);
         if (id === 3 || id === 9) {
           for (const ally of enemies)
             if (id === 9 || ally !== e) ally.v *= id === 3 ? 1.45 : 1.25;
-          if (id === 9) hp = Math.max(0, hp - 15);
+          if (id === 9) recordWound(15);
         }
         if (id === 4) {
           const shield = Math.round(e.max * 0.22);
@@ -792,7 +830,7 @@ function charging(e, dt) {
         if (id === 5) {
           cooldown += 7;
           meteorDelay = Math.max(meteorDelay, cooldown);
-          hp = Math.max(0, hp - 12);
+          recordWound(12);
         }
         if (id === 6)
           for (const ally of enemies) {
@@ -820,7 +858,7 @@ function charging(e, dt) {
             }
         toast(boss[1]);
       } else {
-        hp = Math.max(0, hp - 20);
+        recordWound(20);
         toast("Fortress hit! −20% HP");
       }
       shake = 12;
@@ -856,7 +894,11 @@ function updateHUD() {
     $("planning").dataset.level = wave;
     const air = airForecast(wave);
     $("forecast").classList.toggle("air", !!air);
-    $("forecast").textContent = air ? "⚠ AIR INCOMING\n" + air : "Ground only";
+    $("forecast").textContent = air
+      ? air.includes("dragon")
+        ? "⚠ " + air.replace(" + 1 dragon", "") + "\n1 dragon"
+        : "⚠ AIR INCOMING\n" + air
+      : "Ground only";
   }
   $("count").textContent = active
     ? Math.max(0, total + revivals - waveKills) + " left"
@@ -899,11 +941,13 @@ function end() {
 }
 function impact(e, p) {
   const armor =
-    e.kind === "ironclad" && p.type === "arrow"
-      ? 0.4
-      : e.kind === "guard" && e.slow <= 0
-        ? 0.5
-        : 1;
+    e.kind === "knight" && !e.blocker && e.slow <= 0
+      ? 0.65
+      : e.kind === "ironclad" && p.type === "arrow"
+        ? 0.4
+        : e.kind === "guard" && e.slow <= 0
+          ? 0.5
+          : 1;
   damage(
     e,
     armor *
@@ -998,6 +1042,7 @@ function step(dt) {
       spawnTimer = interval(wave, spawned, assaultFor(wave));
     }
   }
+  if (active) defend(dt);
   for (const e of enemies) {
     if (e.dead) continue;
     if (e.poison) {
@@ -1028,7 +1073,8 @@ function step(dt) {
       if (ended) return;
       continue;
     }
-    if (e.root > 0) continue;
+    foeTrait(e, dt);
+    if (e.blocker || e.root > 0) continue;
     if (e.kind === "healer" || e.kind === "necro") support(e, dt);
     const sprint = e.kind === "sapper" && e.y >= 255 && e.slow <= 0 ? 1.7 : 1;
     e.y += e.v * dt * sprint * (e.slow > 0 ? 0.48 : 1);
@@ -1044,7 +1090,7 @@ function step(dt) {
     if (e.y > 475) {
       e.dead = true;
       waveKills++;
-      hp = Math.max(0, hp - units[e.kind].hit);
+      recordWound(units[e.kind].hit);
       shake = 8;
       burst(e.x, 490, "#f26f53", 16, 85);
       float(e.x, 480, "−" + units[e.kind].hit, "#ff8872");
@@ -1146,6 +1192,7 @@ function step(dt) {
     // A newly unlocked hero did not fight in the wave just completed.
     const fighter = hero;
     $("victory").textContent = recordClear();
+    settleWar();
     collectResources(fighter);
     finishTally();
     offer(unlocked);
