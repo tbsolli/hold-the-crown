@@ -57,7 +57,9 @@
       const s = slots[i];
       while (
         s.type &&
-        (s.level < 5 || strategy === "runes") &&
+        (s.level < 5 ||
+          (strategy === "runes" && s.level < 7) ||
+          strategy === "legends") &&
         costs[s.level] &&
         gold >= costs[s.level]
       ) {

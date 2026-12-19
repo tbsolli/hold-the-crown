@@ -21,6 +21,7 @@ with sync_playwright() as pw:
         ("mixed", 2),
         ("runes", 0),
         ("mystic", 0),
+        ("legends", 0),
     ]:
         groups = []
         for i in range(10):

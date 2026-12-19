@@ -604,7 +604,21 @@
           "rune damage " + rune[0],
         );
         clickSlot(site);
-        check($("upgrade").disabled, "level cap");
+        check($("upgrade").disabled, "cannot ascend without funds");
+        $("cancelTower").click();
+        gold += 480;
+        clickSlot(site);
+        $("upgrade").click();
+        check(
+          site.level === 8 && gold === 65 && site.log.level === 8,
+          "legendary upgrade " + type,
+        );
+        check(
+          !chargeRune(site) && chargeRune(site).pair[1] === legends[type][1],
+          "legendary second rune",
+        );
+        clickSlot(site);
+        check($("upgrade").disabled, "legendary cap");
         const refund = Math.floor(site.spent * 0.75);
         $("sell").click();
         $("sell").click();
@@ -613,6 +627,87 @@
         check(!site.path && !site.rune, "sale clears branch");
       }
     reset();
+    {
+      const host = slots[6],
+        partner = slots[0];
+      gold = 700;
+      build(partner, "storm");
+      clickSlot(partner);
+      $("upgrade").click();
+      clickSlot(host);
+      $("upgrade").click();
+      check(!eligible(host, partner), "level gate");
+      clickSlot(host);
+      $("branches").firstChild.click();
+      $("upgrade").click();
+      clickSlot(host);
+      $("fusion").click();
+      check($("confirmFusion").disabled, "no auto fusion");
+      $("partners").firstChild.click();
+      $("confirmFusion").click();
+      check(
+        host.echo.type === "storm" &&
+          host.echo.level === 2 &&
+          !partner.type &&
+          host.spent === 420 &&
+          gold === 280,
+        "fusion economy",
+      );
+      build(partner, "druid");
+      check(!eligible(host, partner), "single fusion");
+      $("start").click();
+      spawn();
+      spawned = total;
+      Object.assign(enemies[0], { hp: 5, x: host.x, y: host.y - 10 });
+      step(0.02);
+      check(
+        lastReport[0].partner === "storm" &&
+          lastReport[0].kills === 1 &&
+          lastReport[0].dmg === 5,
+        "hybrid kill and capped damage",
+      );
+      $("summary").click();
+      check(
+        $("ranking").textContent.includes("MVP") &&
+          $("ranking").textContent.includes("100.0%") &&
+          $("ranking").textContent.includes("DPS"),
+        "report shares",
+      );
+      $("return").click();
+      $("options").firstChild.click();
+      const balance = gold;
+      clickSlot(host);
+      $("sell").click();
+      $("sell").click();
+      check(!host.echo && gold === balance + 315, "hybrid sale");
+      reset();
+      wave = 3;
+      spawned = 14;
+      spawn();
+      const elite = enemies[0];
+      check(!!elite.elite, "elite wave");
+      damage(elite, 10000, "#fff");
+      check(gold === 168 + units[elite.kind].gold, "elite premium");
+      reset();
+      wave = 5;
+      total = waveSize(5);
+      spawned = Math.floor(total / 3);
+      spawn();
+      damage(enemies[0], 1e5, "#fff");
+      check(loot.size === 1 && loot.has(drop), "boss treasure");
+      for (let i = 1; i < 6; i++) lootBoss();
+      check(
+        loot.size === 6 &&
+          stats("arrow", 1).range ===
+            types.arrow.range + 6 + 14 + (relic(6) ? 8 : 0),
+        "unique and active treasures",
+      );
+      const startGold = gold;
+      lootBoss();
+      check(gold === startGold + 100, "completed collection");
+      reset();
+      check(loot.size === 0 && !drop, "run reset");
+    }
     wave = 5;
     for (let i = 0; i < 23; i++) spawn();
     const healer = enemies.find((e) => e.kind === "healer"),
