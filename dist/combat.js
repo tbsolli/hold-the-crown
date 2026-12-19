@@ -79,14 +79,12 @@ let slots,
   shake,
   clock,
   last,
-  sound = false,
-  audio = null,
   best = 0,
   toastTimer;
 try {
   best = +(localStorage.getItem("htc-best") || 0);
 } catch (e) {}
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 const deck = [
   ["ballista", "Dragonbane", "Ballistas deal 25% more damage."],
   ["storm", "Thunderhead", "Storm strikes deal 25% more damage."],
@@ -215,6 +213,7 @@ function reset() {
   enemies = [];
   bullets = [];
   particles = [];
+  effects.length = 0;
   rings = [];
   floats = [];
   gold = 160 + (relic(3) ? 15 : 0) + (relic(7) ? 10 : 0) + (relic(9) ? 25 : 0);
@@ -272,33 +271,6 @@ shop.onclick = (e) => {
     e.clientY > r.bottom
   )
     shop.close();
-};
-function tone(freq, dur = 0.09, vol = 0.035, shape = "triangle") {
-  if (!sound) return;
-  try {
-    audio ||= new (window.AudioContext || window.webkitAudioContext)();
-    if (audio.state === "suspended") audio.resume();
-    const o = audio.createOscillator(),
-      n = audio.createGain();
-    o.type = shape;
-    o.frequency.setValueAtTime(freq, audio.currentTime);
-    o.frequency.exponentialRampToValueAtTime(
-      Math.max(40, freq * 0.5),
-      audio.currentTime + dur,
-    );
-    n.gain.setValueAtTime(vol, audio.currentTime);
-    n.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + dur);
-    o.connect(n).connect(audio.destination);
-    o.start();
-    o.stop(audio.currentTime + dur);
-  } catch (e) {}
-}
-$("sound").onclick = () => {
-  sound = !sound;
-  $("sound").textContent = sound ? "Sound on" : "Sound off";
-  $("sound").setAttribute("aria-pressed", sound);
-  $("sound").style.borderColor = sound ? "#ffce73" : "";
-  if (sound) tone(550, 0.1);
 };
 $("speed").onclick = () => {
   speed = speed === 1 ? 2 : 1;
@@ -424,11 +396,12 @@ $("meteor").onclick = () => {
   let x = target.x,
     y = target.y;
   cooldown = meteorDelay = (relic(8) ? 18 : 20) - kingdom.levels.academy;
-  shake = 14;
-  ring(x, y, "#ffa34c", 113);
-  ring(x, y, "#fff2b0", 85);
-  burst(x, y, "#ff7e3c", 65, 180);
-  burst(x, y, "#ffe68e", 45, 140);
+  shake = 10;
+  effect("meteor", x, y, 110, null, 0.72);
+  if (reduced) ring(x, y, "#ffa34c", 110);
+
+  burst(x, y, "#ff7e3c", 24, 160);
+  burst(x, y, "#ffe68e", 18, 120);
   for (const e of [...enemies])
     if (Math.hypot(e.x - x, e.y - y) < 110)
       damage(
@@ -438,27 +411,29 @@ $("meteor").onclick = () => {
           (1 + 0.35 * (perks.fire || 0)),
         "#ffbc6a",
       );
-  tone(65, 0.5, 0.17, "sawtooth");
+  cue("meteor");
   toast(boss ? "Strike interrupted!" : "METEOR!");
   updateHUD();
 };
 function burst(x, y, color, num = 8, power = 65) {
-  for (let i = 0; i < num && particles.length < (reduced ? 55 : 230); i++) {
-    let a = rnd(0, Math.PI * 2),
-      v = rnd(power * 0.25, power);
+  if (reduced) return;
+  for (let i = 0; i < num && particles.length < 150; i++) {
+    let a = rand() * Math.PI * 2,
+      v = power * (0.25 + rand() * 0.75);
     particles.push({
       x,
       y,
       vx: Math.cos(a) * v,
       vy: Math.sin(a) * v,
-      life: rnd(0.22, 0.65),
+      life: 0.18 + rand() * 0.32,
       max: 0.65,
-      size: rnd(1.5, 4),
+      size: 1 + rand() * 1.7,
       color,
     });
   }
 }
 function ring(x, y, color, r) {
+  if (rings.length >= 24) rings.shift();
   rings.push({ x, y, color, r, life: 0.43, max: 0.43 });
 }
 function float(x, y, t, c) {
@@ -489,7 +464,19 @@ function damage(e, dmg, color, log) {
       fallen.push(e);
     let reward = e.raised ? 0 : units[e.kind].gold;
     gold += reward;
-    if (reward) float(e.x, e.y, "+" + reward + "G", "#ffe48b");
+    if (reward) {
+      const nearby = floats.find(
+        (f) => f.coins && Math.hypot(e.x - f.x, e.y - f.y) < 46,
+      );
+      if (nearby) {
+        nearby.coins += reward;
+        nearby.t = "+" + nearby.coins + "G";
+        nearby.life = 0.65;
+      } else {
+        float(e.x, e.y, "+" + reward + "G", "#ffe48b");
+        floats[floats.length - 1].coins = reward;
+      }
+    }
     burst(e.x, e.y, "#e9bb67", 12, 85);
     burst(e.x, e.y, "#bd8e72", 7, 55);
     if (combo >= 5 && combo % 5 === 0) {
@@ -497,7 +484,7 @@ function damage(e, dmg, color, log) {
       float(clamp(e.x, 90, 330), e.y - 24, combo + "× COMBO +5G", "#fff0a3");
       shake = Math.max(shake, 4);
       tone(760, 0.13, 0.065);
-    } else tone(460 + rnd(0, 130), 0.065, 0.025);
+    } else if (reward) cue("coin");
   }
 }
 
@@ -863,10 +850,11 @@ function chainLightning(tower, first, dmg, color, limit) {
       }
     }
   }
-  tone(385, 0.12, 0.035, "sawtooth");
+  cue("storm");
 }
 function step(dt) {
   clock += dt;
+  expireEffects();
   cooldown = Math.max(0, cooldown - dt);
   comboT -= dt;
   if (comboT <= 0) combo = 0;
@@ -958,7 +946,8 @@ function step(dt) {
               Math.hypot(e.x - target.x, e.y - target.y) <= power.chill
             )
               e.slow = Math.max(e.slow, power.slow);
-        tone(1050, 0.14, 0.018, "sine");
+        cue("frost");
+        effect("frost", target.x, target.y, power.chill || 23, t.color, 0.38);
         damage(target, dmg, t.color, s.log);
         ring(target.x, target.y, t.color, power.chill || 23);
         bullets.push({
@@ -1010,8 +999,8 @@ function step(dt) {
         let x = p.target.x,
           y = p.target.y;
         const radius = p.radius || banner.splash || 47;
-        ring(x, y, "#fff6ae", 26);
-        ring(x, y, "#ffad5c", radius);
+        effect("cannon", x, y, radius, p.color, 0.46);
+        if (reduced) ring(x, y, "#ffad5c", radius);
         burst(x, y, "#ffae65", 22, 105);
         shake = Math.max(shake, 3);
         for (const e of enemies)
@@ -1027,12 +1016,11 @@ function step(dt) {
                 dmg: p.dmg * p.burn,
               };
           }
-        tone(95, 0.18, 0.06);
-        tone(56, 0.26, 0.035, "triangle");
+        cue("cannon");
       } else {
         impact(p.target, p);
         if (p.pierce) pierce(p);
-        tone(650, 0.04, 0.016, "square");
+        cue(p.type);
       }
     } else {
       p.x += (dx / d) * p.v * dt;
@@ -1053,7 +1041,7 @@ function step(dt) {
   rings = rings.filter((r) => r.life > 0);
   for (const f of floats) {
     f.life -= dt;
-    f.y -= dt * 33;
+    if (!reduced) f.y -= dt * 33;
   }
   floats = floats.filter((f) => f.life > 0);
   if (active && spawned >= total && enemies.length === 0) {

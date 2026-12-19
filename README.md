@@ -5,8 +5,15 @@ Original mobile-first medieval tower-defense game. Build a fortress, survive ene
 ## Private playtest (v0.1)
 [Open the private Sites playtest](https://hold-the-crown-siege.dancingtune32.chatgpt.site) (ChatGPT sign-in may be required).
 
-## Play v1.1.2
+## Play v1.1.3
 [Public GitHub Pages playtest](https://tbsolli.github.io/hold-the-crown/)
+
+### Combat feedback
+Use the pause menu to toggle sound and switch between **FX full** and **FX low**. Sound starts off. Both settings are stored on this browser. The device reduced-motion preference takes priority. Low effects removes screen shake, moving sparks and decorative animations while keeping targeting and hit areas visible.
+
+Cannon arcs, lightning, ice shards, Meteor trails and the crown on upgrade are cosmetic. Nearby coin popups combine their values. Each kill is still counted individually. The sound effects are synthesized locally using Web Audio.
+
+[Watch a 12-second simulated wave with sound](https://tbsolli.github.io/hold-the-crown/screenshots/Battle113.mp4)
 
 ### Kingdom
 Open **Menu → Kingdom** or tap the resource payout on the wave reward screen. Select a district in the village and use the build button between waves. Buildings persist across runs, maps and difficulty changes. They have three levels costing 6/2, 20/7 and 42/14 stone/iron. You start with 6 stone and 2 iron.
@@ -89,7 +96,7 @@ Open Wave intel to check enemy counts, healing, resurrection and siege units. Ev
 Run from the repository root on a fresh local origin to isolate the test record.
 
 ```sh
-node --check dist/kingdom.js && node --check dist/art.js && node --check dist/workshop.js && node --check dist/campaign.js && node --check dist/maps.js && node --check dist/combat.js && node --check dist/update.js && node --check dist/banners.js && node --check dist/render.js && node --check tests/gameplay.js
+node --check dist/audio.js && node --check dist/effects.js && node --check dist/kingdom.js && node --check dist/art.js && node --check dist/workshop.js && node --check dist/campaign.js && node --check dist/maps.js && node --check dist/combat.js && node --check dist/update.js && node --check dist/banners.js && node --check dist/render.js && node --check tests/gameplay.js
 python3 -m http.server 8001
 ```
 
