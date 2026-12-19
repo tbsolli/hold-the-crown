@@ -5,7 +5,7 @@ Original mobile-first medieval tower-defense game. Build a fortress, survive ene
 ## Private playtest (v0.1)
 [Open the private Sites playtest](https://hold-the-crown-siege.dancingtune32.chatgpt.site) (ChatGPT sign-in may be required).
 
-## Play v1.1.1
+## Play v1.1.2
 [Public GitHub Pages playtest](https://tbsolli.github.io/hold-the-crown/)
 
 ### Kingdom
@@ -27,6 +27,8 @@ Tap an empty + to pause the action and open the five tower choices. Tap a tower 
 
 ### Tower workshop
 Tap a built tower to pause the action and inspect its current and next models, damage per hit, shots per second and range. Upgrades cost 60, 95, 150 and 235 gold. At level 3 choose one of two permanent paths per tower. Level 5 strengthens it. The range preview compares current (blue) and upgraded (gold) reach. Base DPS is direct single-target damage before enemy modifiers, temporary boosts and secondary effects. Tap Sell twice to recover 75% of the actual build and upgrade spend, rounded down. The starting archer is free.
+
+A green number in the workshop indicates an increase. An orange number indicates a decrease. Reward cards show the resulting stack count for upgrades that you already own.
 
 Open **Top DMG** on the reward screen or **Tower damage** in the menu to see the latest wave. Site numbers match the labels between waves. Sold towers and their in-flight shots retain their own rows. Values are rounded after summing actual health lost, excluding overkill, Meteor and heroes. Restarting clears the report.
 

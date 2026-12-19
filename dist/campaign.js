@@ -119,8 +119,7 @@ function recordClear() {
     field.name +
     " cleared! " +
     award +
-    (next ? next.name + " available. " : "Campaign complete! ") +
-    "Choose a card for Endless."
+    (next ? next.name + " available." : "Campaign complete!")
   );
 }
 function updateCampaign() {

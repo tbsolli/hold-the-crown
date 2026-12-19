@@ -70,6 +70,10 @@
 - [x] Show Meteor recharge and move the boss warning above the lanes
 - [ ] Check physical iPhone Safari and home screen layouts
 
+## v1.1.2 — Workshop and rewards
+- [x] Compare upgrades next to coverage with color-coded changes
+- [x] Compact wave recap and visual reward choices for portrait and landscape
+
 ## Later — Campaign variety
 - [ ] More enemy archetypes and map-specific challenges
 

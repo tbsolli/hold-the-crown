@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="1110">
+<html lang="en" data-build="1120">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -1220,6 +1220,302 @@
           line-height: 1.15;
         }
       }
+      #cards,
+      #workshop {
+        width: min(96vw, 440px);
+        padding: 12px;
+      }
+      #reward {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 3px;
+        font: bold 22px Georgia;
+        color: #ffedc3;
+      }
+      #reward span {
+        font: 700 15px system-ui;
+        color: #ffd477;
+      }
+      #reward small {
+        width: 100%;
+        text-align: left;
+        color: #ffd477;
+        font-size: 13px;
+      }
+      #cards #victory:not(:empty) {
+        font-size: 13px;
+        line-height: 1.35;
+        text-align: left;
+        margin: 6px 0;
+        color: #a9dfc3;
+      }
+      .ledger,
+      .workButtons,
+      .workTop {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      #cards .ledger button {
+        flex: 1;
+        padding: 7px 3px;
+        align-self: stretch;
+        margin: 8px 0;
+        font-size: 13px;
+        color: #ffe3a5;
+      }
+      #cards .ledger small {
+        font-size: 12px;
+        color: #c2d6df;
+      }
+      #cards #airNotice {
+        background: transparent;
+        color: #acced6;
+        margin: 0 0 10px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      #cards #airNotice.air {
+        color: #f5c9a4;
+      }
+      #pickTitle {
+        display: block;
+        text-align: left;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #b0c6d3;
+        font-size: 11px;
+      }
+      #options button {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        column-gap: 9px;
+        padding: 8px;
+        margin-top: 6px;
+        font-size: 15px;
+        border-radius: 10px;
+        background: linear-gradient(105deg, #2c414e, #1a262e);
+      }
+      #options button b {
+        grid-area: 1/2;
+        color: #ffebc5;
+      }
+      #options button small {
+        grid-area: 2/2/3/4;
+        color: #c4d4db;
+        font-size: 13px;
+        line-height: 1.25;
+      }
+      .perkIcon {
+        grid-area: 1/1/3/2;
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        background: #14212a;
+        box-shadow: inset 0 0 9px #0005;
+        font-size: 27px;
+      }
+      .perkIcon img {
+        width: 100%;
+      }
+      .stack {
+        grid-area: 1/3;
+        color: #b1e5c7;
+        font-size: 12px;
+      }
+      #advance {
+        text-align: center;
+        font-size: 14px;
+        padding: 7px;
+        border-color: #c09f66;
+        background: #453724;
+      }
+      #workshop .workTop {
+        justify-content: space-between;
+      }
+      #workshop #cancelTower {
+        margin: 0;
+        flex: none;
+        width: 44px;
+        min-height: 44px;
+        padding: 0;
+        font-size: 22px;
+        background: none;
+        box-shadow: none;
+        border: 0;
+      }
+      #towerTitle {
+        font-size: clamp(16px, 4.8vw, 20px);
+        text-align: left;
+      }
+      #balance {
+        text-align: left;
+        margin: -3px 0 5px;
+        font-size: 12px;
+        color: #c4d4db;
+      }
+      #workshop .compare {
+        gap: 10px;
+        align-items: center;
+      }
+      .metrics {
+        flex: 1;
+      }
+      #workshop #models {
+        font-size: 16px;
+        gap: 4px;
+      }
+      #workshop #models img {
+        width: clamp(40px, 6dvh, 60px);
+      }
+      #workshop #attributes {
+        display: block;
+        margin: 0;
+      }
+      #workshop #attributes div {
+        display: flex;
+        justify-content: space-between;
+        background: none;
+        border-bottom: 1px solid #364652;
+        border-radius: 0;
+        padding: 6px 0;
+        gap: 3px;
+        font-size: 12px;
+      }
+      #workshop #attributes b {
+        font-size: 13px;
+      }
+      #workshop #coverage {
+        width: 34%;
+        border: 1px solid #8b7d64;
+      }
+      #milestones {
+        line-height: 1.35;
+        text-align: left;
+        margin: 8px 0;
+        color: #cadbe2;
+      }
+      #workshop .workButtons button {
+        font-size: 14px;
+        padding: 6px;
+        margin-top: 0;
+      }
+      #workshop #sell {
+        width: 35%;
+        background: #40292b;
+      }
+      #workshop #upgrade {
+        flex: 1;
+      }
+      @media (max-width: 355px) {
+        #cards,
+        #workshop {
+          padding: 8px;
+        }
+        #reward {
+          font-size: 19px;
+        }
+        #workshop #attributes b,
+        #workshop #attributes div {
+          font-size: 11px;
+        }
+        #workshop #coverage {
+          width: 30%;
+        }
+        #workshop .workButtons button,
+        #options button small {
+          font-size: 12px;
+        }
+        #cards .ledger button {
+          font-size: 12px;
+        }
+      }
+      @media (min-width: 550px) and (max-height: 500px) {
+        #cards[open],
+        #workshop[open] {
+          display: grid;
+          grid-template-columns: 1fr 1.2fr;
+          gap: 6px 12px;
+          width: min(
+            730px,
+            calc(98vw - env(safe-area-inset-left) - env(safe-area-inset-right))
+          );
+          padding: 9px;
+          align-items: center;
+        }
+        #cards .result {
+          grid-area: 1/1;
+        }
+        #cards .prizes {
+          grid-area: 1/2/3/3;
+        }
+        #cards #advance {
+          grid-area: 2/1;
+          margin: 0;
+        }
+        #cards #options button {
+          margin-top: 4px;
+          padding: 5px;
+        }
+        #workshop[open] {
+          grid-template-columns: 1.3fr 1fr;
+        }
+        #workshop .workTop {
+          grid-area: 1/1/2/3;
+        }
+        #workshop #balance {
+          grid-area: 2/1;
+        }
+        #workshop .compare {
+          grid-area: 3/1/6/2;
+        }
+        #workshop #branches {
+          grid-area: 2/2/4/3;
+        }
+        #workshop #milestones {
+          grid-area: 4/2;
+        }
+        #workshop .workButtons {
+          grid-area: 5/2;
+        }
+        #workshop #attributes div {
+          padding: 3px 0;
+        }
+        #workshop .workButtons button {
+          font-size: 12px;
+        }
+      }
+      @media (max-height: 350px) and (min-width: 550px) {
+        #cards #victory:not(:empty),
+        #cards .ledger button,
+        #cards #options small,
+        #cards #airNotice {
+          font-size: 12px;
+        }
+        #cards #airNotice {
+          margin-bottom: 0;
+        }
+        #cards #reward {
+          font-size: 18px;
+        }
+        #cards #options button {
+          font-size: 13px;
+          padding: 4px;
+        }
+        #cards .perkIcon,
+        #cards .perkIcon img {
+          width: 34px;
+          height: 34px;
+        }
+        #cards #advance {
+          font-size: 13px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -1356,7 +1652,7 @@
       <small>Tap to build · Cannons hit ground targets only.</small>
     </dialog>
     <dialog id="menu" aria-labelledby="menuTitle">
-      <h1 id="menuTitle">Hold the Crown · 1.1.1</h1>
+      <h1 id="menuTitle">Hold the Crown · 1.1.2</h1>
       <button class="primary" id="resume" autofocus>Return to game</button>
       <button id="kingdomButton" aria-haspopup="dialog">Kingdom</button>
       <small id="storageWarning" hidden
@@ -1392,9 +1688,18 @@
       <button id="leaveTown">Back</button>
     </dialog>
     <dialog id="workshop" aria-labelledby="towerTitle">
-      <strong id="towerTitle"></strong><small id="balance"></small>
+      <div class="workTop">
+        <strong id="towerTitle"></strong>
+        <button id="cancelTower" aria-label="Close workshop" autofocus>
+          ×
+        </button>
+      </div>
+      <small id="balance"></small>
       <div class="compare">
-        <div id="models"></div>
+        <div class="metrics">
+          <div id="models"></div>
+          <div id="attributes"></div>
+        </div>
         <canvas
           width="420"
           height="530"
@@ -1403,10 +1708,10 @@
         ></canvas>
       </div>
       <div id="branches"></div>
-      <div id="attributes"></div>
       <div id="milestones"></div>
-      <button id="upgrade"></button><button id="sell"></button
-      ><button id="cancelTower">Back</button>
+      <div class="workButtons">
+        <button id="sell"></button><button id="upgrade"></button>
+      </div>
     </dialog>
     <dialog id="report" aria-labelledby="reportTitle">
       <strong id="reportTitle"></strong>
@@ -1436,12 +1741,19 @@
       <button id="closeHeroes">Back</button>
     </dialog>
     <dialog id="cards" aria-labelledby="reward">
-      <strong id="reward"></strong>
-      <div id="victory"></div>
-      <div id="airNotice"></div>
-      <button id="spoils" aria-haspopup="dialog"></button>
-      <button id="summary">Tower damage</button>
-      <div id="options"></div>
+      <div class="result">
+        <strong id="reward"></strong>
+        <div id="victory"></div>
+        <div class="ledger">
+          <button id="spoils" aria-haspopup="dialog"></button>
+          <button id="summary" aria-haspopup="dialog">Tower damage</button>
+        </div>
+        <div id="airNotice"></div>
+      </div>
+      <div class="prizes">
+        <strong id="pickTitle">Choose one reward</strong>
+        <div id="options" role="group" aria-labelledby="pickTitle"></div>
+      </div>
       <button id="advance" hidden></button>
     </dialog>
     <dialog id="banners" aria-labelledby="bannerTitle">
@@ -1449,14 +1761,14 @@
       <div id="standards"></div>
       <button id="dismiss">Close</button>
     </dialog>
-    <script src="combat.js?v=1110"></script>
-    <script src="maps.js?v=1110"></script>
-    <script src="campaign.js?v=1110"></script>
-    <script src="kingdom.js?v=1110"></script>
-    <script src="banners.js?v=1110"></script>
-    <script src="update.js?v=1110"></script>
-    <script src="workshop.js?v=1110"></script>
-    <script src="art.js?v=1110"></script>
-    <script src="render.js?v=1110"></script>
+    <script src="combat.js?v=1120"></script>
+    <script src="maps.js?v=1120"></script>
+    <script src="campaign.js?v=1120"></script>
+    <script src="kingdom.js?v=1120"></script>
+    <script src="banners.js?v=1120"></script>
+    <script src="update.js?v=1120"></script>
+    <script src="workshop.js?v=1120"></script>
+    <script src="art.js?v=1120"></script>
+    <script src="render.js?v=1120"></script>
   </body>
 </html>

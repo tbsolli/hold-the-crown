@@ -98,8 +98,11 @@ function finishTally() {
   $("history").hidden = false;
   const top = lastReport[0];
   $("summary").textContent = top?.dmg
-    ? "Top DMG · " + label(top) + " · " + Math.round(top.dmg) + " ›"
-    : "Tower damage ›";
+    ? "Top DMG · " + Math.round(top.dmg).toLocaleString("en")
+    : "Tower damage";
+  const leader = document.createElement("small");
+  leader.textContent = top?.dmg ? label(top) + " ›" : "View report ›";
+  $("summary").append(leader);
 }
 function label(t) {
   return (
@@ -181,15 +184,12 @@ function inspectTower(s, choice = s.path || 0) {
 
   const refund = Math.floor(s.spent * 0.75);
   $("towerTitle").textContent =
-    label(s.log) +
-    " · Level " +
-    level +
-    (cost ? " → " + (level + 1) : " · MAX");
+    label(s.log) + " · L" + level + (cost ? " → " + (level + 1) : " · MAX");
   $("balance").textContent =
     gold +
     " gold · " +
     (active ? "This" : "Last") +
-    " wave: " +
+    " wave " +
     Math.round(active ? s.log.dmg : s.log.previous) +
     " DMG · Total " +
     Math.round(s.log.total);
@@ -207,7 +207,13 @@ function inspectTower(s, choice = s.path || 0) {
       val = document.createElement("b");
     const format = (a) => Number(get(a).toFixed(2));
     row.textContent = name;
-    val.textContent = format(now) + (next ? " → " + format(next) : "");
+    val.textContent = format(now);
+    if (next) {
+      const future = document.createElement("span");
+      future.textContent = " → " + format(next);
+      future.style.color = get(next) < get(now) ? "#ffb197" : "#9be2c1";
+      val.append(future);
+    }
     row.append(val);
     $("attributes").append(row);
   }
@@ -238,13 +244,13 @@ function inspectTower(s, choice = s.path || 0) {
     toast((choice ? options[choice - 1][0] : t.name) + " · Level " + s.level);
     updateHUD();
   };
-  sell.textContent = "Sell · +" + refund + " gold";
+  sell.textContent = "Sell · +" + refund + "g";
   let armed = false;
   sell.onclick = () => {
     if (!$("workshop").open) return;
     if (!armed) {
       armed = true;
-      sell.textContent = "Confirm sale · +" + refund + " gold";
+      sell.textContent = "Confirm sale";
       return;
     }
     s.log.sold = true;
