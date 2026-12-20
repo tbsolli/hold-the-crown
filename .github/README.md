@@ -1,5 +1,5 @@
 <h1 align="center">♛ Hold the Crown</h1>
-<p align="center"><strong>Radiance · v2.0</strong></p>
+<p align="center"><strong>Radiance · v2.0.1</strong></p>
 <h2 align="center"><a href="https://tbsolli.github.io/hold-the-crown/">▶ Play Hold the Crown</a></h2>
 <p align="center">Free to play in your browser · No account required</p>
 
@@ -14,7 +14,11 @@ Defend **10 maps** with **9 tower families**. Send soldiers to block a charge, f
 3. Tap **Start Wave**. Between waves, pick a reward and tap a tower to upgrade it. At level 3, choose a specialty.
 4. On wave 5, cast **Meteor** during the boss countdown. Clear the wave to unlock **Frostpass** and **Rowan**, or stay in Kingswood for Endless.
 
-### New in 2.0
+### New in 2.0.1
+
+Tap an existing tower during combat to upgrade it at the current game speed. Gold and damage update live. Tap outside to close the workshop. Opening an empty build site still pauses the wave.
+
+### Radiance
 
 - **Follow the bridges.** All ten maps have new terrain, from the windmill in Kingswood to the lava channels of Crownfall. Lane routes and build sites stay the same.
 - **Read the battle.** All nine tower families have new models. Look for the healer’s green robes, the necromancer’s violet staff and the siege ram’s red roof. The segmented boss bar shows how close you are to the next phase.
@@ -48,14 +52,14 @@ Defend **10 maps** with **9 tower families**. Send soldiers to block a charge, f
 
 Open the game in Safari. Progress stays in the browser you play in. Clearing site data erases it. Use **Menu → Update game** between runs to get the latest version. Installing an update ends the current run.
 
-[Report a bug or suggest a change](https://github.com/tbsolli/hold-the-crown/issues/new) · [Roadmap](https://github.com/tbsolli/hold-the-crown/blob/radiance-v20/ROADMAP.md) · [Credits](https://github.com/tbsolli/hold-the-crown/blob/radiance-v20/dist/CREDITS.txt)
+[Report a bug or suggest a change](https://github.com/tbsolli/hold-the-crown/issues/new) · [Roadmap](https://github.com/tbsolli/hold-the-crown/blob/live-upgrades-v201/ROADMAP.md) · [Credits](https://github.com/tbsolli/hold-the-crown/blob/live-upgrades-v201/dist/CREDITS.txt)
 
 <details>
 <summary><strong>Source code and local play</strong></summary>
 
-The [2.0 source](https://github.com/tbsolli/hold-the-crown/tree/radiance-v20) includes the game, tests and art tools. GitHub Pages serves the [published build](https://github.com/tbsolli/hold-the-crown/tree/gh-pages). The game files on the default branch are an earlier prototype.
+The [2.0.1 source](https://github.com/tbsolli/hold-the-crown/tree/live-upgrades-v201) includes the game, tests and art tools. GitHub Pages serves the [published build](https://github.com/tbsolli/hold-the-crown/tree/gh-pages). The game files on the default branch are an earlier prototype.
 
-From a checkout of `radiance-v20`, start a local server in the repository root.
+From a checkout of `live-upgrades-v201`, start a local server in the repository root.
 
 ```sh
 python3 -m http.server 8000
