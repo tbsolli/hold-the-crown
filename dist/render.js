@@ -93,6 +93,7 @@ function render() {
   const plan = ended ? null : assaultFor(wave);
   const warning = plan && (!active || spawned < plan.end);
   if (warning) markAssault(plan);
+  paintRune();
   healthBar();
   for (const t of slots) miniature(t, drawSlot);
   if (shop.open && buildSite) {
@@ -241,9 +242,14 @@ function render() {
         ? "Use Meteor to interrupt · " + Math.ceil(boss.windup) + " s"
         : boss.stun > 0
           ? ruler()[0] + " stunned"
-          : ruler()[0] + " · " + Math.ceil(boss.hp) + " HP",
+          : (boss.second ? "II · " : "") +
+            ruler()[0] +
+            " · " +
+            Math.ceil(boss.hp) +
+            " HP",
       210,
       22,
+      276,
     );
     rect(65, 32, (290 * boss.hp) / boss.max, 4, "#ffc452");
   }

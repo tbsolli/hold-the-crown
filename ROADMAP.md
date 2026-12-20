@@ -134,8 +134,16 @@
 - [x] Hero contributions in defense reports and legacy save migration
 - [ ] Validate movement and talent controls in Safari on physical iPhones
 
-## Later — Campaign variety
-- [ ] More enemy archetypes and late-game challenges
+## v1.8 — The Corruption
+- [x] Three new ground enemies with cloak, layered shields and teleport counters
+- [x] A second boss phase with timed seal breaks and three surges
+- [x] Five terrain effects with randomized rune lanes and scouting across ten maps
+- [x] Phase II outcomes in defense reports
+- [ ] Check seal timing at double speed on a physical iPhone
+
+## Next — Kingdom Reborn
+- [ ] Expand kingdom buildings, research and hero equipment
+- [ ] Add ways to use campaign crowns
 
 ## Principles
 Short play sessions, satisfying combat, mobile-first, no pay-to-win design, original assets and an independent visual identity.

@@ -240,6 +240,7 @@ function showDefense(d) {
       d.fighter.color,
       100,
     );
+  if (d.surge) lineItem("Phase II", "", d.surge, "#d89dfc", 0);
   const threats = {};
   d.lanes.forEach((lane, i) => {
     const kinds = Object.keys(lane.threats).sort(

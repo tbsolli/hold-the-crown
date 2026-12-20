@@ -602,3 +602,49 @@ if sys.argv[-1]=='champions':
         for f in range(16):
             champion(f*64+32,-(k*64+46)/sy,k,f)
     finish()
+
+# Cloaked scouts, mirror bearers and rift walkers face down the roads.
+def corrupted(x, y, k, f):
+    a=f*pi/4
+    color=['7639a9','2871ad','c53b6d'][k]
+    glow=['da79ff+','53e4ff+','ff734c+'][k]
+    rim=['b6a4dd','f8d869','ffae72'][k]
+    z=abs(sin(a))*1.6
+    for side in (-1,1):
+        foot=(x+side*3,y+side*sin(a)*4,2)
+        pole(foot,(x+side*3,y,11+z),2.5,metal)
+        box(foot[0],foot[1],0,5,6,3,metal)
+        pole((x+side*5,y,18+z),(x+side*9,y-side*sin(a)*3,12+z),3,color)
+        cyl(x+side*6,y,17+z,4,4,rim,6,3)
+    cyl(x,y,6+z,8,13,color,9,6)
+    cyl(x,y,11+z,8,1.6,rim)
+    cyl(x,y,18+z,6.8,9,color,10,7)
+    pole((x,y,26+z),(x+sin(a)*2,y+4,35+z),7,color,9,1)
+    box(x,y-5,20+z,10,3,6,'141026')
+    for side in (-1,1):
+        box(x+side*2,y-7,22+z,2,2,2,glow)
+    if k==1:
+        for r,c,dy in [(12,rim,10),(10,color,11),(7,metal,12),(4,glow,13)]:
+            pole((x,y-8,13+z),(x,y-dy,13+z),r,c,6)
+        for side in (-1,1):
+            pole((x+side*4,y,26+z),(x+side*10,y,36+z),2.6,rim,6,0)
+    elif k==0:
+        for side in (-1,1):
+            pole((x+side*8,y,12+z),(x+side*15,y-8,18+z+sin(a)*4),2.2,glow,5,0)
+            for i in range(3):
+                pole((x+side*4,y,19+z),(x+side*(8+i*3),y+13+i*2,2+i+sin(a+i)*2),3.8,color,6,0)
+    else:
+        for j in range(6):
+            t=a+j*pi/3
+            u,v=x+14*cos(t),y+9*sin(t)
+            pole((u,v,14+z),(u,v,24+z),2.4,glow,4,0)
+        for side in (-1,1):
+            pole((x+side*8,y,12+z),(x+side*11,y,28+z),1.4,rim,7,1)
+            cyl(x+side*11,y,27+z,3.4,5,glow,6,0)
+
+if sys.argv[-1]=='corruption':
+    camera(512,192,'corruption')
+    for k in range(3):
+        for f in range(8):
+            corrupted(f*64+32,-(k*64+46)/sy,k,f)
+    finish()
