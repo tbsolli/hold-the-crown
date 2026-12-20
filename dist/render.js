@@ -89,6 +89,7 @@ function render() {
   if (!reduced && shake > 0)
     g.translate((rand() - 0.5) * shake * 0.48, (rand() - 0.5) * shake * 0.48);
   g.drawImage(background, -20, -20, W + 40, H + 40);
+  drawScenery();
   paintWeather();
   const plan = ended ? null : assaultFor(wave);
   const warning = plan && (!active || spawned < plan.end);
@@ -117,7 +118,13 @@ function render() {
     if (p.type === "beam") {
       g.globalAlpha = p.life / p.max;
       if (!reduced && p.color === types.storm.color) bolt(p);
-      else line(p.x, p.y, p.tx, p.ty, p.color, 4);
+      else {
+        line(p.x, p.y, p.tx, p.ty, p.color, 4);
+        if (!reduced) {
+          line(p.x, p.y, p.tx, p.ty, "#fffdec", 1.3);
+          star(p.tx, p.ty, (8 * p.life) / p.max, "#fff9df");
+        }
+      }
       g.globalAlpha = 1;
     } else if (p.type === "arrow" || p.type === "ballista") {
       g.save();
@@ -126,6 +133,10 @@ function render() {
       if (p.type === "ballista") {
         halo(-3, 0, 14, "#76ffb998");
         g.scale(1.35, 1.35);
+      }
+      if (!reduced) {
+        line(-28, 0, -13, 0, p.color + "6e", 2);
+        line(-21, 0, -14, 0, p.color, 1.4);
       }
       line(-16, 0, 0, 0, ink, 4);
       line(-16, 0, 0, 0, p.color, 2);
@@ -186,73 +197,84 @@ function render() {
   v.addColorStop(0.92, "#10221a00");
   v.addColorStop(1, "#10221a99");
   rect(0, 0, W, H, v);
-  if (!active && !ended && !warning && !shop.open) {
-    const title = field.name;
-    g.font = "700 17px Cinzel,serif";
-    g.textAlign = "center";
-    const r = Math.ceil(g.measureText(title).width / 2) + 25;
-    poly(
-      [
-        [210 - r, 16],
-        [222 - r, 3],
-        [198 + r, 3],
-        [210 + r, 16],
-        [198 + r, 29],
-        [222 - r, 29],
-      ],
-      "#b49355",
-    );
-    poly(
-      [
-        [212 - r, 16],
-        [223 - r, 4],
-        [197 + r, 4],
-        [208 + r, 16],
-        [197 + r, 28],
-        [223 - r, 28],
-      ],
-      "#0b2125",
-    );
-    g.fillStyle = "#ffe4a0";
-    g.fillText(title, 210, 22);
-  }
-  if (warning && !boss) {
-    tile(83, 4, 254, 28, 6, "#9e854e");
-    tile(84, 5, 252, 26, 6, "#0d232a");
-    g.font = "bold 16px Barlow,system-ui";
-    g.textAlign = "center";
-    g.fillStyle = plan.color;
-    g.fillText(
-      plan.name +
+  if (boss || warning || (!active && !ended && !shop.open)) {
+    // Keep type and heraldry proportional on tall phones and short tablets.
+    g.save();
+    g.translate(W / 2, 2);
+    const scale = Math.min(1.18, Math.sqrt(aspect));
+    g.scale(scale, scale / aspect);
+    if (boss) bossPanel(boss);
+    else if (warning) {
+      const text =
+        plan.name +
         " · " +
         laneName(plan) +
-        (active && spawned >= plan.start ? " · NOW" : " · Mid-wave"),
-      210,
-      23,
-      242,
+        (active && spawned >= plan.start ? " · NOW" : " · Mid-wave");
+      plaque(text, plan.color, 16, 144);
+    } else plaque(field.name, "#ffe7a1", 18);
+    g.restore();
+  }
+}
+function plaque(text, color, size, half = 0, boss = false, urgent = false) {
+  g.font =
+    "700 " +
+    size +
+    "px " +
+    (boss || half ? "Barlow,system-ui" : "Cinzel,serif");
+  const r = half || Math.ceil(g.measureText(text).width / 2) + 32;
+  function rim(w, y, fill) {
+    poly(
+      [
+        [-w, 17],
+        [13 - w, y],
+        [w - 13, y],
+        [w, 17],
+        [w - 13, 34 - y],
+        [13 - w, 34 - y],
+      ],
+      fill,
     );
   }
-  if (boss) {
-    rect(65, 2, 290, 30, boss.windup > 0 ? "#812c29" : "#351d2c");
-    g.font = "bold 16px Barlow,system-ui";
-    g.textAlign = "center";
-    g.fillStyle = "#ffedbb";
-    g.fillText(
-      boss.windup > 0
-        ? "Use Meteor to interrupt · " + Math.ceil(boss.windup) + " s"
-        : boss.stun > 0
-          ? ruler()[0] + " stunned"
-          : (boss.second ? "II · " : "") +
-            ruler()[0] +
-            " · " +
-            Math.ceil(boss.hp) +
-            " HP",
-      210,
-      22,
-      276,
-    );
-    rect(65, 32, (290 * boss.hp) / boss.max, 4, "#ffc452");
-  }
+  rim(r + 1, 0, "#091722");
+  rim(r, 1, fade(0, 1, 0, 33, "#fff0ad", "#a97338", "#e7bf6d"));
+  rim(
+    r - 2,
+    3,
+    urgent
+      ? "#8a2526"
+      : boss
+        ? "#3b1d36"
+        : fade(0, 2, 0, 32, "#183e44", "#0b1e29"),
+  );
+  for (const side of [-1, 1]) star(side * (r - 15), 17, 5, brass);
+  g.textAlign = "center";
+  g.fillStyle = color;
+  g.fillText(text, 0, 23, 2 * r - 44);
+}
+function bossPanel(boss) {
+  const urgent = boss.windup > 0;
+  const name = ruler()[0];
+  const text = urgent
+    ? "Use Meteor to interrupt · " + Math.ceil(boss.windup) + " s"
+    : boss.stun > 0
+      ? name + " stunned"
+      : (boss.second ? "II · " : "") +
+        name +
+        " · " +
+        Math.ceil(boss.hp) +
+        " HP";
+  plaque(text, "#fff3cd", 17, 153, true, urgent);
+  const ratio = clamp(boss.hp / boss.max, 0, 1);
+  tile(-134, 30, 268, 9, 4, "#0e1522");
+  tile(
+    -132,
+    32,
+    264 * ratio,
+    5,
+    2,
+    fade(-132, 32, 132, 32, "#f94d47", "#ffb546", "#fff39e"),
+  );
+  for (let i = -4; i <= 4; i++) rect(i * 26.4, 32, 1.3, 5, "#271228a8");
 }
 // Terrain follows the viewport. Keep units and towers proportional around
 // their feet even when the road is longer on a tall phone.

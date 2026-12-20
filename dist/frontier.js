@@ -7,7 +7,7 @@ function unitRow(kind) {
   if (corruptedRows.includes(kind)) return corruptedRows.indexOf(kind);
   return frontierRows.includes(kind)
     ? frontierRows.indexOf(kind)
-    : unitRows.indexOf(units[kind].model || kind);
+    : unitRows.indexOf(kind);
 }
 function paintWeather() {
   const weather = climate();
@@ -28,12 +28,9 @@ function paintWeather() {
   );
   const t = reduced ? 0 : clock;
   if (night || sky === "Dusk") {
-    for (const path of field.lanes) {
-      for (const y of [116, 256, 356]) {
-        const x = laneX(path, y) + (path[0] < 210 ? -26 : 26);
-        halo(x, y - 9, 30 + 3 * Math.sin(t * 4 + x), "#ff9e3999");
-      }
-    }
+    for (const [x, y] of scenery.lights)
+      halo(x, y, 28 + Math.sin(t * 4 + x) * 2, "#ffa1398c");
+    for (const x of [178, 242]) halo(x, 462, 23, "#ff9d317d");
   }
   if (reduced) return;
   for (let i = 0; i < 40; i++) {
