@@ -5,6 +5,8 @@ const depths = [0, 90, 160, 240, 315, 385, 445];
 const maps = [
   {
     name: "Kingswood",
+    river: 242,
+    mill: [128, 54.2],
     strength: 1,
     hint: "Three forest roads converge at the gate.",
     ground: "#3f6643",
@@ -27,6 +29,7 @@ const maps = [
   },
   {
     name: "Frostpass",
+    river: 175,
     strength: 1.15,
     hint: "Two ice trails meet early. Cover the bend with splash damage.",
     ground: "#7cabbc",
@@ -48,6 +51,7 @@ const maps = [
   },
   {
     name: "Cinder Rift",
+    river: 206,
     strength: 1.3,
     hint: "Crossing roads split again. Protect both flanks.",
     ground: "#613d41",
@@ -69,6 +73,8 @@ const maps = [
   },
   {
     name: "Amber Vale",
+    river: 298,
+    mill: [37, 134.2],
     strength: 1.36,
     hint: "Cover the western bottleneck before the fork.",
     ground: "#424538",
@@ -90,6 +96,7 @@ const maps = [
   },
   {
     name: "White Gorge",
+    river: 164,
     strength: 1.435,
     hint: "Watch the narrow pass in the east.",
     ground: "#424538",
@@ -110,6 +117,7 @@ const maps = [
   },
   {
     name: "Ashen Gate",
+    river: 192,
     strength: 1.51,
     hint: "Three approaches meet just before the keep.",
     ground: "#424538",
@@ -131,6 +139,8 @@ const maps = [
   },
   {
     name: "Thornwood",
+    river: 246,
+    mill: [58, 86.2],
     strength: 1.585,
     hint: "Block both crossings along the winding road.",
     ground: "#424538",
@@ -151,6 +161,7 @@ const maps = [
   },
   {
     name: "Moonfen",
+    river: 289,
     strength: 1.66,
     hint: "Protect the isolated east road.",
     ground: "#424538",
@@ -172,6 +183,7 @@ const maps = [
   },
   {
     name: "Glacier Watch",
+    river: 275,
     strength: 1.735,
     hint: "Concentrate fire on the central switchback.",
     ground: "#424538",
@@ -192,6 +204,7 @@ const maps = [
   },
   {
     name: "Crownfall",
+    river: 302,
     strength: 1.81,
     hint: "Guard all four roads to the final gate.",
     ground: "#424538",
