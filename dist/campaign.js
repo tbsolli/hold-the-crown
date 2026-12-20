@@ -167,6 +167,7 @@ $("skill").onclick = () => {
     return;
   spent = true;
   hero.cast();
+  if (wears("heart")) hp = Math.min(100, hp + 4);
   const talent = trainingFor(hero);
   if (talent.ward) hp = Math.min(100, hp + 6 * rankOf(talent));
   ring(champion.x, champion.y, hero.color, 90);

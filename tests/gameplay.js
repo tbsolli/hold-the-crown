@@ -1383,6 +1383,67 @@
       field = maps[0];
       reset();
     }
+    {
+      kingdom = newKingdom();
+      field = maps[0];
+      field.best = 5;
+      hero = heroes[0];
+      difficulty = 0;
+      reset();
+      kingdom.stone = 9;
+      kingdom.iron = 3;
+      kingdom.crowns = maps.slice(0, 3).map((m) => trialKey(m, 0));
+      check(!research("quarry") && !fit(0, "blade"), "districts required");
+      kingdom.levels.library = 1;
+      kingdom.levels.armory = 2;
+      check(
+        research("quarry") &&
+          !research("shields") &&
+          !kingdom.stone &&
+          !kingdom.iron,
+        "tuition and insufficient resources",
+      );
+      collectResources(null);
+      check(kingdom.stone >= 4 && !research("quarry"), "one study per save");
+      check(
+        fit(0, "blade") && fit(0, "lens") && !fit(0, "bow") && !fit(0, "axe"),
+        "crown budget and gear tiers",
+      );
+      check(
+        championPower(kits[0]) > kits[0].power && intel.shade.includes("140"),
+        "hero equipment effects",
+      );
+      saveKingdom();
+      kingdom = readKingdom();
+      check(!freeCrowns() && wears("lens") && studied("quarry"), "realm load");
+      check(
+        fit(0, "lens") &&
+          fit(0, "bow") &&
+          freeCrowns() === 1 &&
+          championRange(kits[0]) === kits[0].range + 20,
+        "refund and swap",
+      );
+      kingdom.stone = 99;
+      kingdom.iron = 99;
+      $("start").click();
+      check(
+        active && !fit(0, "bow") && !research("shields"),
+        "no changes during combat",
+      );
+      reset();
+      kingdom.gear[0].charm = "lens";
+      kingdom.research.push("quarry", "hunt", "unknown");
+      saveKingdom();
+      kingdom = readKingdom();
+      check(
+        freeCrowns() === 1 &&
+          wears("bow") &&
+          !wears("lens") &&
+          kingdom.research.length === 1,
+        "sanitize overspent and locked items",
+      );
+      kingdom = newKingdom();
+    }
     // Dense waves must produce the same battle outcome at both effects settings.
     function stress(low) {
       reduced = low;

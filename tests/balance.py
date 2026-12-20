@@ -17,6 +17,7 @@ with sync_playwright() as pw:
         ("idle", 0),
         ("mixed", 0),
         ("veteran", 0),
+        ("reborn", 0),
         ("mixed", 1),
         ("mixed", 2),
         ("runes", 0),

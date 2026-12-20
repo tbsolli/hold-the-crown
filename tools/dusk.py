@@ -454,9 +454,9 @@ if sys.argv[-1]=='towers':
         for f in range(5):tower(f*96+48,-(k*96+73)/sy,f+1,k)
     finish()
 
-def kingdom():
-    """Four districts surrounding the royal road in the kingdom menu."""
-    camera(420, 268, 'kingdom')
+def kingdom(expanded=False):
+    """Districts surrounding the royal road in the kingdom menu."""
+    camera(420, 402 if expanded else 268, 'capital' if expanded else 'kingdom')
     box(210, -180, -5, 460, 420, 5, '53623c')
     for j in range(72):
         y = 4*j
@@ -519,8 +519,45 @@ def kingdom():
         a=j*pi/4
         cyl(210+7*cos(a),y+7*sin(a),39,3,14,gold,6,.1)
     torch(210,y,41,6000)
+    if expanded:
+        box(210,-460,-6,460,260,6,'53623c')
+        for j in range(64,104):
+            for i in range(55):
+                x,v=i*8+j%2*4,4*j
+                if (j>=72 and abs(x-210)<23) or (abs(v-270)<14 and abs(x-210)>=23):
+                    box(x,-v/sy,0,7.7,4.9,U(.5,1.5),pick(stone))
+        for i in range(170):
+            x,y=pick([15,165,253,406])+U(-15,15),-U(295,426)/sy
+            for j in range(4):
+                cyl(x,y,j*8,13-j*2,20,pick(['223c35','214434','3d6035']),9,.2,.35)
+        # Observatory rotunda and stone steps
+        x,y=103,-350/sy
+        for j in range(3):cyl(x,y,j*4,57-j*4,4,stone[3],16)
+        cyl(x,y,12,36,39,'234761',16)
+        for j in range(12):
+            a=j*pi/6
+            u,v=x+42*cos(a),y+42*sin(a)
+            cyl(u,v,12,4,39,'f2e1b3',8)
+            cyl(u,v,45,5,6,gold,8)
+            cyl(x+36*cos(a+.26),y+36*sin(a+.26),22,3,17,'76eaff+',8)
+        cyl(x,y,51,49,6,gold,16)
+        for j in range(6):
+            cyl(x,y,57+j*5,45-j*j,5,'238293',16,45-(j+1)**2)
+        cyl(x,y,87,9,15,gold,10,1)
+        # Armory with crossed blades and a central banner
+        x=312
+        house(x,y,2.2)
+        y-=43
+        box(x,y,1,36,4,48,'992337')
+        for sign in (-1,1):
+            pole((x-sign*21,y-5,8),(x+sign*31,y-5,65),5,'d9ecff',6,2)
+            pole((x-sign*24,y-7,27),(x-sign*4,y-7,11),3,gold,6,3)
+            torch(x+sign*43,y,19,6800)
+        cyl(x,y-9,29,7,12,gold,8,2)
+        for u in (178,242):torch(u,-307/sy,12,7500)
     finish()
 
+if sys.argv[-1]=='capital': kingdom(True)
 if sys.argv[-1]=='kingdom':
     kingdom()
 

@@ -5,8 +5,16 @@ Original mobile-first medieval tower-defense game. Build a fortress, survive ene
 ## Private playtest (v0.1)
 [Open the private Sites playtest](https://hold-the-crown-siege.dancingtune32.chatgpt.site) (ChatGPT sign-in may be required).
 
-## Play v1.8
+## Play v1.9
 [Public GitHub Pages playtest](https://tbsolli.github.io/hold-the-crown/)
+
+### Kingdom Reborn
+
+Open **Menu → Kingdom** between waves. Tap the **Library** or **Armory** on the new southern road and build it. Both have four levels. **Research** and **Equipment** let you preview every unlock before you build.
+
+- **Research** adds two permanent options per Library level. Each study costs 9/3, 18/6, 30/10 or 45/15 stone/iron according to its tier. Start with Quarrying for more income or Shield wall for sturdier guards. Later studies improve guard attacks, boss loot, repairs, Meteor and tower hits against elites.
+- **Equipment** lets each unlocked hero carry one weapon and one charm. Pick a hero from the list to edit their gear without changing your active hero. Only the active hero gets combat bonuses. Try Yew bow for longer reach with Sun lens to reveal distant Shades.
+- **Crowns** come from optional wave 4 Crown Trials. Each item reserves one to four crowns from your shared total, matching its Armory tier. Tap an equipped item to release every crown or swap directly and pay the difference. Your trial records stay intact.
 
 ### The Corruption
 
@@ -113,6 +121,8 @@ Open **Menu → Kingdom** or tap the resource payout on the wave reward screen. 
 | Forge | 4% more tower damage |
 | Academy | 1 second off the next Meteor cooldown |
 | Barracks | 2 extra fortress HP repaired after a clear, +5 HP per guard and an extra guard at levels 1 and 3 |
+| Library | Two new studies to buy |
+| Armory | One new weapon and one new charm to equip |
 
 Each clear awards 3 stone and 1, 2 or 3 iron on Normal, Hard or Nightmare. Boss waves add 2 iron. Each campaign star gives 3 stone and 1 iron once, including stars from v1.0. There are no timers. Your kingdom and hero training are saved locally under `htc-kingdom-v1`. Use the same browser and site to keep your progress. Clearing site data will erase it.
 
@@ -197,7 +207,7 @@ Open http://localhost:8001/tests/ and expect PASS. The seeded browser test exerc
 Chromium portrait checks covered 320×568, 375×667, 390×844, 430×810 and 768×1024. The terrain is cached and particle counts are capped. Frame pacing, audio and touch on physical iOS devices still need playtesting. Late-wave balance remains provisional.
 
 ### Balance simulation
-With the server above and Python Playwright plus Chromium installed, run `python3 tests/balance.py http://localhost:8001/dist/`. Each strategy plays all ten maps with three seeds at 30 simulation steps per second, buying between waves and taking the first reward. The first six strategies stop upgrading at level 5 for comparisons with 1.1.3. The rune strategy buys the first rune and level 7 when affordable. Passive strategies skip Meteor and hero skills. Veteran, Hard and Nightmare scenarios start with trained heroes and upgraded buildings.
+With the server above and Python Playwright plus Chromium installed, run `python3 tests/balance.py http://localhost:8001/dist/`. Each strategy plays all ten maps with three seeds at 30 simulation steps per second, buying between waves and taking the first reward. The first seven strategies stop upgrading at level 5 for comparisons with 1.1.3. The rune strategy buys the first rune and level 7 when affordable. Passive strategies skip Meteor and hero skills. Veteran, Hard and Nightmare scenarios start with trained heroes and upgraded buildings.
 
 | Normal strategy | Wave 5 in 1.1.3 | Wave 5 in 1.2 | Wave 10 in 1.2 |
 | --- | ---: | ---: | ---: |
@@ -208,6 +218,8 @@ With the server above and Python Playwright plus Chromium installed, run `python
 | Mixed, rush first rune | — | 22/30 | 7/30 |
 
 The 1.3 benchmark adds a mixed Mystic lineup with an Inferno cannon. In 240 seeded runs across eight scenarios, active Classic builds on Normal cleared wave 5 in 25/30 trials and wave 10 in 14/30. The Mystic lineup cleared them in 16/30 and 10/30 respectively. Passive Archers cleared wave 5 in 11/30. Veteran builds retain level 3 districts for comparison.
+
+The 1.9 benchmark covers 570 seeded runs. On Normal, the veteran strategy cleared wave 10 in 20/30 runs. With all eight studies plus Kingsbane and Moonstone on Rowan, it cleared 21/30. Both cleared wave 5 in 27/30. This comparison covers one loadout and three seeds per map. Physical iPhone Safari verification is still pending.
 
 The 1.8 benchmark covers 540 seeded runs with an independent lane roll to keep reward sequences comparable. Active strategies attempt to break seals every 0.2 game seconds. Mixed active Normal cleared waves 5 and 10 in 22/30 and 8/30 runs. Passive Archers cleared wave 5 in 10/30. The trial strategy earned 24/30 crowns. Human response time at double speed and physical iPhone performance still need playtesting.
 
@@ -236,10 +248,10 @@ This branch uses original Blender models for ten campaign maps, nine tower famil
 To rebuild the artwork from the repository root with Blender 4.3 and ImageMagick, run
 
 ```sh
-for scene in 0 1 2 3 4 5 6 7 8 9 towers units kingdom orders rulers legends frontier champions corruption; do
+for scene in 0 1 2 3 4 5 6 7 8 9 towers units kingdom orders rulers legends frontier champions corruption capital; do
   blender -b -t 2 -P tools/dusk.py -- "$scene"
 done
-for name in map0 map1 map2 map3 map4 map5 map6 map7 map8 map9 towers units kingdom orders rulers legends frontier champions corruption; do
+for name in map0 map1 map2 map3 map4 map5 map6 map7 map8 map9 towers units kingdom orders rulers legends frontier champions corruption capital; do
   convert "dist/dusk/$name.png" -quality 88 "dist/dusk/$name.webp"
 done
 ```

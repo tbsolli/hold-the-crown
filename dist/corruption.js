@@ -10,7 +10,9 @@ function cloaked(e) {
     e.y < 320 &&
     !e.blocker &&
     !(e.slow > 0 || e.root > 0 || e.reveal > 0) &&
-    (!hero || Math.hypot(e.x - champion.x, e.y - champion.y) > 95)
+    (!hero ||
+      Math.hypot(e.x - champion.x, e.y - champion.y) >
+        (wears("lens") ? 140 : 95))
   );
 }
 function corruptionStep(e, dt) {
