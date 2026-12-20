@@ -29,6 +29,7 @@ function newKingdom() {
   return {
     talents: [0, 0, 0],
     awards: {},
+    crowns: [],
     stone: 6,
     iron: 2,
     stars: 0,
@@ -46,6 +47,12 @@ function readKingdom() {
       Number.isSafeInteger(n) && n >= 0 && n <= max;
     for (const key of ["stone", "iron", "stars"])
       if (valid(saved[key])) data[key] = saved[key];
+    if (Array.isArray(saved.crowns)) {
+      for (const map of maps)
+        for (let i = 0; i < modes.length; i++)
+          if (saved.crowns.includes(trialKey(map, i)))
+            data.crowns.push(trialKey(map, i));
+    }
     let budget = capacity(data.stars);
     for (let i = 0; i < 3; i++) {
       const rank = saved.talents?.[i];

@@ -227,6 +227,7 @@ function render() {
         (active && spawned >= plan.start ? " · NOW" : " · Mid-wave"),
       210,
       23,
+      242,
     );
   }
   if (boss) {

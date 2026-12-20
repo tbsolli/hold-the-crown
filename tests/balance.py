@@ -23,6 +23,8 @@ with sync_playwright() as pw:
         ("mystic", 0),
         ("legends", 0),
         ("talents", 0),
+        ("trial", 0),
+        ("adaptive", 2),
     ]:
         groups = []
         for i in range(10):
@@ -57,6 +59,8 @@ with sync_playwright() as pw:
             round(mean(r[4][0] if won(r, 5) else 0 for r in runs)),
             flush=True,
         )
+        if strategy == "trial":
+            print("Crowns", sum(won(r,4) and r[3][3] == 12 for r in runs), "of",len(runs))
         if len(sys.argv) > 2:
             with open(sys.argv[2], "a") as f:
                 print(json.dumps([strategy, mode, groups]), file=f)

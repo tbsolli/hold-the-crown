@@ -301,6 +301,15 @@ function inspectTower(s, choice = s.level >= 5 ? s.rune : s.path || 0) {
   const type = s.type,
     t = types[type],
     level = s.level;
+  const aim = $("aim");
+  aim.value = s.aim || "auto";
+  aim.querySelector('[value="air"]').disabled = [s, s.echo].every(
+    (t) => !t || t.type === "cannon" || t.type === "alchemist",
+  );
+  aim.onchange = () => {
+    s.aim = aim.value;
+    if (s.echo) s.echo.aim = s.aim;
+  };
   fusionPanel(s);
   if (level >= 7) {
     const [legend, rune] = legends[type];

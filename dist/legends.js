@@ -76,6 +76,7 @@ function clearSite(s) {
     kick: 0,
     angle: 0,
     echo: null,
+    aim: "auto",
   });
 }
 const fusionCost = 90;
@@ -94,7 +95,14 @@ function fuse(host, donor) {
   if (!eligible(host, donor) || gold < fusionCost) return false;
   gold -= fusionCost;
   host.spent += donor.spent + fusionCost;
-  host.echo = { ...donor, x: host.x, y: host.y, log: host.log, cd: 0 };
+  host.echo = {
+    ...donor,
+    aim: host.aim,
+    x: host.x,
+    y: host.y,
+    log: host.log,
+    cd: 0,
+  };
   host.log.partner = donor.type;
   if (host.level === 8 || donor.level === 8) award("arsenal");
   clearSite(donor);

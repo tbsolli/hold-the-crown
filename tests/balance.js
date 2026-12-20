@@ -28,6 +28,16 @@
   reduced = true;
   const result = [];
   for (let level = 1; level <= maxWave; level++) {
+    if (strategy === "trial" && level === trialWave) trialOn = true;
+    const adaptive = strategy === "adaptive";
+    const flying = adaptive && !!airForecast(level);
+    if (
+      adaptive &&
+      level >= 6 &&
+      eligible(slots[4], slots[5]) &&
+      gold >= fusionCost
+    )
+      fuse(slots[4], slots[5]);
     for (const [k, type] of [
       [4, "storm"],
       [5, "arrow"],
@@ -48,7 +58,14 @@
                 "shrine",
               ]
             : null,
-        t = archers ? "arrow" : (lineup?.[k] ?? type),
+        t =
+          adaptive && k === 5 && slots[4].echo
+            ? flying
+              ? "ballista"
+              : "cannon"
+            : archers
+              ? "arrow"
+              : (lineup?.[k] ?? type),
         cost = types[t].cost;
       if (s.type || gold < cost) continue;
       gold -= cost;
@@ -78,6 +95,9 @@
         s.cd = 0;
       }
     }
+    if (adaptive) {
+      slots[6].aim = flying ? "air" : "support";
+    }
     $("start").click();
     let low = hp;
     for (let tick = 0; tick < 3600 && active; tick++) {
@@ -99,7 +119,7 @@
       }
     }
     if (active) throw new Error("Wave timeout");
-    result.push([hp, low, gold]);
+    result.push([hp, low, gold, trialKills]);
     if (ended) break;
     $("options").firstChild.click();
   }

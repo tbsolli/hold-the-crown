@@ -43,6 +43,8 @@ function assaultFor(level) {
   const start = Math.floor(count * 0.48);
   const length = Math.min(18, 4 + level);
   const lane = (map + level + Math.floor(level / 3)) % field.lanes.length;
+  if (trialOn && level === trialWave)
+    return { ...trialFor(field), lane, start, end: start + trialSize };
   return { ...assaults[key], key, lane, start, end: start + length };
 }
 function inAssault(plan, index) {

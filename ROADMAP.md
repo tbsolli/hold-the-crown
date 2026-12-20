@@ -119,10 +119,16 @@
 - [x] Defense reports for victories and defeats with lane losses and soldier contributions
 - [x] Archer armor break and synergy with soldier blocks
 - [x] Tune Siege talents and enemy health after the first boss
-- [ ] Evaluate Nightmare with adaptive tower purchases and fusion
+- [x] Evaluate Nightmare with adaptive tower purchases and fusion
+
+## v1.6 — Crown Trials
+- [x] Optional wave 4 assaults on all ten battlefields
+- [x] Track marked enemies, 30 crowns and first-clear rewards
+- [x] Tower targeting controls and shared fusion priorities
+- [ ] Verify native targeting controls on a physical iPhone
 
 ## Later — Campaign variety
-- [ ] More enemy archetypes and map-specific challenges
+- [ ] More enemy archetypes and late-game challenges
 
 ## Principles
 Short play sessions, satisfying combat, mobile-first, no pay-to-win design, original assets and an independent visual identity.
