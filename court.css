@@ -823,3 +823,28 @@ dialog small,
     font-size: 12px;
   }
 }
+.stage {
+  position: relative;
+}
+#seal {
+  position: absolute;
+  top: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  min-height: 48px;
+  min-width: min(200px, 88%);
+  font: 700 17px var(--body);
+  background: linear-gradient(150deg, #a8ffe4, #58d3b5);
+  border: 2px solid #e2fff4;
+  border-radius: 12px;
+  color: #082727;
+  box-shadow: 0 2px 12px #06131a;
+  touch-action: manipulation;
+}
+#seal:disabled {
+  background: #382047;
+  border-color: #d4a2eb;
+  color: #f4d5ff;
+  opacity: 1;
+}
