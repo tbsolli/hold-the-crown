@@ -394,6 +394,23 @@ function drawEnemy(e) {
       color,
     );
   }
+  if (e.marked) {
+    const x = e.x,
+      base = y + 4;
+    tile(x - 8, base - 9, 16, 11, 3, ink);
+    poly(
+      [
+        [x - 6, base - 7],
+        [x - 3, base - 4],
+        [x, base - 8],
+        [x + 3, base - 4],
+        [x + 6, base - 7],
+        [x + 5, base],
+        [x - 5, base],
+      ],
+      "#ffcf54",
+    );
+  }
   if (e.hp < e.max || e.kind === "boss") {
     const top = y - (air ? 28 : 38) * s;
     rect(e.x - 12 * s, top, 24 * s, 4, ink);

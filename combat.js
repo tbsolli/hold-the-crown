@@ -126,11 +126,13 @@ function offer(unlocked) {
   const air = airForecast(wave + 1);
   $("airNotice").textContent = [
     air ? "Next · " + air : "Next · Ground only",
-    wave === 5
-      ? "Frost breaks shields"
-      : (wave + 1) % 5 === 0
-        ? ruler()[0]
-        : "",
+    wave === trialWave - 1
+      ? "Crown Trial in Wave intel"
+      : wave === 5
+        ? "Frost breaks shields"
+        : (wave + 1) % 5 === 0
+          ? ruler()[0]
+          : "",
   ]
     .filter(Boolean)
     .join(" · ");
@@ -193,6 +195,8 @@ function offer(unlocked) {
   $("cards").showModal();
 }
 function reset() {
+  trialOn = false;
+  delete $("planning").dataset.level;
   guardLane = -1;
   formation = 0;
   soldiers = [];
@@ -359,6 +363,7 @@ $("start").onclick = () => {
     fallen = [];
     revivals = 0;
     drop = null;
+    trialKills = 0;
     muster();
     beginTally();
     waveKills = 0;
@@ -508,6 +513,7 @@ function damage(e, dmg, color, log) {
   if (e.hp <= 0) {
     e.dead = true;
     waveKills++;
+    if (e.marked) trialKills++;
     kills++;
     if (log) log.kills = (log.kills || 0) + 1;
     if (e.kind === "boss") lootBoss();
@@ -630,8 +636,14 @@ const intel = {
   raider: "Raiders · Ground troops.",
 };
 $("planning").onclick = () => {
+  renderIntel();
+  $("intel").showModal();
+};
+function renderIntel() {
   const list = $("scouts");
   list.replaceChildren();
+  list.scrollTop = 0;
+  trialOffer(list);
   frontIntel(list);
   eliteIntel(list);
   const plan = assaultFor(wave);
@@ -679,8 +691,7 @@ $("planning").onclick = () => {
         : intel[kind]);
     list.append(row);
   }
-  $("intel").showModal();
-};
+}
 $("closeIntel").onclick = () => $("intel").close();
 function support(e, dt) {
   e.timer = (e.timer ?? 2) - dt;
@@ -716,6 +727,7 @@ function support(e, dt) {
       hp: life,
       max: life,
       raised: true,
+      marked: false,
       blocker: null,
       intercepted: false,
       elite: null,
@@ -760,17 +772,20 @@ function spawn() {
       ? 1
       : spawned % field.lanes.length;
   if (plan && spawned === plan.start) cue("horn", laneX(field.lanes[lane], 48));
+  const marked = plan?.key === "trial" && inAssault(plan, spawned);
   const elite = eliteAt(wave, spawned);
   const unit = units[kind],
     health = Math.round(
       unit.hp *
         (elite === "armored" ? 2 : elite ? 1.35 : 1) *
         wavePressure(wave) *
+        (marked ? 1.25 : 1) *
         (kind === "boss" ? 1.1 : 1),
     ),
     off = rnd(-17, 17);
   enemies.push({
     kind,
+    marked,
     elite,
     air: !!unit.air,
     x: laneX(field.lanes[lane], 48) + off,
@@ -875,7 +890,10 @@ function updateHUD() {
   $("hp").textContent = Math.ceil(hp) + "%";
   $("gold").textContent = gold;
   $("wave").textContent = wave;
-  $("kills").textContent = kills + " defeated";
+  $("kills").textContent =
+    active && trialOn
+      ? "♛ " + trialKills + "/" + trialSize
+      : kills + " defeated";
   $("record").textContent = "Banners · " + banner.name + " · Best " + best;
   $("record").style.color = banner.color;
   $("record").disabled =
@@ -894,6 +912,12 @@ function updateHUD() {
   $("battleBar").hidden = !active && !ended;
   if (!active && !ended && $("planning").dataset.level !== String(wave)) {
     $("planning").dataset.level = wave;
+    $("intelLabel").textContent =
+      wave === trialWave
+        ? trialOn
+          ? "♛ Trial active ›"
+          : "♛ Crown Trial ›"
+        : "Wave intel ›";
     const air = airForecast(wave);
     $("forecast").classList.toggle("air", !!air);
     $("forecast").textContent = air
@@ -1205,6 +1229,7 @@ function step(dt) {
     $("victory").textContent = recordClear();
     settleWar();
     collectResources(fighter);
+    settleTrial();
     finishTally();
     offer(unlocked);
     wave++;
@@ -1218,6 +1243,16 @@ function step(dt) {
   }
 }
 
+function targetScore(s, e) {
+  if (s.aim === "strong") return e.hp;
+  const preferred =
+    s.aim === "support"
+      ? e.kind === "healer" || e.kind === "necro"
+      : e.air &&
+        (s.aim === "air" ||
+          ((!s.aim || s.aim === "auto") && s.type === "ballista"));
+  return e.y + (preferred ? H : 0);
+}
 function fireTower(s, dt) {
   s.kick = Math.max(0, s.kick - dt * 12);
   s.cd -= dt + Math.min(dt, rally);
@@ -1229,7 +1264,7 @@ function fireTower(s, dt) {
   for (const e of enemies) {
     if (e.dead || ((s.type === "cannon" || s.type === "alchemist") && e.air))
       continue;
-    const score = e.y + (s.type === "ballista" && e.air ? H : 0);
+    const score = targetScore(s, e);
     if (score > priority && Math.hypot(e.x - s.x, e.y - s.y) < power.range) {
       target = e;
       priority = score;
