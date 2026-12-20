@@ -155,5 +155,9 @@
 - [x] Add ambient motion, reduced effects and a segmented boss bar
 - [ ] Verify contrast and frame pacing on physical iPhones
 
+## v2.0.1 — Live upgrades
+- [x] Keep combat running while inspecting, upgrading or selling towers
+- [x] Refresh gold, damage and coverage without clearing the selected path
+
 ## Principles
 Short play sessions, satisfying combat, mobile-first, no pay-to-win design, original assets and an independent visual identity.
