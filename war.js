@@ -128,7 +128,9 @@ function muster() {
   breached = false;
   soldiers = Array.from({ length: soldierCount() }, (_, i) => {
     const max = Math.round(
-      (33 + 5 * kingdom.levels.barracks) * (trained(0, 1) ? 1.3 : 1),
+      (33 + 5 * kingdom.levels.barracks) *
+        (trained(0, 1) ? 1.3 : 1) *
+        (studied("shields") ? 1.1 : 1),
     );
     return { ...postFor(i), max, hp: max, cool: 0, returning: 0, target: null };
   });
@@ -177,7 +179,14 @@ function defend(dt) {
     if (s.cool <= 0) {
       s.cool += 0.76;
       const before = e.hp;
-      damage(e, 6 + wave * 1.4 + kingdom.levels.barracks * 2, "#81efca");
+      damage(
+        e,
+        6 +
+          wave * 1.4 +
+          kingdom.levels.barracks * 2 +
+          (studied("pikes") ? 2 : 0),
+        "#81efca",
+      );
       defense.damage += before - Math.max(0, e.hp);
       if (e.dead) defense.kills++;
       cue("druid", s.x);

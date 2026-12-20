@@ -333,7 +333,7 @@ function paintChampion() {
   }
   if (c.moving || !active) {
     g.beginPath();
-    g.arc(c.x, c.y, kits[id].range, 0, 2 * Math.PI);
+    g.arc(c.x, c.y, championRange(kits[id]), 0, 2 * Math.PI);
     g.fillStyle = hero.color + "0b";
     g.fill();
     g.strokeStyle = hero.color + "80";

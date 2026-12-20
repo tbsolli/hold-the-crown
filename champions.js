@@ -121,7 +121,10 @@ const kits = [
     ],
   },
 ];
-const championPower = (kit) => kit.power * (1 + 0.11 * (wave - 1));
+const championPower = (kit) =>
+  kit.power * (1 + 0.11 * (wave - 1)) * (wears("blade") ? 1.12 : 1);
+const championRange = (kit) => kit.range + (wears("bow") ? 20 : 0);
+const championDelay = (kit) => kit.delay / (wears("fang") ? 1.2 : 1);
 let champion;
 function deployHero() {
   // On some maps the center of the junction is a build site.
@@ -162,6 +165,8 @@ function championStrike(e, power, beam = true) {
   if (e.dead) return;
   if (beam) magicBeam(champion, e, hero.color);
   const before = e.hp;
+  if (wears("axe") && (e.elite || e.kind === "boss")) power *= 1.6;
+  if (wears("moon") && (e.slow > 0 || e.blocker)) power *= 1.25;
   damage(e, power, hero.color);
   if (defense?.fighter) {
     defense.fighter.damage += before - Math.max(0, e.hp);
@@ -177,9 +182,10 @@ function stepChampion(dt) {
     const dx = c.tx - c.x,
       dy = c.ty - c.y,
       d = Math.hypot(dx, dy);
-    if (d > dt * 168) {
-      c.x += (dx * dt * 168) / d;
-      c.y += (dy * dt * 168) / d;
+    const stride = dt * 168 * (wears("boots") ? 1.35 : 1);
+    if (d > stride) {
+      c.x += (dx * stride) / d;
+      c.y += (dy * stride) / d;
       return;
     }
     c.x = c.tx;
@@ -198,7 +204,7 @@ function stepChampion(dt) {
     if (
       e.dead ||
       (ground && e.air) ||
-      Math.hypot(c.x - e.x, c.y - e.y) > kit.range
+      Math.hypot(c.x - e.x, c.y - e.y) > championRange(kit)
     )
       continue;
     const priority =
@@ -213,7 +219,7 @@ function stepChampion(dt) {
     } else if (!second || e.y > second.y) second = e;
   }
   if (!target) return;
-  c.cd = kit.delay;
+  c.cd = championDelay(kit);
   c.swing = 0.42;
   const path = skill.xp >= 8 ? skill.path : 0;
   const power = championPower(kit);
