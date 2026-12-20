@@ -34,7 +34,7 @@ function newKingdom() {
     iron: 2,
     stars: 0,
     levels: { mine: 0, forge: 0, academy: 0, barracks: 0 },
-    training: heroes.map(() => ({ xp: 0, ward: false })),
+    training: heroes.map(() => ({ xp: 0, ward: false, path: 1 })),
   };
 }
 let persistent = true;
@@ -72,6 +72,7 @@ function readKingdom() {
       const skill = saved.training?.[i];
       if (valid(skill?.xp, 8)) entry.xp = skill.xp;
       entry.ward = skill?.ward === true;
+      entry.path = skill?.path === 2 ? 2 : 1;
     });
   } catch {
     persistent = false;
@@ -216,27 +217,66 @@ function showTraining() {
   const status = document.createElement("small");
   status.textContent =
     rank === 2
-      ? "Mastered. Choose a talent between waves."
+      ? "Mastered. Change both talents freely between waves."
       : "Clear waves with " +
         hero.name +
         " for +1 XP. Next level at " +
         (rank ? 8 : 3) +
         " XP.";
-  $("training").append(title, status);
-  const n = rank || 1;
-  for (const ward of [false, true]) {
-    const b = document.createElement("button");
-    b.textContent = ward
-      ? "Guardian · Repair " + 6 * n + " HP on cast"
-      : "Focus · " + hero.bonus(n);
-    b.disabled = !rank;
-    b.setAttribute("aria-pressed", rank > 0 && skill.ward === ward);
-    b.onclick = () => {
-      if (active || !rank) return;
-      skill.ward = ward;
-      saveKingdom();
-      showTraining();
-    };
-    $("training").append(b);
+  const kit = kits[heroes.indexOf(hero)];
+  const basics = document.createElement("small");
+  basics.textContent =
+    kit.role +
+    " · " +
+    Math.round(championPower(kit) * 10) / 10 +
+    " DMG every " +
+    kit.delay +
+    "s · " +
+    kit.range +
+    " range · " +
+    kit.passive;
+  const cast = document.createElement("small");
+  cast.textContent = hero.skill + " · Once per wave. " + hero.detail;
+  $("training").append(title, basics, cast, status);
+  function branch(heading, labels, ready, selected, apply) {
+    const text = document.createElement("small");
+    text.textContent = heading;
+    const group = document.createElement("div");
+    group.className = "warGroup";
+    labels.forEach(([name, info], i) => {
+      const b = document.createElement("button");
+      b.textContent = name;
+      const note = document.createElement("small");
+      note.textContent = info;
+      b.append(note);
+      b.disabled = !ready || active;
+      b.setAttribute("aria-pressed", ready && selected === i);
+      b.onclick = () => {
+        if (!ready || active) return;
+        apply(i);
+        saveKingdom();
+        showTraining();
+      };
+      group.append(b);
+    });
+    $("training").append(text, group);
   }
+  const n = rank || 1;
+  branch(
+    "Skill · 3 XP",
+    [
+      ["Focus", hero.bonus(n)],
+      ["Guardian", "Repair " + 6 * n + " HP on cast"],
+    ],
+    rank > 0,
+    Number(skill.ward),
+    (i) => (skill.ward = !!i),
+  );
+  branch(
+    "Attack · 8 XP",
+    kit.paths,
+    rank === 2,
+    skill.path - 1,
+    (i) => (skill.path = i + 1),
+  );
 }

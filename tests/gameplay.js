@@ -870,7 +870,7 @@
     reset();
     trainingFor(hero).xp = 8;
     $("heroPicker").click();
-    $("training").lastChild.click();
+    $("training").querySelector(".warGroup button:last-child").click();
     $("closeHeroes").click();
     hp = 50;
     $("start").click();
@@ -1114,6 +1114,126 @@
       check(shot() === line[0], "gate priority");
       clearSite(tower);
       check(tower.aim === "auto", "sale resets aim");
+      reset();
+    }
+    {
+      kingdom = newKingdom();
+      difficulty = 0;
+      for (const map of maps) {
+        field = map;
+        reset();
+        check(
+          slots.every(
+            (s) => Math.hypot(champion.x - s.x, champion.y - s.y) > 30,
+          ),
+          "clear hero spawn " + map.name,
+        );
+      }
+      field = maps[0];
+      for (const [i, h] of heroes.entries()) {
+        maps[i].best = 5;
+        equip(h);
+        reset();
+        check(hero === h, "equip " + h.name);
+        const talent = trainingFor(h);
+        talent.xp = 8;
+        $("heroPicker").click();
+        $("training").lastChild.lastChild.click();
+        check(
+          readKingdom().training[i].path === 2,
+          "attack path saved " + h.name,
+        );
+        $("closeHeroes").click();
+        const x = champion.x;
+        moveHero(110, 260);
+        step(0.05);
+        check(champion.x < x && champion.x > 110, "walk " + h.name);
+        for (let j = 0; j < 20; j++) step(0.1);
+        check(
+          champion.x === 110 && champion.y === 260 && !champion.moving,
+          "arrive " + h.name,
+        );
+        $("start").click();
+        spawn();
+        spawn();
+        const [foe, ally] = enemies;
+        for (const e of enemies)
+          Object.assign(e, {
+            hp: 500,
+            max: 500,
+            x: 120,
+            y: 250,
+            kind: "raider",
+            air: false,
+          });
+        ally.kind = "healer";
+        stepChampion(0.05);
+        check(
+          defense.fighter.damage > 0 && defense.fighter.name === h.name,
+          "hero attack " + h.name,
+        );
+        if (i === 4)
+          check(
+            ally.hp < 500 && foe.hp === 500 && ally.timer === 2.5,
+            "assassin prioritizes support",
+          );
+        if (i === 5) check(ally.hp < 500 && foe.hp < 500, "ranger twin shot");
+        champion.cd = 0;
+        ally.air = foe.air = true;
+        const dealt = defense.fighter.damage;
+        stepChampion(0.05);
+        check(
+          (defense.fighter.damage === dealt) === [0, 3, 4].includes(i),
+          "hero air eligibility " + h.name,
+        );
+        hp = 60;
+        soldiers[0].hp = 0;
+        soldiers[0].returning = 3;
+        const remaining = foe.hp;
+        updateHUD();
+        $("skill").click();
+        if (i === 3)
+          check(
+            hp === 80 &&
+              soldiers[0].hp === soldiers[0].max &&
+              !soldiers[0].returning,
+            "sanctuary restores soldiers",
+          );
+        if (i === 4)
+          check(
+            foe.hp === remaining - Math.ceil(remaining * 0.8),
+            "ambush damage",
+          );
+        if (i === 5) check(foe.hp === remaining - 51, "nightfall damage");
+        check(spent && $("skill").disabled, "one ability " + h.name);
+        render();
+        enemies = [];
+        spawned = total;
+        step(0.01);
+        $("summary").click();
+        $("defenseTab").click();
+        check(
+          $("ranking").textContent.includes(h.name),
+          "hero report " + h.name,
+        );
+        $("return").click();
+        $("options").firstChild.click();
+      }
+      const old = newKingdom();
+      old.training = old.training
+        .slice(0, 3)
+        .map(() => ({ xp: 8, ward: true }));
+      localStorage.setItem(kingdomKey, JSON.stringify(old));
+      kingdom = readKingdom();
+      check(
+        kingdom.training.length === 6 &&
+          kingdom.training[2].ward &&
+          kingdom.training[2].xp === 8 &&
+          kingdom.training[3].xp === 0 &&
+          kingdom.training.every((t) => t.path === 1),
+        "legacy champion training",
+      );
+      hero = heroes[0];
       reset();
     }
     // Dense waves must produce the same battle outcome at both effects settings.

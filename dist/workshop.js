@@ -232,6 +232,14 @@ function showDefense(d) {
     "#81efca",
     100,
   );
+  if (d.fighter)
+    lineItem(
+      d.fighter.name,
+      Math.round(d.fighter.damage).toLocaleString("en") + " DMG",
+      d.fighter.kills + " kills · Hero attacks and skills",
+      d.fighter.color,
+      100,
+    );
   const threats = {};
   d.lanes.forEach((lane, i) => {
     const kinds = Object.keys(lane.threats).sort(

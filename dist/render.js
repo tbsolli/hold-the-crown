@@ -110,6 +110,7 @@ function render() {
     else if (!e.air) miniature(e, drawEnemy);
   if (boss) miniature(boss, drawEnemy);
   drawGuards();
+  paintChampion();
   for (const e of enemies) if (e.air) miniature(e, drawEnemy);
   for (const p of bullets) {
     if (p.type === "beam") {
