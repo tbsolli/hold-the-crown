@@ -1,5 +1,5 @@
 <h1 align="center">♛ Hold the Crown</h1>
-<p align="center"><strong>Kingdom Reborn · v1.9</strong></p>
+<p align="center"><strong>Radiance · v2.0</strong></p>
 <h2 align="center"><a href="https://tbsolli.github.io/hold-the-crown/">▶ Play Hold the Crown</a></h2>
 <p align="center">Free to play in your browser · No account required</p>
 
@@ -14,7 +14,13 @@ Defend **10 maps** with **9 tower families**. Send soldiers to block a charge, f
 3. Tap **Start Wave**. Between waves, pick a reward and tap a tower to upgrade it. At level 3, choose a specialty.
 4. On wave 5, cast **Meteor** during the boss countdown. Clear the wave to unlock **Frostpass** and **Rowan**, or stay in Kingswood for Endless.
 
-### New in 1.9
+### New in 2.0
+
+- **Follow the bridges.** All ten maps have new terrain, from the windmill in Kingswood to the lava channels of Crownfall. Lane routes and build sites stay the same.
+- **Read the battle.** All nine tower families have new models. Look for the healer’s green robes, the necromancer’s violet staff and the siege ram’s red roof. The segmented boss bar shows how close you are to the next phase.
+- **Control motion.** Choose **Menu → FX low** for still scenery and fewer effects. The game also respects Reduce Motion on iPhone.
+
+### Kingdom Reborn
 
 - **Expand the capital.** Open **Menu → Kingdom** between waves. Build the Library for eight permanent studies or the Armory for hero equipment.
 - **Spend your trial crowns.** Choose a hero under **Equipment** and equip one weapon and one charm. Tap an equipped item to get every crown back. Earlier trial wins count.
@@ -42,14 +48,14 @@ Defend **10 maps** with **9 tower families**. Send soldiers to block a charge, f
 
 Open the game in Safari. Progress stays in the browser you play in. Clearing site data erases it. Use **Menu → Update game** between runs to get the latest version. Installing an update ends the current run.
 
-[Report a bug or suggest a change](https://github.com/tbsolli/hold-the-crown/issues/new) · [Roadmap](https://github.com/tbsolli/hold-the-crown/blob/reborn-v19/ROADMAP.md) · [Credits](https://github.com/tbsolli/hold-the-crown/blob/reborn-v19/dist/CREDITS.txt)
+[Report a bug or suggest a change](https://github.com/tbsolli/hold-the-crown/issues/new) · [Roadmap](https://github.com/tbsolli/hold-the-crown/blob/radiance-v20/ROADMAP.md) · [Credits](https://github.com/tbsolli/hold-the-crown/blob/radiance-v20/dist/CREDITS.txt)
 
 <details>
 <summary><strong>Source code and local play</strong></summary>
 
-The [1.9 source](https://github.com/tbsolli/hold-the-crown/tree/reborn-v19) includes the game, tests and art tools. GitHub Pages serves the [published build](https://github.com/tbsolli/hold-the-crown/tree/gh-pages). The game files on the default branch are an earlier prototype.
+The [2.0 source](https://github.com/tbsolli/hold-the-crown/tree/radiance-v20) includes the game, tests and art tools. GitHub Pages serves the [published build](https://github.com/tbsolli/hold-the-crown/tree/gh-pages). The game files on the default branch are an earlier prototype.
 
-From a checkout of `reborn-v19`, start a local server in the repository root.
+From a checkout of `radiance-v20`, start a local server in the repository root.
 
 ```sh
 python3 -m http.server 8000
