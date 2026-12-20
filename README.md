@@ -1,4 +1,6 @@
-# Hold the Crown
+# Hold the Crown · Development notes
+
+**[Play the current game](https://tbsolli.github.io/hold-the-crown/)** · [Player guide](.github/README.md)
 
 Original mobile-first medieval tower-defense game. Build a fortress, survive enemy hordes, and create powerful tower combinations. The priority is satisfying combat, not timers or pay-to-win.
 
