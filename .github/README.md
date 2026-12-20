@@ -1,5 +1,5 @@
 <h1 align="center">♛ Hold the Crown</h1>
-<p align="center"><strong>The Corruption · v1.8</strong></p>
+<p align="center"><strong>Kingdom Reborn · v1.9</strong></p>
 <h2 align="center"><a href="https://tbsolli.github.io/hold-the-crown/">▶ Play Hold the Crown</a></h2>
 <p align="center">Free to play in your browser · No account required</p>
 
@@ -14,7 +14,13 @@ Defend **10 maps** with **9 tower families**. Send soldiers to block a charge, f
 3. Tap **Start Wave**. Between waves, pick a reward and tap a tower to upgrade it. At level 3, choose a specialty.
 4. On wave 5, cast **Meteor** during the boss countdown. Clear the wave to unlock **Frostpass** and **Rowan**, or stay in Kingswood for Endless.
 
-### New in 1.8
+### New in 1.9
+
+- **Expand the capital.** Open **Menu → Kingdom** between waves. Build the Library for eight permanent studies or the Armory for hero equipment.
+- **Spend your trial crowns.** Choose a hero under **Equipment** and equip one weapon and one charm. Tap an equipped item to get every crown back. Earlier trial wins count.
+- **Try a combination.** Pair Yew bow with Sun lens to extend your hero’s reach and expose cloaked Shades sooner.
+
+### The Corruption
 
 - **Break the seal.** Save Meteor for the first boss attack. Later, tap **Break seal** when it turns green to stun the boss before it can speed up, shield itself or heal.
 - **Counter three new enemies.** Move a hero near a cloaked Shade, strip an Aegis shield with rapid shots, and freeze a Riftwalker before it jumps.
@@ -36,14 +42,14 @@ Defend **10 maps** with **9 tower families**. Send soldiers to block a charge, f
 
 Open the game in Safari. Progress stays in the browser you play in. Clearing site data erases it. Use **Menu → Update game** between runs to get the latest version. Installing an update ends the current run.
 
-[Report a bug or suggest a change](https://github.com/tbsolli/hold-the-crown/issues/new) · [Roadmap](https://github.com/tbsolli/hold-the-crown/blob/corruption-v18/ROADMAP.md) · [Credits](https://github.com/tbsolli/hold-the-crown/blob/corruption-v18/dist/CREDITS.txt)
+[Report a bug or suggest a change](https://github.com/tbsolli/hold-the-crown/issues/new) · [Roadmap](https://github.com/tbsolli/hold-the-crown/blob/reborn-v19/ROADMAP.md) · [Credits](https://github.com/tbsolli/hold-the-crown/blob/reborn-v19/dist/CREDITS.txt)
 
 <details>
 <summary><strong>Source code and local play</strong></summary>
 
-The [1.8 source](https://github.com/tbsolli/hold-the-crown/tree/corruption-v18) includes the game, tests and art tools. GitHub Pages serves the [published build](https://github.com/tbsolli/hold-the-crown/tree/gh-pages). The game files on the default branch are an earlier prototype.
+The [1.9 source](https://github.com/tbsolli/hold-the-crown/tree/reborn-v19) includes the game, tests and art tools. GitHub Pages serves the [published build](https://github.com/tbsolli/hold-the-crown/tree/gh-pages). The game files on the default branch are an earlier prototype.
 
-From a checkout of `corruption-v18`, start a local server in the repository root.
+From a checkout of `reborn-v19`, start a local server in the repository root.
 
 ```sh
 python3 -m http.server 8000
