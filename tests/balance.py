@@ -25,6 +25,7 @@ with sync_playwright() as pw:
         ("talents", 0),
         ("trial", 0),
         ("adaptive", 2),
+        *((name, 1) for name in ["Rowan", "Eira", "Kael", "Alden", "Nyx", "Vesper"]),
     ]:
         groups = []
         for i in range(10):

@@ -5,8 +5,23 @@ Original mobile-first medieval tower-defense game. Build a fortress, survive ene
 ## Private playtest (v0.1)
 [Open the private Sites playtest](https://hold-the-crown-siege.dancingtune32.chatgpt.site) (ChatGPT sign-in may be required).
 
-## Play v1.6
+## Play v1.7
 [Public GitHub Pages playtest](https://tbsolli.github.io/hold-the-crown/)
+
+### Heroes & Champions
+
+Tap open ground to move your equipped hero before or during a wave. Tower sites keep their normal controls. Heroes stop attacking while moving and attack automatically on arrival. The circle shows attack range during planning and movement. Heroes cannot be hit and do not block lanes. Soldiers still handle blocking. See **Battle report → Defense** for hero damage and kills.
+
+Choose a champion and talents under **Menu → Heroes**. The first six Normal wave 5 clears on their respective maps unlock the six heroes below. Old records count. At 3 XP choose Focus or Guardian. At 8 XP choose a second talent from an individual pair. The first option starts selected. Both choices are free to change between waves.
+
+| Champion | Attack | 8 XP choices |
+| --- | --- | --- |
+| Rowan | Favors blocked ground enemies | Anvil or Cleave |
+| Eira | Chills on hit | Deep freeze or Ice shards |
+| Kael | Area damage and gas ignition | Firestorm or Cinder |
+| Alden | Ground strikes heal a nearby soldier | Mercy or Judgment |
+| Nyx | Prioritizes healers and necromancers | Execute or Silence |
+| Vesper | Prioritizes airborne enemies | Sky hunter or Twin shot |
 
 ### Crown Trials
 
@@ -85,7 +100,7 @@ Open **Menu → Kingdom** or tap the resource payout on the wave reward screen. 
 
 Each clear awards 3 stone and 1, 2 or 3 iron on Normal, Hard or Nightmare. Boss waves add 2 iron. Each campaign star gives 3 stone and 1 iron once, including stars from v1.0. There are no timers. Your kingdom and hero training are saved locally under `htc-kingdom-v1`. Use the same browser and site to keep your progress. Clearing site data will erase it.
 
-The equipped hero earns 1 XP per wave cleared. At 3 and 8 XP, Focus improves Rally or Blizzard by 1 and 2 seconds respectively, or Wildfire to 35% and 40% of current enemy health. Guardian instead repairs 6 or 12 HP when casting. Switch freely in **Menu → Heroes** between waves.
+The equipped hero earns 1 XP per wave cleared. At 3 and 8 XP, Focus improves Rally or Blizzard by 1 and 2 seconds respectively, or Wildfire to 35% and 40% of current enemy health. For Alden, Nyx and Vesper the two Focus ranks add 4/8 HP, 1/2 targets and 2/4 arrows respectively. Guardian instead repairs 6 or 12 HP when casting. Switch freely in **Menu → Heroes** between waves.
 
 ### Building on a phone
 Tap an empty + to pause the action and open the Classic and Mystic tower choices. Tap a tower to purchase it immediately. Dismiss with × or tap outside to cancel for free. The shop changes sides in landscape. During combat the bottom bar shows progress, remaining enemies, the equipped skill and Meteor recharge. The menu button pauses the game.
@@ -97,13 +112,16 @@ A green number in the workshop indicates an increase. An orange number indicates
 
 Open **Top DMG** on the reward screen or **Battle report** in the menu to see the latest wave. Site numbers match the labels between waves. Sold towers and their in-flight shots retain their own rows. Values are rounded after summing actual health lost, excluding overkill, Meteor and heroes. Restarting clears the report.
 
-Open **Menu → Maps** between waves to explore ten battlefields. Clear wave 5 on Normal to unlock the next map and earn a star. Hard and Nightmare each add another star in order. Choose a reward card after wave 5 to continue in Endless. Changing maps or difficulty starts a new run. The first three maps unlock heroes. The next seven confer permanent bonuses listed on the map. Old map records count toward Normal.
+Open **Menu → Maps** between waves to explore ten battlefields. Clear wave 5 on Normal to unlock the next map and earn a star. Hard and Nightmare each add another star in order. Choose a reward card after wave 5 to continue in Endless. Changing maps or difficulty starts a new run. The first six maps unlock heroes. Maps 4–10 also grant permanent bonuses listed on the map. Old map records count toward Normal.
 
 | Clear wave 5 on | Unlock | Hero ability |
 | --- | --- | --- |
 | Kingswood | Frostpass and Rowan | Rally doubles tower firing speed for 5 seconds |
 | Frostpass | Cinder Rift and Eira | Blizzard chills all current enemies for 6 seconds |
 | Cinder Rift | Amber Vale and Kael | Wildfire burns 30% of each current enemy’s remaining HP, rounded up |
+| Amber Vale | White Gorge and Alden | Sanctuary heals soldiers and restores 12 fortress HP |
+| White Gorge | Ashen Gate and Nyx | Ambush hits the three weakest enemies for 80% of current HP, reduced to 8% against bosses |
+| Ashen Gate | Thornwood and Vesper | Nightfall hits up to eight enemies nearest the gate for 45 damage plus 6 per wave |
 
 New heroes equip automatically. Choose another under Menu → Heroes. Tap the ability beside Meteor once per wave during combat.
 
@@ -175,6 +193,8 @@ With the server above and Python Playwright plus Chromium installed, run `python
 
 The 1.3 benchmark adds a mixed Mystic lineup with an Inferno cannon. In 240 seeded runs across eight scenarios, active Classic builds on Normal cleared wave 5 in 25/30 trials and wave 10 in 14/30. The Mystic lineup cleared them in 16/30 and 10/30 respectively. Passive Archers cleared wave 5 in 11/30. Veteran builds retain level 3 districts for comparison.
 
+The 1.7 benchmark covers 540 seeded runs. On Hard with level 3 districts, 8 XP, the first attack path and a fixed starting position, the six heroes cleared wave 5 in 20–22 of 30 trials each. At wave 10 Rowan cleared 9, Eira 7, Nyx and Vesper 6 each, and Kael and Alden 5 each. These trials use the same early skill trigger for every hero. They do not measure manual movement or optimal timing. Physical iPhone checks remain open.
+
 The 1.6 benchmark covers 360 seeded runs. The trial strategy earned 23 crowns in 30 Normal attempts. The standard mixed strategy still cleared wave 5 in 23/30 Normal runs. On Nightmare, a strategy that changes Archer targeting based on the forecast and attempts fusion from wave 6 cleared wave 10 in 5/30 runs versus 2/30 with the standard build. These strategies change several choices together. The results do not isolate any one upgrade.
 
 Across 300 seeded 1.5.1 runs, passive Archers cleared wave 5 in 7/30 trials. Mixed active Classic cleared waves 5 and 10 in 23/30 and 10/30 Normal trials. Veterans with full Guard and Siege cleared them in 30/30 and 25/30. Mixed active Nightmare cleared wave 10 in 2/30. These fixed strategies do not adapt to threats or buy fusions.
@@ -198,10 +218,10 @@ This branch uses original Blender models for ten campaign maps, nine tower famil
 To rebuild the artwork from the repository root with Blender 4.3 and ImageMagick, run
 
 ```sh
-for scene in 0 1 2 3 4 5 6 7 8 9 towers units kingdom orders rulers legends frontier; do
+for scene in 0 1 2 3 4 5 6 7 8 9 towers units kingdom orders rulers legends frontier champions; do
   blender -b -t 2 -P tools/dusk.py -- "$scene"
 done
-for name in map0 map1 map2 map3 map4 map5 map6 map7 map8 map9 towers units kingdom orders rulers legends frontier; do
+for name in map0 map1 map2 map3 map4 map5 map6 map7 map8 map9 towers units kingdom orders rulers legends frontier champions; do
   convert "dist/dusk/$name.png" -quality 88 "dist/dusk/$name.webp"
 done
 ```

@@ -36,14 +36,15 @@ const heroes = [
     cast() {
       for (const e of enemies) {
         ignite(e);
-        damage(
+        championStrike(
           e,
           Math.ceil((e.hp * (30 + 5 * mastery(this))) / 100),
-          this.color,
+          false,
         );
       }
     },
   },
+  ...recruits,
 ];
 let hero,
   spent = false,
@@ -121,6 +122,9 @@ function recordClear() {
     field.name +
     " cleared! " +
     award +
+    (won && !difficulty && heroes[i]
+      ? "Tap open ground to move " + heroes[i].name + ". "
+      : "") +
     (next ? next.name + " available." : "Campaign complete!")
   );
 }
@@ -150,7 +154,11 @@ function updateSkill() {
   if (!show) return;
   $("skill").textContent =
     hero.skill +
-    (spent ? (rally > 0 ? " · " + Math.ceil(rally) + "s" : " · Used") : " ✦");
+    (spent
+      ? hero === heroes[0] && rally > 0
+        ? " · " + Math.ceil(rally) + "s"
+        : " · Used"
+      : " ✦");
   $("skill").style.color = hero.color;
   $("skill").disabled = paused || spent || !enemies.some((e) => !e.dead);
 }
@@ -161,7 +169,7 @@ $("skill").onclick = () => {
   hero.cast();
   const talent = trainingFor(hero);
   if (talent.ward) hp = Math.min(100, hp + 6 * rankOf(talent));
-  ring(210, 420, hero.color, 130);
+  ring(champion.x, champion.y, hero.color, 90);
   cue("hero");
   toast(hero.name + " · " + hero.skill);
   updateHUD();
@@ -172,12 +180,19 @@ function drawRoster() {
     const button = document.createElement("button");
     button.disabled = !earned(item);
     button.setAttribute("aria-pressed", hero === item);
-    button.textContent =
-      item.name + " · " + item.skill + (item === hero ? " ✓" : "");
+    const icon = document.createElement("canvas");
+    icon.width = 96;
+    icon.height = 96;
+    icon
+      .getContext("2d")
+      .drawImage(dusk.champions, 16, i * 128 + 12, 96, 96, 0, 0, 96, 96);
+    const name = document.createElement("b");
+    name.textContent = item.name + (item === hero ? " ✓" : "");
+    button.append(icon, name);
     const detail = document.createElement("small");
     detail.textContent = button.disabled
-      ? "Clear wave 5 in " + maps[i].name
-      : item.detail;
+      ? maps[i].name + " · W5"
+      : kits[i].role;
     button.append(detail);
     button.onclick = () => {
       equip(item);

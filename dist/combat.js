@@ -195,6 +195,7 @@ function offer(unlocked) {
   $("cards").showModal();
 }
 function reset() {
+  deployHero();
   trialOn = false;
   delete $("planning").dataset.level;
   guardLane = -1;
@@ -365,6 +366,7 @@ $("start").onclick = () => {
     drop = null;
     trialKills = 0;
     muster();
+    champion.cd = 0;
     beginTally();
     waveKills = 0;
     spawned = 0;
@@ -392,7 +394,7 @@ C.addEventListener("click", (e) => {
       distance = d;
     }
   }
-  if (!s) return;
+  if (!s) return moveHero(x, y);
   if (s.type) return inspectTower(s);
   showBuilder(s);
 });
@@ -1078,6 +1080,7 @@ function step(dt) {
     }
   }
   if (active) defend(dt);
+  stepChampion(dt);
   for (const e of enemies) {
     if (e.dead) continue;
     if (e.poison) {

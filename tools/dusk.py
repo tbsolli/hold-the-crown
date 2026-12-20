@@ -523,3 +523,82 @@ def kingdom():
 
 if sys.argv[-1]=='kingdom':
     kingdom()
+
+# Six champions facing the oncoming column. Walk cycle on the left,
+# weapon windup, strike and recovery on the right.
+def champion(x, y, k, frame):
+    walk = frame < 8
+    stride = sin(frame*pi/4) if walk else 0
+    swing = 0 if walk else [0, -.35, -.65, .25, 1, .7, .35, .1][frame-8]
+    lift = abs(stride)*1.8
+    cloth = ['156288','4bbccd','c22c20','eee8bf','6936a2','193d48'][k]
+    gem = ['ffc234+','68eaff+','ff631d+','ffe983+','de79ff+','48efaf+'][k]
+    armor = ['335687','ccedff','77342d','e9aa47','372447','22494c'][k]
+    edge = gold if k in (0,2,3) else 'b3e2ee'
+    for side in (-1,1):
+        foot=(x+side*3.8,y+stride*side*5,2)
+        pole((x+side*3,y,12+lift),foot,2.7,metal)
+        box(foot[0],foot[1],0,5.8,7,4,armor)
+        cyl(foot[0],foot[1],4,3,1.4,edge)
+    z=lift
+    cyl(x,y,8+z,7,13,armor,8,8)
+    cyl(x,y,11+z,7.6,2,edge)
+    for side in (-1,1):
+        hand=(x+side*10,y+3-side*stride*3+6*swing,14+z-3*swing)
+        pole((x+side*6,y,19+z),hand,3,armor)
+        cyl(x+side*7,y,17+z,5,2,edge,7,5)
+        cyl(x+side*7,y,19+z,5,5,armor,7,2)
+        if side==1 or k==4:
+            tip=(x+side*(14+5*swing),hand[1]+3+8*swing,hand[2]+17-7*swing)
+            if k in (1,2):
+                pole((hand[0],hand[1]-3,3),tip,1.35,edge)
+                cyl(*tip,4,7,gem,5,0)
+                for d in (-1,1):
+                    pole(tip,(tip[0]+5*d,tip[1],tip[2]+7),2,edge,6,.3)
+            elif k==5:
+                for d in (-1,1):
+                    end=(hand[0]+d*12,hand[1]-5,hand[2]+d*5)
+                    pole(hand,end,1.7,edge,7,.6)
+                    pole(end,(hand[0],hand[1]-8,hand[2]),.45,gem)
+            else:
+                pole(hand,tip,2.4,'edf8ff',5,.2)
+                box(hand[0],hand[1],hand[2],10,3,2,edge)
+                if k==3:
+                    box(tip[0],tip[1],tip[2]-5,13,7,8,edge)
+                    box(tip[0],tip[1],tip[2]-5,4,7.4,8.3,gem)
+        elif k in (0,3):
+            pole(hand,(hand[0],hand[1]+4,hand[2]),9,edge,8)
+            pole(hand,(hand[0],hand[1]+5,hand[2]),7,cloth,8)
+    # Folded, flared cloak with contrasting inlay.
+    for i in range(6):
+        a,b=i-3,i-2
+        def hem(j):
+            return (x+j*3+stride*2,y-10-abs(j%2)*2,5+z+abs(j))
+        def neck(j):
+            return (x+j*2,y-5,21+z)
+        mesh([neck(a),neck(b),hem(b),hem(a)],[(0,1,2,3)],cloth if i not in (0,5) else edge)
+    pole((x,y-9,16+z),(x+stride,y-12,9+z),2.4,gem,5,0)
+    cyl(x,y,21+z,6,8,armor,10,6.5)
+    cyl(x,y,28+z,6.8,1.6,edge)
+    if k in (0,3):
+        cyl(x,y,29+z,6.5,4,armor,9,2)
+        pole((x,y,32+z),(x+stride*3,y-9,37+z),3.7,cloth,7,1)
+        if k==3:
+            for d in (-1,1):
+                pole((x+5*d,y,29+z),(x+12*d,y,36+z),3,'fff7d4',6,0)
+    else:
+        pole((x,y,28+z),(x-3,y-6,37+z),7.5,cloth,9,.35)
+        if k in (1,2):
+            for j in (-1,0,1):
+                pole((x+j*5,y,29+z),(x+j*8,y,37+z-abs(j)*3),2,gem,5,0)
+        if k==5:
+            pole((x-8,y-7,8+z),(x+7,y-7,27+z),2.4,wood)
+            for j in range(3):
+                pole((x+6+j,y-7,25+z),(x+9+j*2,y-7,32+z),1,gem)
+
+if sys.argv[-1]=='champions':
+    camera(1024,384,'champions')
+    for k in range(6):
+        for f in range(16):
+            champion(f*64+32,-(k*64+46)/sy,k,f)
+    finish()

@@ -43,6 +43,7 @@ function loadDusk() {
       "rulers",
       "legends",
       "frontier",
+      "champions",
     ].map(async (name) => {
       const img = new Image();
       img.src = "dusk/" + name + ".webp";

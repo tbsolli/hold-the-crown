@@ -127,6 +127,13 @@
 - [x] Tower targeting controls and shared fusion priorities
 - [ ] Verify native targeting controls on a physical iPhone
 
+## v1.7 — Heroes & Champions
+- [x] Six animated battlefield heroes with touch movement and automatic attacks
+- [x] Alden, Nyx and Vesper join the roster on maps 4–6
+- [x] Hero-specific attack choices at 8 XP and saved skill choices at 3 XP
+- [x] Hero contributions in defense reports and legacy save migration
+- [ ] Validate movement and talent controls in Safari on physical iPhones
+
 ## Later — Campaign variety
 - [ ] More enemy archetypes and late-game challenges
 
