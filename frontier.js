@@ -319,3 +319,53 @@ $("leaveCouncil").onclick = () => {
     $("planning").click();
   }
 };
+
+function paintChampion() {
+  if (!hero || ended) return;
+  const c = champion,
+    id = heroes.indexOf(hero);
+  if (c.moving) {
+    line(c.x, c.y, c.tx, c.ty, hero.color + "80", 1.5);
+    ellipse(c.tx, c.ty, 9, 5, hero.color);
+    ellipse(c.tx, c.ty, 6, 3, ink);
+  }
+  if (c.moving || !active) {
+    g.beginPath();
+    g.arc(c.x, c.y, kits[id].range, 0, 2 * Math.PI);
+    g.fillStyle = hero.color + "0b";
+    g.fill();
+    g.strokeStyle = hero.color + "80";
+    g.lineWidth = 1.2;
+    g.stroke();
+  }
+  miniature(c, ({ x, y }) => {
+    ellipse(x, y, 20, 9, ink);
+    ellipse(x, y, 19, 8, hero.color);
+    ellipse(x, y, 16, 6, "#102329");
+    const frame = reduced
+      ? 0
+      : c.moving
+        ? Math.floor(clock * 13) % 8
+        : c.swing > 0
+          ? 8 + Math.min(7, Math.floor(((0.42 - c.swing) * 8) / 0.42))
+          : 0;
+    g.drawImage(
+      dusk.champions,
+      frame * 128,
+      id * 128,
+      128,
+      128,
+      x - 43,
+      y - 62,
+      86,
+      86,
+    );
+    if (!active) {
+      tile(x - 26, y + 9, 52, 16, 5, "#071b21eb");
+      g.font = "bold 13px Barlow,system-ui";
+      g.textAlign = "center";
+      g.fillStyle = hero.color;
+      g.fillText(hero.name, x, y + 21);
+    }
+  });
+}

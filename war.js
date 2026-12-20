@@ -113,6 +113,9 @@ function postFor(i) {
 let defense;
 function muster() {
   defense = {
+    fighter: hero
+      ? { name: hero.name, damage: 0, kills: 0, color: hero.color }
+      : null,
     lane: assignedLane(),
     lanes: field.lanes.map(() => ({ lost: 0, hits: 0, threats: {} })),
     spells: 0,
