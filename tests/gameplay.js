@@ -85,7 +85,25 @@
     check(!$("menu").open, "resume closes menu");
     frame(240);
     check(Math.abs(clock - before - 0.08) < 0.001, "resume at double speed");
+    clickSlot(slots[3]);
+    $("branches").firstChild.click();
+    const choice = $("branches").firstChild;
+    const liveClock = clock;
+    frame(280);
+    check(
+      clock > liveClock && $("workshop").open && $("upgrade").disabled,
+      "live upgrades keep wave running",
+    );
+    gold += 95;
+    updateHUD();
+    check(
+      !$("upgrade").disabled && choice.getAttribute("aria-pressed") === "true",
+      "live income keeps selected path",
+    );
+    gold -= 95;
+    updateHUD();
     for (let i = 0; i < 2400 && active; i++) step(1 / 60);
+    check(!$("workshop").open, "wave reward closes workshop");
     check(
       wave === 2 && kills > 0 && gold >= 63 && $("cards").open,
       "wave reward",
@@ -151,10 +169,11 @@
     const life = king.hp;
     impact(king, { dmg: 10, color: "white" });
     check(king.hp === life - 15, "frost synergy");
+    inspectTower(slots[6]);
     king.y = 476;
     hp = 30;
     step(0.05);
-    check(ended, "breach");
+    check(ended && !$("workshop").open, "breach closes workshop");
     $("finalStats").click();
     $("defenseTab").click();
     check(

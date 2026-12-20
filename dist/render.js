@@ -299,7 +299,7 @@ function frame(now) {
     !paused &&
     !ended &&
     !shop.open &&
-    !$("workshop").open &&
+    (active || !$("workshop").open) &&
     !$("report").open
   )
     step(dt * speed);

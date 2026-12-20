@@ -5,7 +5,7 @@ Original mobile-first medieval tower-defense game. Build a fortress, survive ene
 ## Private playtest (v0.1)
 [Open the private Sites playtest](https://hold-the-crown-siege.dancingtune32.chatgpt.site) (ChatGPT sign-in may be required).
 
-## Play v2.0
+## Play v2.0.1
 [Public GitHub Pages playtest](https://tbsolli.github.io/hold-the-crown/)
 
 ### Radiance
@@ -138,7 +138,7 @@ The equipped hero earns 1 XP per wave cleared. At 3 and 8 XP, Focus improves Ral
 Tap an empty + to pause the action and open the Classic and Mystic tower choices. Tap a tower to purchase it immediately. Dismiss with × or tap outside to cancel for free. The shop changes sides in landscape. During combat the bottom bar shows progress, remaining enemies, the equipped skill and Meteor recharge. The menu button pauses the game.
 
 ### Tower workshop
-Tap a built tower to pause the action and inspect its current and next models, damage per hit, shots per second and range. Upgrades cost 60, 95, 150, 235, 275, 360 and 480 gold. At level 3 choose one of two permanent paths per tower. Level 5 strengthens it. The range preview compares current (blue) and upgraded (gold) reach. Base DPS is direct single-target damage before enemy modifiers, temporary boosts and secondary effects. Tap Sell twice to recover 75% of the actual build and upgrade spend, rounded down. The starting archer is free.
+Tap a built tower to inspect its current and next models, damage per hit, shots per second and range. Combat continues at the selected speed while the workshop is open. Gold, tower damage and the range preview update live. Tap outside to return to battle. The workshop closes automatically on victory or defeat. Upgrades cost 60, 95, 150, 235, 275, 360 and 480 gold. At level 3 choose one of two permanent paths per tower. Level 5 strengthens it. The range preview compares current (blue) and upgraded (gold) reach. Base DPS is direct single-target damage before enemy modifiers, temporary boosts and secondary effects. Tap Sell twice to recover 75% of the actual build and upgrade spend, rounded down. The starting archer is free.
 
 A green number in the workshop indicates an increase. An orange number indicates a decrease. Reward cards show the resulting stack count for upgrades that you already own.
 

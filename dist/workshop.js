@@ -278,6 +278,8 @@ for (const id of ["summary", "history", "finalStats"])
   $(id).onclick = showReport;
 $("return").onclick = () => $("report").close();
 
+// Update only the changing fields so targeting, branch and sale choices stay intact.
+let refreshWorkshop;
 function inspectTower(s, choice = s.level >= 5 ? s.rune : s.path || 0) {
   const workshop = $("workshop");
   const attuning = s.level >= 5;
@@ -337,38 +339,9 @@ function inspectTower(s, choice = s.level >= 5 ? s.rune : s.path || 0) {
     next = cost && !needsChoice ? stats(type, level + 1, path) : null;
   const second = s.echo && stats(s.echo.type, s.echo.level, s.echo.path);
   const preview = $("coverage");
-  const ctx = preview.getContext("2d");
-  ctx.drawImage(C, 0, 0, W, H);
-  for (const [power, color] of [
-    [second, "#db96ff"],
-    [next, "#ffda68"],
-    [now, "#b8f7ff"],
-  ]) {
-    if (!power) continue;
-    ctx.beginPath();
-    ctx.arc(s.x, s.y, power.range, 0, Math.PI * 2);
-    ctx.fillStyle = color + "30";
-    ctx.fill();
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 3;
-    ctx.stroke();
-  }
-  ctx.fillStyle = "#fff";
-  ctx.beginPath();
-  ctx.arc(s.x, s.y, 6, 0, Math.PI * 2);
-  ctx.fill();
-
   const refund = Math.floor(s.spent * 0.75);
   $("towerTitle").textContent =
     label(s.log) + " · L" + level + (cost ? " → " + (level + 1) : " · MAX");
-  $("balance").textContent =
-    gold +
-    " gold · " +
-    (active ? "This" : "Last") +
-    " wave " +
-    Math.round(active ? s.log.dmg : s.log.previous) +
-    " DMG · Total " +
-    Math.round(s.log.total);
   $("models").replaceChildren(portrait(type, level, s.path, s.rune));
   if (next)
     $("models").append(
@@ -402,16 +375,47 @@ function inspectTower(s, choice = s.level >= 5 ? s.rune : s.path || 0) {
   }
   const buy = $("upgrade"),
     sell = $("sell");
-  buy.disabled = needsChoice || !cost || gold < cost;
-  buy.textContent = needsChoice
-    ? attuning
-      ? "Choose rune · 275 gold"
-      : "Choose path · 95 gold"
-    : !cost
-      ? "Max level"
-      : gold < cost
-        ? "Need " + (cost - gold) + " more gold"
-        : (level === 7 ? "Ascend · " : "Upgrade · ") + cost + " gold";
+  refreshWorkshop = () => {
+    const ctx = preview.getContext("2d");
+    ctx.drawImage(C, 0, 0, W, H);
+    for (const [power, color] of [
+      [second, "#db96ff"],
+      [next, "#ffda68"],
+      [now, "#b8f7ff"],
+    ]) {
+      if (!power) continue;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, power.range, 0, Math.PI * 2);
+      ctx.fillStyle = color + "30";
+      ctx.fill();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    $("balance").textContent =
+      gold +
+      " gold · " +
+      (active ? "Live · " : "Last wave ") +
+      Math.round(active ? s.log.dmg : s.log.previous) +
+      " DMG · Total " +
+      Math.round(s.log.total);
+    buy.disabled = needsChoice || !cost || gold < cost;
+    buy.textContent = needsChoice
+      ? attuning
+        ? "Choose rune · 275 gold"
+        : "Choose path · 95 gold"
+      : !cost
+        ? "Max level"
+        : gold < cost
+          ? "Need " + (cost - gold) + " more gold"
+          : (level === 7 ? "Ascend · " : "Upgrade · ") + cost + " gold";
+  };
+  refreshWorkshop();
   buy.onclick = () => {
     if (needsChoice || !cost || gold < cost || !$("workshop").open) return;
     gold -= cost;
@@ -455,6 +459,7 @@ function inspectTower(s, choice = s.level >= 5 ? s.rune : s.path || 0) {
     toast("Sold · +" + refund + " gold");
     updateHUD();
   };
+  workshop.classList.toggle("live", active);
   if (!workshop.open) workshop.showModal();
 }
 $("cancelTower").onclick = () => $("workshop").close();
