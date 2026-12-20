@@ -226,7 +226,10 @@ function openBook(tab) {
     for (const [i, [name, ability]] of kings.entries())
       entry(
         name + " · " + maps[i].name,
-        ability + " Interrupt with Meteor.",
+        ability +
+          " Interrupt with Meteor. Phase II · " +
+          surgeFor(i).join(" · ") +
+          " Tap Break seal to counter.",
         enemyIcon("boss", i),
       );
   } else if (tab === "artifacts") {

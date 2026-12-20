@@ -5,8 +5,24 @@ Original mobile-first medieval tower-defense game. Build a fortress, survive ene
 ## Private playtest (v0.1)
 [Open the private Sites playtest](https://hold-the-crown-siege.dancingtune32.chatgpt.site) (ChatGPT sign-in may be required).
 
-## Play v1.7
+## Play v1.8
 [Public GitHub Pages playtest](https://tbsolli.github.io/hold-the-crown/)
+
+### The Corruption
+
+- **Shade · wave 3.** Towers lose sight of this ground enemy in the middle of the road. Place your hero within 95 range or block it with soldiers. Chill, roots and damage reveal it. Splash, chain hits and shots already in flight still connect.
+- **Aegis · wave 4.** Three blue segments absorb 60% of the first three tower hits. Use fast attacks to strip them. Soldiers, heroes and Meteor bypass the shield.
+- **Riftwalker · wave 6.** An orange portal warns of a 74-unit jump. Chill, root or intercept the walker during its 1.6-second windup to cancel the jump.
+- **Boss phase II.** Interrupt the first attack with Meteor. Once the boss resumes movement, it opens a seal at half HP or on the final approach, whichever comes first. Tap **Break seal** when the button turns green. The four-second sequence allows 2.6 game seconds to respond after the warning. A successful tap stuns the boss for one second. A missed seal grants Overrun (+40% speed), Barrier (35% less tower damage), or Renewal (heal 12% of maximum HP). Check **Wave intel** before the fight and **Battle report → Defense** afterwards.
+- **Terrain runes.** From wave 3, each non-boss wave places a rune on a random lane. Its location is fixed during planning. The first ground crossing activates a four-second window. Each passing ground enemy triggers its effect once. Warded enemies resist roots and chill.
+
+| Maps | Rune | Effect |
+| --- | --- | --- |
+| Kingswood, Thornwood | Briars | Root for 1 second |
+| Frostpass, Glacier Watch | Ice | Chill for 2 seconds |
+| Cinder Rift, Ashen Gate | Embers | Lose 15% of current HP |
+| Amber Vale, Crownfall | Sunlight | Take 20% more damage for 3 seconds |
+| White Gorge, Moonfen | Shock | Lose 10% of current HP and reveal Shades |
 
 ### Heroes & Champions
 
@@ -193,6 +209,8 @@ With the server above and Python Playwright plus Chromium installed, run `python
 
 The 1.3 benchmark adds a mixed Mystic lineup with an Inferno cannon. In 240 seeded runs across eight scenarios, active Classic builds on Normal cleared wave 5 in 25/30 trials and wave 10 in 14/30. The Mystic lineup cleared them in 16/30 and 10/30 respectively. Passive Archers cleared wave 5 in 11/30. Veteran builds retain level 3 districts for comparison.
 
+The 1.8 benchmark covers 540 seeded runs with an independent lane roll to keep reward sequences comparable. Active strategies attempt to break seals every 0.2 game seconds. Mixed active Normal cleared waves 5 and 10 in 22/30 and 8/30 runs. Passive Archers cleared wave 5 in 10/30. The trial strategy earned 24/30 crowns. Human response time at double speed and physical iPhone performance still need playtesting.
+
 The 1.7 benchmark covers 540 seeded runs. On Hard with level 3 districts, 8 XP, the first attack path and a fixed starting position, the six heroes cleared wave 5 in 20–22 of 30 trials each. At wave 10 Rowan cleared 9, Eira 7, Nyx and Vesper 6 each, and Kael and Alden 5 each. These trials use the same early skill trigger for every hero. They do not measure manual movement or optimal timing. Physical iPhone checks remain open.
 
 The 1.6 benchmark covers 360 seeded runs. The trial strategy earned 23 crowns in 30 Normal attempts. The standard mixed strategy still cleared wave 5 in 23/30 Normal runs. On Nightmare, a strategy that changes Archer targeting based on the forecast and attempts fusion from wave 6 cleared wave 10 in 5/30 runs versus 2/30 with the standard build. These strategies change several choices together. The results do not isolate any one upgrade.
@@ -218,10 +236,10 @@ This branch uses original Blender models for ten campaign maps, nine tower famil
 To rebuild the artwork from the repository root with Blender 4.3 and ImageMagick, run
 
 ```sh
-for scene in 0 1 2 3 4 5 6 7 8 9 towers units kingdom orders rulers legends frontier champions; do
+for scene in 0 1 2 3 4 5 6 7 8 9 towers units kingdom orders rulers legends frontier champions corruption; do
   blender -b -t 2 -P tools/dusk.py -- "$scene"
 done
-for name in map0 map1 map2 map3 map4 map5 map6 map7 map8 map9 towers units kingdom orders rulers legends frontier champions; do
+for name in map0 map1 map2 map3 map4 map5 map6 map7 map8 map9 towers units kingdom orders rulers legends frontier champions corruption; do
   convert "dist/dusk/$name.png" -quality 88 "dist/dusk/$name.webp"
 done
 ```

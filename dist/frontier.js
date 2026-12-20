@@ -1,8 +1,10 @@
 "use strict";
 function unitSheet(kind) {
+  if (corruptedRows.includes(kind)) return dusk.corruption;
   return frontierRows.includes(kind) ? dusk.frontier : dusk.units;
 }
 function unitRow(kind) {
+  if (corruptedRows.includes(kind)) return corruptedRows.indexOf(kind);
   return frontierRows.includes(kind)
     ? frontierRows.indexOf(kind)
     : unitRows.indexOf(units[kind].model || kind);
@@ -368,4 +370,72 @@ function paintChampion() {
       g.fillText(hero.name, x, y + 21);
     }
   });
+}
+
+function paintRune() {
+  const r = wildRune;
+  if (!r || ended || r.time <= 0) return;
+  const color = r.power[1];
+  const { x, y } = r;
+  g.save();
+  g.translate(x, y);
+  g.scale(1, 0.68);
+  if (r.lit) halo(0, 0, 36, color + "ad");
+  ellipse(0, 0, 19, 19, "#0b1729cf");
+  g.strokeStyle = color;
+  g.lineWidth = 2;
+  g.beginPath();
+  g.arc(0, 0, 17, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * r.time) / 4);
+  g.stroke();
+  if (!reduced) g.rotate(clock * 0.6);
+  for (let i = 0; i < 4; i++) {
+    g.rotate(Math.PI / 2);
+    poly(
+      [
+        [0, 14],
+        [4, 5],
+        [0, 2],
+        [-4, 5],
+      ],
+      color,
+    );
+  }
+  g.restore();
+}
+function paintCorruption(e, y) {
+  const x = e.x;
+  if (e.sunUntil > clock) halo(x, y - 12, 22, "#ffd36b80");
+  if (e.layers > 0 || e.barrier) {
+    g.beginPath();
+    g.arc(x, y - 13, e.barrier ? 31 : 18, 0, Math.PI * 2);
+    g.lineWidth = 1.7;
+    g.strokeStyle = "#7bdfff";
+    g.stroke();
+    for (let i = 0; i < e.layers; i++)
+      tile(x - 10 + 7 * i, y + 2, 6, 4, 1, "#88faff");
+  }
+  if (e.portal > 0) {
+    const ty = Math.min(430, e.y + 74),
+      tx = laneX(field.lanes[e.lane], ty);
+    line(x, y, tx, ty, "#ff9e6488", 2);
+    ellipse(tx, ty, 15, 7, "#ff885d");
+    ellipse(tx, ty, 11, 5, ink);
+    tile(x - 11, y + 2, 22, 5, 2, ink);
+    rect(x - 10, y + 3, (20 * e.portal) / 1.6, 3, "#ff965c");
+  }
+  if (e.seal > 0) {
+    const color = e.seal <= 2.6 ? "#98ffdd" : "#dea6ff";
+    halo(x, y - 18, 43, color + "88");
+    g.lineWidth = 3;
+    g.strokeStyle = color;
+    g.beginPath();
+    g.arc(
+      x,
+      y - 16,
+      32,
+      -Math.PI / 2,
+      -Math.PI / 2 + (Math.PI * 2 * e.seal) / 4,
+    );
+    g.stroke();
+  }
 }

@@ -44,6 +44,7 @@ function loadDusk() {
       "legends",
       "frontier",
       "champions",
+      "corruption",
     ].map(async (name) => {
       const img = new Image();
       img.src = "dusk/" + name + ".webp";
@@ -253,6 +254,9 @@ function drawSlot(s, icon = false) {
   }
 }
 const sizes = {
+  shade: 0.98,
+  aegis: 1.1,
+  rift: 1.02,
   knight: 1.06,
   troll: 1.29,
   demon: 1.04,
@@ -284,6 +288,7 @@ function drawEnemy(e) {
   if (e.fire) halo(e.x, y - 8, 22, "#ff5414d0");
   if (e.root) ellipse(e.x, y, 17, 9, "#91efffac");
   if (e.slow > 0) halo(e.x, y - 10, 22 * s, "#55dfffbd");
+  if (cloaked(e)) g.globalAlpha = 0.38;
   if (e.flash > 0) g.globalCompositeOperation = "lighter";
   g.drawImage(
     e.kind === "boss" ? dusk.rulers : unitSheet(e.kind),
@@ -297,6 +302,8 @@ function drawEnemy(e) {
     76 * s,
   );
   g.globalCompositeOperation = "source-over";
+  g.globalAlpha = 1;
+  paintCorruption(e, y);
   if (e.kind === "sapper") {
     const x = e.x + 8;
     tile(x - 6, y - 17, 12, 15, 4, ink);

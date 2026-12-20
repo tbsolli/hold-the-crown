@@ -195,6 +195,8 @@ function offer(unlocked) {
   $("cards").showModal();
 }
 function reset() {
+  clearSeal();
+  wildRune = null;
   deployHero();
   trialOn = false;
   delete $("planning").dataset.level;
@@ -325,12 +327,14 @@ $("speed").onclick = () => {
 function resumeGame() {
   $("menu").close();
   paused = false;
+  sealHUD();
   updateSkill();
 }
 $("pause").onclick = () => {
   if (ended) return;
   if (paused) return resumeGame();
   paused = true;
+  sealHUD();
   $("resume").textContent = active ? "Resume wave" : "Return to game";
   $("bookButton").textContent = "Bestiary · " + loot.size + "/6 artifacts";
   updateCouncil();
@@ -501,6 +505,9 @@ function float(x, y, t, c) {
 }
 function damage(e, dmg, color, log) {
   if (e.dead) return;
+  if (e.sunUntil > clock) dmg *= 1.2;
+  if (e.barrier && log) dmg *= 0.65;
+  dmg = mitigate(e, dmg, log);
   if (log && (e.elite || e.kind === "boss") && loot.has("hammer")) dmg *= 1.25;
   if (log && e.kind === "boss" && trained(2, 3)) dmg *= 1.2;
   if (e.expires > clock) dmg *= 1 + e.exposed;
@@ -518,6 +525,7 @@ function damage(e, dmg, color, log) {
     if (e.marked) trialKills++;
     kills++;
     if (log) log.kills = (log.kills || 0) + 1;
+    if (e === sealBoss) clearSeal();
     if (e.kind === "boss") lootBoss();
     if (e.kind === "dragon") award("dragon");
     if (e.curse) spirit(e);
@@ -573,6 +581,9 @@ function ruler() {
   return kings[maps.indexOf(field)];
 }
 const units = {
+  shade: { hp: 29, v: 35, gold: 4, hit: 7 },
+  aegis: { hp: 52, v: 23, gold: 5, hit: 10 },
+  rift: { hp: 41, v: 28, gold: 5, hit: 9 },
   knight: { hp: 48, v: 29, gold: 4, hit: 9 },
   troll: { hp: 75, v: 20, gold: 5, hit: 13 },
   demon: { hp: 50, v: 38, gold: 5, hit: 11 },
@@ -596,6 +607,9 @@ function enemyKind(wave, spawned, total, plan = assaultFor(wave)) {
   const boss = wave % 5 === 0 && spawned === Math.floor(total / 3);
   if (boss) return "boss";
   if (inAssault(plan, spawned)) return assaultKind(plan, spawned);
+  if (wave >= 3 && spawned === 9) return "shade";
+  if (wave >= 4 && spawned === 13) return "aegis";
+  if (wave >= 6 && spawned === 18) return "rift";
   if (wave >= 3 && spawned % 39 === 6) return "knight";
   if (wave >= 4 && spawned % 41 === 10) return "troll";
   if (wave >= 6 && spawned % 47 === 20) return "demon";
@@ -618,6 +632,11 @@ function enemyKind(wave, spawned, total, plan = assaultFor(wave)) {
               : "raider";
 }
 const intel = {
+  shade:
+    "Shade · Cloaks mid-road. Heroes within 95 range, blocks, chill and hits reveal it.",
+  aegis:
+    "Aegis · Reduces its first three tower hits by 60%. Heroes and soldiers bypass the shield.",
+  rift: "Riftwalker · Blinks forward once. Chill, root or block during its orange warning.",
   knight:
     "Knight · Blocks 35% of projectile damage. Chill, block or hit with 3 arrows.",
   troll: "Troll · Regenerates until chilled or burning.",
@@ -647,6 +666,7 @@ function renderIntel() {
   list.scrollTop = 0;
   trialOffer(list);
   frontIntel(list);
+  corruptionIntel(list);
   eliteIntel(list);
   const plan = assaultFor(wave);
   if (plan) {
@@ -666,6 +686,7 @@ function renderIntel() {
   }
   for (const kind of [
     "boss",
+    ...corruptedRows,
     "dragon",
     "troll",
     "knight",
@@ -729,6 +750,8 @@ function support(e, dt) {
       hp: life,
       max: life,
       raised: true,
+      crossed: true,
+      sunUntil: 0,
       marked: false,
       blocker: null,
       intercepted: false,
@@ -788,6 +811,7 @@ function spawn() {
   enemies.push({
     kind,
     marked,
+    layers: kind === "aegis" ? 3 : 0,
     elite,
     air: !!unit.air,
     x: laneX(field.lanes[lane], 48) + off,
@@ -889,6 +913,7 @@ function charging(e, dt) {
   return false;
 }
 function updateHUD() {
+  sealHUD();
   $("hp").textContent = Math.ceil(hp) + "%";
   $("gold").textContent = gold;
   $("wave").textContent = wave;
@@ -1079,6 +1104,7 @@ function step(dt) {
       spawnTimer = interval(wave, spawned, assaultFor(wave));
     }
   }
+  if (active && wildRune?.lit) wildRune.time -= dt;
   if (active) defend(dt);
   stepChampion(dt);
   for (const e of enemies) {
@@ -1111,6 +1137,9 @@ function step(dt) {
       if (ended) return;
       continue;
     }
+    if (e.kind === "boss") phaseTwo(e, dt);
+    if (active) pulseRune(e);
+    corruptionStep(e, dt);
     foeTrait(e, dt);
     if (e.blocker || e.root > 0) continue;
     if (e.kind === "healer" || e.kind === "necro") support(e, dt);
@@ -1128,6 +1157,7 @@ function step(dt) {
     if (e.y > 475) {
       e.dead = true;
       waveKills++;
+      if (e === sealBoss) clearSeal();
       recordWound(units[e.kind].hit, e);
       shake = 8;
       burst(e.x, 490, "#f26f53", 16, 85);
@@ -1236,6 +1266,8 @@ function step(dt) {
     finishTally();
     offer(unlocked);
     wave++;
+    clearSeal();
+    prepareRune();
     updateCampaign();
     combo = 0;
     bullets = [];
@@ -1265,7 +1297,11 @@ function fireTower(s, dt) {
   let target = null,
     priority = -Infinity;
   for (const e of enemies) {
-    if (e.dead || ((s.type === "cannon" || s.type === "alchemist") && e.air))
+    if (
+      e.dead ||
+      cloaked(e) ||
+      ((s.type === "cannon" || s.type === "alchemist") && e.air)
+    )
       continue;
     const score = targetScore(s, e);
     if (score > priority && Math.hypot(e.x - s.x, e.y - s.y) < power.range) {

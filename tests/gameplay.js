@@ -1236,6 +1236,153 @@
       hero = heroes[0];
       reset();
     }
+    {
+      hero = undefined;
+      field = maps[0];
+      difficulty = 0;
+      kingdom = newKingdom();
+      reset();
+      check(!wildRune && $("seal").hidden, "clean opening");
+      wave = 6;
+      $("start").click();
+      while (spawned <= 18) spawn();
+      const shade = enemies[9],
+        aegis = enemies[13],
+        rift = enemies[18];
+      check(
+        shade.kind === "shade" &&
+          aegis.kind === "aegis" &&
+          rift.kind === "rift",
+        "scouted ground threats",
+      );
+      render();
+      const tower = slots[6];
+      enemies = [shade];
+      Object.assign(shade, { x: tower.x, y: 300, hp: 999 });
+      tower.cd = 0;
+      fireTower(tower, 0.01);
+      check(cloaked(shade) && !bullets.length, "cloak prevents acquisition");
+      damage(shade, 1, "white");
+      fireTower(tower, 0.01);
+      check(!cloaked(shade) && bullets[0].target === shade, "damage reveals");
+      corruptionStep(shade, 1.6);
+      check(cloaked(shade), "recloak");
+      hero = heroes[0];
+      champion.x = shade.x;
+      champion.y = shade.y;
+      check(!cloaked(shade), "hero reveals");
+      hero = undefined;
+      shade.blocker = {};
+      check(!cloaked(shade), "soldier reveals");
+      const hpBefore = aegis.hp;
+      damage(aegis, 10, "white");
+      check(aegis.layers === 3, "non-tower bypass");
+      for (let i = 0; i < 4; i++) damage(aegis, 10, "white", tower.log);
+      check(
+        aegis.layers === 0 &&
+          hpBefore - aegis.hp === 32 &&
+          tower.log.dmg === 22,
+        "shield and credited damage",
+      );
+      rift.y = 200;
+      corruptionStep(rift, 0.2);
+      check(rift.portal > 0, "blink telegraph");
+      const frozen = { ...rift, slow: 1 };
+      corruptionStep(frozen, 2);
+      corruptionStep(rift, 2);
+      corruptionStep(rift, 2);
+      check(
+        frozen.shifted && frozen.y === 200 && rift.y === 274 && rift.shifted,
+        "blink once or interrupt",
+      );
+      for (const [i, map] of maps.entries()) {
+        field = map;
+        reset();
+        wave = 3;
+        prepareRune();
+        const terrain = wildRune;
+        $("planning").click();
+        check(
+          $("scouts").textContent.includes(terrain.power[0]) &&
+            wildRune === terrain,
+          "stable rune intel",
+        );
+        $("closeIntel").click();
+        const visitor = {
+          lane: terrain.lane,
+          x: terrain.x,
+          y: terrain.y,
+          air: true,
+          hp: 100,
+          slow: 0,
+        };
+        pulseRune(visitor);
+        check(!terrain.lit, "flyers skip terrain");
+        visitor.air = false;
+        pulseRune(visitor);
+        pulseRune(visitor);
+        check(
+          terrain.lit &&
+            visitor.crossed &&
+            [
+              visitor.root === 1,
+              visitor.slow === 2,
+              visitor.hp === 85,
+              visitor.sunUntil === clock + 3,
+              visitor.hp === 90,
+            ][mapPowers[i]],
+          "terrain " + map.name,
+        );
+        terrain.time = 0;
+        const late = { ...visitor, crossed: false };
+        pulseRune(late);
+        check(!late.crossed, "expired terrain");
+        wave = 5;
+        prepareRune();
+        check(!wildRune, "boss exception");
+        $("start").click();
+        spawned = Math.floor(total / 3);
+        spawn();
+        const boss = enemies[0];
+        Object.assign(boss, {
+          attacked: true,
+          hp: 500,
+          max: 1000,
+          v: 20,
+          y: 220,
+          windup: 1,
+        });
+        phaseTwo(boss, 0.1);
+        check(!boss.second, "initial channel protected");
+        boss.windup = 0;
+        phaseTwo(boss, 0.1);
+        sealHUD();
+        check(!$("seal").hidden && $("seal").disabled, "seal warning");
+        const miss = { ...boss };
+        phaseTwo(boss, 1.5);
+        sealHUD();
+        $("seal").click();
+        check(
+          boss.stun === 1 &&
+            !boss.seal &&
+            $("seal").hidden &&
+            defense.surge.includes("stopped"),
+          "break phase two",
+        );
+        phaseTwo(boss, 5);
+        check(
+          !sealBoss && boss.hp === 500 && boss.v === 20 && !boss.barrier,
+          "seal stays broken",
+        );
+        phaseTwo(miss, 5);
+        check(
+          [miss.v === 28, miss.barrier, miss.hp === 620][i % 3],
+          "surge " + map.name,
+        );
+      }
+      field = maps[0];
+      reset();
+    }
     // Dense waves must produce the same battle outcome at both effects settings.
     function stress(low) {
       reduced = low;

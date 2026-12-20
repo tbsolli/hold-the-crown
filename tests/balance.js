@@ -1,6 +1,10 @@
 // Execute in a disposable browser context. Each run resets campaign and economy.
 ({ strategy, mapIndex, mode, seed, maxWave }) => {
   let state = seed;
+  // Keep the reward and spawn sequence comparable to 1.7.
+  let terrainSeed = seed;
+  runeRandom = () =>
+    (terrainSeed = (terrainSeed * 48271) % 2147483647) / 2147483647;
   Math.random = () => (state = (state * 16807) % 2147483647) / 2147483647;
   const championIndex = heroes.findIndex((h) => h.name === strategy);
   const full =
@@ -109,11 +113,17 @@
       slots[6].aim = flying ? "air" : "support";
     }
     $("start").click();
-    let low = hp;
+    let low = hp,
+      seals = 0;
     for (let tick = 0; tick < 3600 && active; tick++) {
       step(1 / 30);
       low = Math.min(low, hp);
       if (!passive && active && tick % 6 === 0) {
+        if (sealReady()) {
+          sealHUD();
+          $("seal").click();
+          seals++;
+        }
         if (hero && !spent && enemies.length >= 9) {
           updateSkill();
           $("skill").click();
@@ -129,7 +139,7 @@
       }
     }
     if (active) throw new Error("Wave timeout");
-    result.push([hp, low, gold, trialKills]);
+    result.push([hp, low, gold, trialKills, seals]);
     if (ended) break;
     $("options").firstChild.click();
   }
