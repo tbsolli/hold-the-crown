@@ -976,3 +976,8 @@ dialog small,
     margin: 3px 0;
   }
 }
+
+#workshop.live::backdrop {
+  background: #04132242;
+  backdrop-filter: none;
+}

@@ -195,6 +195,7 @@ function offer(unlocked) {
   $("cards").showModal();
 }
 function reset() {
+  $("workshop").close();
   clearSeal();
   wildRune = null;
   deployHero();
@@ -309,16 +310,17 @@ function showBuilder(site) {
   shop.showModal();
 }
 $("dismissBuild").onclick = () => shop.close();
-shop.onclick = (e) => {
-  if (e.target !== shop) return;
-  const r = shop.getBoundingClientRect();
+shop.onclick = $("workshop").onclick = (e) => {
+  const dialog = e.currentTarget;
+  if (e.target !== dialog) return;
+  const r = dialog.getBoundingClientRect();
   if (
     e.clientX < r.left ||
     e.clientX > r.right ||
     e.clientY < r.top ||
     e.clientY > r.bottom
   )
-    shop.close();
+    dialog.close();
 };
 $("speed").onclick = () => {
   speed = speed === 1 ? 2 : 1;
@@ -920,6 +922,7 @@ function charging(e, dt) {
   return false;
 }
 function updateHUD() {
+  if (active && $("workshop").open) refreshWorkshop();
   sealHUD();
   $("hp").textContent = Math.ceil(hp) + "%";
   $("gold").textContent = gold;
@@ -980,6 +983,7 @@ function updateHUD() {
     cooldown > 0 ? Math.ceil(cooldown) + " s" : "Meteor";
 }
 function end() {
+  $("workshop").close();
   finishTally();
   ended = true;
   active = false;
@@ -1249,6 +1253,7 @@ function step(dt) {
   }
   floats = floats.filter((f) => f.life > 0);
   if (active && spawned >= total && enemies.length === 0) {
+    $("workshop").close();
     active = false;
     const unlocked = wave > best && banners.find((b) => b.unlock === wave);
     best = Math.max(best, wave);
