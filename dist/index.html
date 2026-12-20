@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="1800">
+<html lang="en" data-build="1900">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -1571,7 +1571,7 @@
         }
       }
     </style>
-    <link rel="stylesheet" href="court.css?v=1800" />
+    <link rel="stylesheet" href="court.css?v=1900" />
   </head>
   <body>
     <div id="loading" role="status">Preparing the battlefield…</div>
@@ -1717,7 +1717,7 @@
           <path fill="#342438" d="M24 10l4 6-4 5-4-5Z" />
         </svg>
         <h1 id="menuTitle">Hold the Crown</h1>
-        <small>THE CORRUPTION · 1.8</small>
+        <small>KINGDOM REBORN · 1.9</small>
       </div>
       <button class="primary" id="resume" autofocus>Return to game</button>
       <button id="kingdomButton" aria-haspopup="dialog">Kingdom</button>
@@ -1754,6 +1754,10 @@
     <dialog id="kingdom" aria-labelledby="kingdomTitle">
       <h1 id="kingdomTitle">The Kingdom</h1>
       <strong id="resources"></strong>
+      <div class="warGroup" id="royalActions">
+        <button id="study" aria-haspopup="dialog">Research</button>
+        <button id="outfit" aria-haspopup="dialog">Equipment</button>
+      </div>
       <div id="districts" role="group" aria-label="Choose a building"></div>
       <div aria-live="polite">
         <strong id="districtName"></strong>
@@ -1763,6 +1767,18 @@
       <button class="primary" id="construct"></button>
       <small id="income"></small>
       <button id="leaveTown">Back</button>
+    </dialog>
+    <dialog id="hall" aria-labelledby="hallTitle">
+      <div class="workTop">
+        <strong id="hallTitle"></strong>
+        <button id="exitHall" autofocus>Back</button>
+      </div>
+      <div id="hallScroll">
+        <select id="gearHero" aria-label="Equip hero"></select>
+        <strong id="wallet" aria-live="polite"></strong>
+        <small id="hallHelp"></small>
+        <div id="catalog"></div>
+      </div>
     </dialog>
     <dialog id="workshop" aria-labelledby="towerTitle">
       <div class="workTop">
@@ -1887,26 +1903,27 @@
       <div id="warBody"></div>
       <button id="leaveCouncil">Back</button>
     </dialog>
-    <script src="elements.js?v=1800"></script>
-    <script src="combat.js?v=1800"></script>
-    <script src="samples.js?v=1800"></script>
-    <script src="audio.js?v=1800"></script>
-    <script src="effects.js?v=1800"></script>
-    <script src="maps.js?v=1800"></script>
-    <script src="trials.js?v=1800"></script>
-    <script src="siege.js?v=1800"></script>
-    <script src="champions.js?v=1800"></script>
-    <script src="corruption.js?v=1800"></script>
-    <script src="campaign.js?v=1800"></script>
-    <script src="war.js?v=1800"></script>
-    <script src="kingdom.js?v=1800"></script>
-    <script src="banners.js?v=1800"></script>
-    <script src="update.js?v=1800"></script>
-    <script src="runes.js?v=1800"></script>
-    <script src="workshop.js?v=1800"></script>
-    <script src="legends.js?v=1800"></script>
-    <script src="art.js?v=1800"></script>
-    <script src="frontier.js?v=1800"></script>
-    <script src="render.js?v=1800"></script>
+    <script src="elements.js?v=1900"></script>
+    <script src="combat.js?v=1900"></script>
+    <script src="samples.js?v=1900"></script>
+    <script src="audio.js?v=1900"></script>
+    <script src="effects.js?v=1900"></script>
+    <script src="maps.js?v=1900"></script>
+    <script src="trials.js?v=1900"></script>
+    <script src="siege.js?v=1900"></script>
+    <script src="champions.js?v=1900"></script>
+    <script src="corruption.js?v=1900"></script>
+    <script src="campaign.js?v=1900"></script>
+    <script src="war.js?v=1900"></script>
+    <script src="realm.js?v=1900"></script>
+    <script src="kingdom.js?v=1900"></script>
+    <script src="banners.js?v=1900"></script>
+    <script src="update.js?v=1900"></script>
+    <script src="runes.js?v=1900"></script>
+    <script src="workshop.js?v=1900"></script>
+    <script src="legends.js?v=1900"></script>
+    <script src="art.js?v=1900"></script>
+    <script src="frontier.js?v=1900"></script>
+    <script src="render.js?v=1900"></script>
   </body>
 </html>

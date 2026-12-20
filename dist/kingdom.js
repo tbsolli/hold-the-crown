@@ -17,6 +17,8 @@ const buildings = {
       5 * n +
       " HP each",
   ],
+  library: ["Library", (n) => 2 * n + " studies available"],
+  armory: ["Armory", (n) => 2 * n + " gear designs available"],
 };
 const construction = [
   [6, 2],
@@ -33,7 +35,16 @@ function newKingdom() {
     stone: 6,
     iron: 2,
     stars: 0,
-    levels: { mine: 0, forge: 0, academy: 0, barracks: 0 },
+    levels: {
+      mine: 0,
+      forge: 0,
+      academy: 0,
+      barracks: 0,
+      library: 0,
+      armory: 0,
+    },
+    research: [],
+    gear: heroes.map(() => ({ weapon: null, charm: null })),
     training: heroes.map(() => ({ xp: 0, ward: false, path: 1 })),
   };
 }
@@ -68,6 +79,7 @@ function readKingdom() {
       const level = saved.levels?.[key];
       if (valid(level, construction.length)) data.levels[key] = level;
     }
+    restoreRealm(data, saved);
     data.training.forEach((entry, i) => {
       const skill = saved.training?.[i];
       if (valid(skill?.xp, 8)) entry.xp = skill.xp;
@@ -108,8 +120,9 @@ function mastery(item) {
 }
 function collectResources(fighter) {
   const stars = creditStars();
-  const stone = 3 + kingdom.levels.mine;
-  const iron = 1 + difficulty + (wave % 5 === 0 ? 2 : 0);
+  const stone = 3 + kingdom.levels.mine + Number(studied("quarry"));
+  const iron =
+    1 + difficulty + (wave % 5 === 0 ? 2 + Number(studied("smelting")) : 0);
   kingdom.stone += stone;
   kingdom.iron += iron;
   const gains = [
@@ -142,6 +155,8 @@ function showTown() {
   const level = kingdom.levels[district];
   const [name, effect] = buildings[district];
   const cost = construction[level];
+  $("study").textContent = "Research · " + kingdom.research.length + "/8";
+  $("outfit").textContent = "Equipment · ♛ " + freeCrowns();
   $("resources").textContent =
     kingdom.stone + " stone   ·   " + kingdom.iron + " iron";
   for (const button of $("districts").children) {
@@ -172,10 +187,12 @@ function showTown() {
         " iron";
   $("income").textContent =
     "Each clear earns " +
-    (3 + kingdom.levels.mine) +
+    (3 + kingdom.levels.mine + Number(studied("quarry"))) +
     " stone and " +
     (1 + difficulty) +
-    " iron. Boss waves add 2 iron. Each new star adds 3 stone and 1 iron.";
+    " iron. Boss waves add " +
+    (studied("smelting") ? 3 : 2) +
+    " iron. Each new star adds 3 stone and 1 iron.";
 }
 for (const key in buildings) {
   const b = document.createElement("button");
@@ -230,14 +247,22 @@ function showTraining() {
     " · " +
     Math.round(championPower(kit) * 10) / 10 +
     " DMG every " +
-    kit.delay +
+    Number(championDelay(kit).toFixed(2)) +
     "s · " +
-    kit.range +
+    championRange(kit) +
     " range · " +
     kit.passive;
   const cast = document.createElement("small");
   cast.textContent = hero.skill + " · Once per wave. " + hero.detail;
   $("training").append(title, basics, cast, status);
+  const loadout = Object.values(kingdom.gear[heroes.indexOf(hero)]).filter(
+    Boolean,
+  );
+  for (const key of loadout) {
+    const note = document.createElement("small");
+    note.textContent = equipment[key][1] + " · " + equipment[key][2];
+    $("training").append(note);
+  }
   function branch(heading, labels, ready, selected, apply) {
     const text = document.createElement("small");
     text.textContent = heading;

@@ -141,9 +141,12 @@
 - [x] Phase II outcomes in defense reports
 - [ ] Check seal timing at double speed on a physical iPhone
 
-## Next — Kingdom Reborn
-- [ ] Expand kingdom buildings, research and hero equipment
-- [ ] Add ways to use campaign crowns
+## v1.9 — Kingdom Reborn
+- [x] Extend the capital with a four-level Library and Armory
+- [x] Eight permanent studies and eight items for six heroes
+- [x] Reserve and refund Crown Trial crowns across hero loadouts
+- [x] Compare a fully researched veteran with a veteran without equipment
+- [ ] Check the hero selector and gear swaps in Safari on a physical iPhone
 
 ## Principles
 Short play sessions, satisfying combat, mobile-first, no pay-to-win design, original assets and an independent visual identity.

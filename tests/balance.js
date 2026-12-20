@@ -11,6 +11,7 @@
     championIndex >= 0 ||
     mode > 0 ||
     strategy === "veteran" ||
+    strategy === "reborn" ||
     strategy === "talents";
   const passive = strategy === "archers" || strategy === "idle";
   const archers = strategy === "archers";
@@ -29,6 +30,14 @@
   if (full) {
     for (const k in kingdom.levels) kingdom.levels[k] = 3;
     for (const h of kingdom.training) h.xp = 8;
+  }
+  if (strategy === "reborn") {
+    kingdom.levels.library = 4;
+    kingdom.levels.armory = 4;
+    kingdom.research = Object.keys(studies);
+    kingdom.crowns = maps.slice(0, 8).map((m) => trialKey(m, 0));
+    fit(0, "axe");
+    fit(0, "moon");
   }
   hero =
     championIndex >= 0

@@ -427,6 +427,7 @@ for (const button of towerButtons) {
 }
 $("meteor").onclick = () => {
   if (!active || cooldown > 0 || paused || !enemies.length) return;
+  const radius = studied("blast") ? 120 : 110;
   const living = enemies.filter((e) => !e.dead);
   if (!living.length) return;
   const boss = living.find((e) => e.windup > 0);
@@ -441,7 +442,7 @@ $("meteor").onclick = () => {
       for (const other of living)
         if (
           (candidate.x - other.x) ** 2 + (candidate.y - other.y) ** 2 <
-          110 ** 2
+          radius ** 2
         )
           hits++;
       if (hits > most) {
@@ -457,17 +458,18 @@ $("meteor").onclick = () => {
     (trained(2, 2) ? 2 : 0) -
     (loot.has("hourglass") ? 3 : 0);
   shake = 10;
-  effect("meteor", x, y, 110, null, 0.72);
-  if (reduced) ring(x, y, "#ffa34c", 110);
+  effect("meteor", x, y, radius, null, 0.72);
+  if (reduced) ring(x, y, "#ffa34c", radius);
 
   burst(x, y, "#ff7e3c", 24, 160);
   burst(x, y, "#ffe68e", 18, 120);
   for (const e of [...enemies])
-    if (Math.hypot(e.x - x, e.y - y) < 110) {
+    if (Math.hypot(e.x - x, e.y - y) < radius) {
       ignite(e);
       damage(
         e,
         (110 + wave * 8) *
+          (studied("embers") ? 1.1 : 1) *
           (trained(2, 1) ? 1.12 : 1) *
           (relic(5) ? 1.1 : 1) *
           (1 + 0.35 * (perks.fire || 0)),
@@ -632,8 +634,13 @@ function enemyKind(wave, spawned, total, plan = assaultFor(wave)) {
               : "raider";
 }
 const intel = {
-  shade:
-    "Shade · Cloaks mid-road. Heroes within 95 range, blocks, chill and hits reveal it.",
+  get shade() {
+    return (
+      "Shade · Cloaks mid-road. Heroes within " +
+      (wears("lens") ? 140 : 95) +
+      " range, blocks, chill and hits reveal it."
+    );
+  },
   aegis:
     "Aegis · Reduces its first three tower hits by 60%. Heroes and soldiers bypass the shield.",
   rift: "Riftwalker · Blinks forward once. Chill, root or block during its orange warning.",
@@ -1010,6 +1017,7 @@ function impact(e, p) {
   damage(
     e,
     (p.type === "arrow" && e.blocker ? 1.25 : 1) *
+      (e.elite && studied("hunt") ? 1.1 : 1) *
       armor *
       p.dmg *
       (e.slow > 0 && p.type !== "ballista"
@@ -1253,6 +1261,7 @@ function step(dt) {
       hp +
         5 +
         (loot.has("seed") ? 6 : 0) +
+        Number(studied("masonry")) +
         2 * kingdom.levels.barracks +
         (banner.repair || 0) +
         (relic(4) ? 2 : 0),
