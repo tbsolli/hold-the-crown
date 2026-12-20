@@ -662,12 +662,14 @@
       $("branches").firstChild.click();
       $("upgrade").click();
       clickSlot(host);
+      host.aim = "support";
       $("fusion").click();
       check($("confirmFusion").disabled, "no auto fusion");
       $("partners").firstChild.click();
       $("confirmFusion").click();
       check(
         host.echo.type === "storm" &&
+          host.echo.aim === "support" &&
           host.echo.level === 2 &&
           !partner.type &&
           host.spent === 420 &&
@@ -996,6 +998,123 @@
         kingdom.stone === before + 6 && readKingdom().awards.wall === 2,
         "honor paid once",
       );
+    }
+    {
+      kingdom = newKingdom();
+      difficulty = 0;
+      for (const map of maps) {
+        field = map;
+        reset();
+        wave = trialWave;
+        updateHUD();
+        const original = assaultFor(wave);
+        $("planning").click();
+        $("trialToggle").click();
+        const plan = assaultFor(wave);
+        check(
+          plan.key === "trial" &&
+            plan.end - plan.start === 12 &&
+            plan.lane === original.lane &&
+            $("scouts").textContent.includes(plan.name),
+          "trial scout " + map.name,
+        );
+        $("trialToggle").click();
+        check(
+          !trialOn && assaultFor(wave).key === original.key,
+          "cancel trial",
+        );
+        $("trialToggle").click();
+        $("closeIntel").click();
+        $("start").click();
+        while (spawned < total) spawn();
+        for (let i = plan.start; i < plan.end; i++) {
+          const e = enemies[i];
+          const elite = e.elite === "armored" ? 2 : e.elite ? 1.35 : 1;
+          check(
+            e.lane === plan.lane &&
+              e.kind === assaultKind(plan, i) &&
+              e.marked &&
+              e.max ===
+                Math.round(
+                  units[e.kind].hp * elite * wavePressure(wave) * 1.25,
+                ),
+            "trial troops " + map.name,
+          );
+        }
+        enemies[plan.start].y = 480;
+        for (const e of enemies) if (e.y < 475) damage(e, 100000, "#fff");
+        step(0.01);
+        check(
+          wave === 5 &&
+            !trialWon() &&
+            trialKills === 11 &&
+            $("victory").textContent.includes("11/12"),
+          "missed trial",
+        );
+        reset();
+        check(!trialOn && !trialWon(), "reset trial");
+      }
+      field = maps[0];
+      kingdom.stars = starCount();
+      for (const [mode, first] of [
+        [0, true],
+        [0, false],
+        [1, true],
+      ]) {
+        difficulty = mode;
+        reset();
+        wave = trialWave;
+        trialOn = true;
+        const { stone, iron } = kingdom;
+        $("start").click();
+        while (spawned < total) spawn();
+        for (const e of enemies) damage(e, 100000, "#fff");
+        const before = gold;
+        step(0.01);
+        check(
+          wave === 5 &&
+            !trialOn &&
+            trialWon() &&
+            readKingdom().crowns.length === mode + 1 &&
+            gold === before + 72 + 60 &&
+            kingdom.stone === stone + 3 + (first ? 12 : 0) &&
+            kingdom.iron === iron + 1 + mode + (first ? 4 : 0),
+          "trial rewards and persistence",
+        );
+      }
+      difficulty = 0;
+      reset();
+      const tower = slots[6];
+      clickSlot(tower);
+      $("aim").value = "support";
+      $("aim").dispatchEvent(new Event("change"));
+      $("cancelTower").click();
+      const line = ["runner", "healer", "brute", "bat"].map((kind, i) => ({
+        kind,
+        air: !!units[kind].air,
+        x: tower.x,
+        y: tower.y - 10 - i * 15,
+        hp: units[kind].hp,
+      }));
+      enemies = line;
+      function shot() {
+        tower.cd = 0;
+        bullets = [];
+        fireTower(tower, 0.01);
+        return bullets[0].target;
+      }
+      check(shot() === line[1], "support priority");
+      line[1].y = 10;
+      check(shot() === line[0], "out of range fallback");
+      tower.aim = "strong";
+      check(shot() === line[2], "highest HP priority");
+      tower.aim = "air";
+      check(shot() === line[3], "air priority");
+      tower.aim = "first";
+      check(shot() === line[0], "gate priority");
+      clearSite(tower);
+      check(tower.aim === "auto", "sale resets aim");
+      reset();
     }
     // Dense waves must produce the same battle outcome at both effects settings.
     function stress(low) {

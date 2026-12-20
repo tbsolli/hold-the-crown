@@ -700,3 +700,57 @@ dialog small,
   line-height: 1.25;
   color: #c6ddd6;
 }
+#aimControl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+  color: var(--honey);
+  font-size: 15px;
+}
+#aim {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border-radius: 8px;
+  background: #103236;
+  color: #dcfff0;
+  border: 1px solid #497874;
+  font: 600 16px var(--body);
+  padding: 0 6px;
+}
+#trialCard {
+  margin: 3px 0 9px;
+  text-align: left;
+  padding: 10px;
+  background: linear-gradient(125deg, #41311b, #193538);
+  border: 1px solid #ba9044;
+  border-radius: 10px;
+}
+#trialCard strong,
+#trialCard small + small,
+#mapList .mapTrial {
+  color: var(--honey);
+}
+#trialCard small {
+  display: block;
+  font-size: 14px;
+  margin: 5px 0;
+  color: #f0e9d4;
+}
+#trialToggle {
+  margin: 4px 0 0;
+  text-align: center;
+  min-height: 44px;
+  background: var(--gold);
+  color: #291c0e;
+}
+#trialToggle[aria-pressed="true"] {
+  background: #15483e;
+  color: #c0ffe1;
+  border-color: #79ceac;
+}
+#mapList .mapTrial {
+  display: block;
+  margin-top: 4px;
+}

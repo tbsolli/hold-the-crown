@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="1510">
+<html lang="en" data-build="1600">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -1571,7 +1571,7 @@
         }
       }
     </style>
-    <link rel="stylesheet" href="court.css?v=1510" />
+    <link rel="stylesheet" href="court.css?v=1600" />
   </head>
   <body>
     <div id="loading" role="status">Preparing the battlefield…</div>
@@ -1622,7 +1622,7 @@
       <div role="status" class="toast" id="toast"></div>
       <footer>
         <button id="planning" aria-haspopup="dialog">
-          <strong id="forecast"></strong><span>Wave intel ›</span>
+          <strong id="forecast"></strong><span id="intelLabel">Wave intel ›</span>
         </button>
         <div class="wavebar" id="battleBar">
           <span id="count">READY</span>
@@ -1716,7 +1716,7 @@
           <path fill="#342438" d="M24 10l4 6-4 5-4-5Z" />
         </svg>
         <h1 id="menuTitle">Hold the Crown</h1>
-        <small>KINGDOMS AT WAR · 1.5.1</small>
+        <small>CROWN TRIALS · 1.6</small>
       </div>
       <button class="primary" id="resume" autofocus>Return to game</button>
       <button id="kingdomButton" aria-haspopup="dialog">Kingdom</button>
@@ -1783,6 +1783,15 @@
           aria-label="Host range in blue, upgrade in gold and fusion partner in purple"
         ></canvas>
       </div>
+      <label id="aimControl">Target
+        <select id="aim">
+          <option value="auto">Auto</option>
+          <option value="first">Closest to gate</option>
+          <option value="strong">Highest HP</option>
+          <option value="support">Healers &amp; necromancers</option>
+          <option value="air">Flying enemies</option>
+        </select>
+      </label>
       <div id="branches"></div>
       <div id="milestones"></div>
       <button id="fusion" hidden>Fuse towers · 90g</button>
@@ -1877,23 +1886,24 @@
       <div id="warBody"></div>
       <button id="leaveCouncil">Back</button>
     </dialog>
-    <script src="elements.js?v=1510"></script>
-    <script src="combat.js?v=1510"></script>
-    <script src="samples.js?v=1510"></script>
-    <script src="audio.js?v=1510"></script>
-    <script src="effects.js?v=1510"></script>
-    <script src="maps.js?v=1510"></script>
-    <script src="siege.js?v=1510"></script>
-    <script src="campaign.js?v=1510"></script>
-    <script src="war.js?v=1510"></script>
-    <script src="kingdom.js?v=1510"></script>
-    <script src="banners.js?v=1510"></script>
-    <script src="update.js?v=1510"></script>
-    <script src="runes.js?v=1510"></script>
-    <script src="workshop.js?v=1510"></script>
-    <script src="legends.js?v=1510"></script>
-    <script src="art.js?v=1510"></script>
-    <script src="frontier.js?v=1510"></script>
-    <script src="render.js?v=1510"></script>
+    <script src="elements.js?v=1600"></script>
+    <script src="combat.js?v=1600"></script>
+    <script src="samples.js?v=1600"></script>
+    <script src="audio.js?v=1600"></script>
+    <script src="effects.js?v=1600"></script>
+    <script src="maps.js?v=1600"></script>
+    <script src="trials.js?v=1600"></script>
+    <script src="siege.js?v=1600"></script>
+    <script src="campaign.js?v=1600"></script>
+    <script src="war.js?v=1600"></script>
+    <script src="kingdom.js?v=1600"></script>
+    <script src="banners.js?v=1600"></script>
+    <script src="update.js?v=1600"></script>
+    <script src="runes.js?v=1600"></script>
+    <script src="workshop.js?v=1600"></script>
+    <script src="legends.js?v=1600"></script>
+    <script src="art.js?v=1600"></script>
+    <script src="frontier.js?v=1600"></script>
+    <script src="render.js?v=1600"></script>
   </body>
 </html>

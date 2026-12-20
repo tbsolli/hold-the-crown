@@ -315,6 +315,18 @@ function openMaps() {
       };
       $("modes").append(b);
     });
+    const trial = document.createElement("small");
+    trial.className = "mapTrial";
+    trial.textContent =
+      (trialWon(selected, mode) ? "♛ Won" : "Wave 4 trial") +
+      " · " +
+      trialFor(selected).name +
+      " · " +
+      kingdom.crowns.length +
+      "/" +
+      maps.length * modes.length +
+      " crowns";
+    $("mapList").append(trial);
     $("difficulty").textContent =
       "Best wave " +
       selected.records[mode] +

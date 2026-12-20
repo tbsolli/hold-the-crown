@@ -5,8 +5,15 @@ Original mobile-first medieval tower-defense game. Build a fortress, survive ene
 ## Private playtest (v0.1)
 [Open the private Sites playtest](https://hold-the-crown-siege.dancingtune32.chatgpt.site) (ChatGPT sign-in may be required).
 
-## Play v1.5.1
+## Play v1.6
 [Public GitHub Pages playtest](https://tbsolli.github.io/hold-the-crown/)
+
+### Crown Trials
+
+- **Wave 4** offers an optional trial on each of the ten maps. Tap **♛ Crown Trial** and **Accept trial**. You can cancel before starting. The standard assault becomes a column of 12 gold-marked troops with 25% extra health. The wave size stays the same. Check the revised forecast before deploying.
+- **Stop all 12 and survive** for 60 extra gold. Revived troops do not count twice. A breach by an unmarked enemy does not cost you the trial. Missing a marked enemy still allows normal wave rewards if you survive.
+- **Collect 30 crowns** across ten maps and three difficulty levels. Each first success per map and mode also adds 12 stone and 4 iron. Check **Menu → Maps** for your collection. Campaign stars and map unlocks still require wave 5.
+- **Target** in the tower workshop changes firing priority for free. Auto prefers the closest enemy to the gate, except Ballistas favor flyers. Choose closest to gate, highest current HP, healers and necromancers, or flying enemies. Priority falls back to the closest eligible enemy to the gate. Ground weapons cannot shoot flyers. Fusion applies the host's order to both weapons. Selling resets the order.
 
 ### Tactical update 1.5.1
 
@@ -167,6 +174,8 @@ With the server above and Python Playwright plus Chromium installed, run `python
 | Mixed, rush first rune | — | 22/30 | 7/30 |
 
 The 1.3 benchmark adds a mixed Mystic lineup with an Inferno cannon. In 240 seeded runs across eight scenarios, active Classic builds on Normal cleared wave 5 in 25/30 trials and wave 10 in 14/30. The Mystic lineup cleared them in 16/30 and 10/30 respectively. Passive Archers cleared wave 5 in 11/30. Veteran builds retain level 3 districts for comparison.
+
+The 1.6 benchmark covers 360 seeded runs. The trial strategy earned 23 crowns in 30 Normal attempts. The standard mixed strategy still cleared wave 5 in 23/30 Normal runs. On Nightmare, a strategy that changes Archer targeting based on the forecast and attempts fusion from wave 6 cleared wave 10 in 5/30 runs versus 2/30 with the standard build. These strategies change several choices together. The results do not isolate any one upgrade.
 
 Across 300 seeded 1.5.1 runs, passive Archers cleared wave 5 in 7/30 trials. Mixed active Classic cleared waves 5 and 10 in 23/30 and 10/30 Normal trials. Veterans with full Guard and Siege cleared them in 30/30 and 25/30. Mixed active Nightmare cleared wave 10 in 2/30. These fixed strategies do not adapt to threats or buy fusions.
 
