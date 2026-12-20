@@ -1,5 +1,5 @@
 <h1 align="center">♛ Hold the Crown</h1>
-<p align="center"><strong>Kingdoms at War · v1.5.1</strong></p>
+<p align="center"><strong>Crown Trials · v1.6</strong></p>
 <h2 align="center"><a href="https://tbsolli.github.io/hold-the-crown/">▶ Play Hold the Crown</a></h2>
 <p align="center">Free to play in your browser · No account required</p>
 
@@ -14,24 +14,24 @@ Defend **10 maps** with **9 tower families**. Send soldiers to block a charge, f
 3. Tap **Start Wave**. Between waves, pick a reward and tap a tower to upgrade it. At level 3, choose a specialty.
 4. On wave 5, cast **Meteor** during the boss countdown. Clear the wave to unlock **Frostpass** and **Rowan**, or stay in Kingswood for Endless.
 
-### New in 1.5.1
+### New in 1.6
 
-- **Break armor.** Land three arrows on a Knight or Ironclad. The next hit bypasses its armor. Archers also deal 25% extra damage to enemies held by soldiers.
-- **Find the weak lane.** Open **Battle report → Defense** after a wave or defeat to see which enemies reached the gate and how your soldiers performed.
-- **Plan beyond wave 5.** Enemy health ramps up after the first boss. Redistribute talents for free between waves in **Menu → War Council**.
+- **Take a Crown Trial.** Before wave 4, tap **♛ Crown Trial** and choose **Accept trial**. Each map has its own assault. Defeat all 12 gold-marked enemies and survive the wave for 60 extra gold.
+- **Collect 30 crowns.** Earn one per map and difficulty. Each new crown awards 12 stone and 4 iron. Check your collection under **Menu → Maps**.
+- **Choose your target.** Tap any tower and change **Target**. Try aiming an Archer at healers while a Cannon covers enemies closest to the gate. Both weapons on a fused tower follow your order.
 
 ### Playing on iPhone
 
 Open the game in Safari. Progress stays in the browser you play in. Clearing site data erases it. Use **Menu → Update game** between runs to get the latest version. Installing an update ends the current run.
 
-[Report a bug or suggest a change](https://github.com/tbsolli/hold-the-crown/issues/new) · [Roadmap](https://github.com/tbsolli/hold-the-crown/blob/tactics-v151/ROADMAP.md) · [Credits](https://github.com/tbsolli/hold-the-crown/blob/tactics-v151/dist/CREDITS.txt)
+[Report a bug or suggest a change](https://github.com/tbsolli/hold-the-crown/issues/new) · [Roadmap](https://github.com/tbsolli/hold-the-crown/blob/trials-v16/ROADMAP.md) · [Credits](https://github.com/tbsolli/hold-the-crown/blob/trials-v16/dist/CREDITS.txt)
 
 <details>
 <summary><strong>Source code and local play</strong></summary>
 
-The [1.5.1 source](https://github.com/tbsolli/hold-the-crown/tree/tactics-v151) includes the game, tests and art tools. GitHub Pages serves the [published build](https://github.com/tbsolli/hold-the-crown/tree/gh-pages). The game files on the default branch are an earlier prototype.
+The [1.6 source](https://github.com/tbsolli/hold-the-crown/tree/trials-v16) includes the game, tests and art tools. GitHub Pages serves the [published build](https://github.com/tbsolli/hold-the-crown/tree/gh-pages). The game files on the default branch are an earlier prototype.
 
-From a checkout of `tactics-v151`, start a local server in the repository root.
+From a checkout of `trials-v16`, start a local server in the repository root.
 
 ```sh
 python3 -m http.server 8000
