@@ -5,8 +5,14 @@ Original mobile-first medieval tower-defense game. Build a fortress, survive ene
 ## Private playtest (v0.1)
 [Open the private Sites playtest](https://hold-the-crown-siege.dancingtune32.chatgpt.site) (ChatGPT sign-in may be required).
 
-## Play v1.9
+## Play v2.0
 [Public GitHub Pages playtest](https://tbsolli.github.io/hold-the-crown/)
+
+### Radiance
+
+- **Follow the bridges.** All ten maps have new terrain, from the windmill in Kingswood to the lava channels of Crownfall. Lane routes and build sites stay the same.
+- **Read the battle.** All nine tower families have new models. Look for the healer’s green robes, the necromancer’s violet staff and the siege ram’s red roof. The segmented boss bar shows how close you are to the next phase.
+- **Control motion.** Choose **Menu → FX low** for still scenery and fewer effects. The game also respects Reduce Motion on iPhone.
 
 ### Kingdom Reborn
 
@@ -241,17 +247,16 @@ GitHub is the source of truth for development. Use Codex to create changes and o
 ## Next milestone
 See [ROADMAP.md](ROADMAP.md). See [AGENTS.md](AGENTS.md) for coding guidance.
 
-### Dusk visual playtest (style C)
+### Radiance artwork
 
-This branch uses original Blender models for ten campaign maps, nine tower families with five base models and a legendary model each, thirteen unit rows and ten animated boss variants. Upper levels and paths add canvas details. Canvas draws fixed-angle WebP sprites with baked lighting. Moving units use eight frames. The camera cannot rotate. No Blender installation is needed to play.
+Original Blender models render to fixed-angle WebP sheets. The campaign includes ten terrains, nine tower families with five base models and a legendary model each, nineteen regular enemy types and ten rulers. Canvas adds paths, runes, mill sails and water glints. Moving enemies have eight animation frames. The camera stays fixed.
 
-To rebuild the artwork from the repository root with Blender 4.3 and ImageMagick, run
+Run these commands from the project root with Blender 4.3 and ImageMagick 6 to rebuild the artwork. Radiance shares mesh helpers with the earlier Dusk renderer. To regenerate a single terrain, use `sh tools/radiance.sh map0`. Lane and mill coordinates come from `dist/maps.js`.
 
 ```sh
-for scene in 0 1 2 3 4 5 6 7 8 9 towers units kingdom orders rulers legends frontier champions corruption capital; do
-  blender -b -t 2 -P tools/dusk.py -- "$scene"
-done
-for name in map0 map1 map2 map3 map4 map5 map6 map7 map8 map9 towers units kingdom orders rulers legends frontier champions corruption capital; do
+sh tools/radiance.sh map0 map1 map2 map3 map4 map5 map6 map7 map8 map9 towers orders legends units rulers
+for name in kingdom frontier champions corruption capital; do
+  blender -b -t 2 -P tools/dusk.py -- "$name"
   convert "dist/dusk/$name.png" -quality 88 "dist/dusk/$name.webp"
 done
 ```

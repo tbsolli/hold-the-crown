@@ -148,5 +148,12 @@
 - [x] Compare a fully researched veteran with a veteran without equipment
 - [ ] Check the hero selector and gear swaps in Safari on a physical iPhone
 
+## v2.0 — Radiance
+- [x] Rebuild all ten battlefields with bridges, landmarks and new keeps
+- [x] Remodel nine tower families and ten rulers
+- [x] Give each enemy type a dedicated animation row
+- [x] Add ambient motion, reduced effects and a segmented boss bar
+- [ ] Verify contrast and frame pacing on physical iPhones
+
 ## Principles
 Short play sessions, satisfying combat, mobile-first, no pay-to-win design, original assets and an independent visual identity.

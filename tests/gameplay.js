@@ -1444,6 +1444,78 @@
       );
       kingdom = newKingdom();
     }
+    // The combat sprite sheets and field guide must agree on row order.
+    {
+      const rows = new Set();
+      for (const kind of Object.keys(units)) {
+        if (kind === "boss") continue;
+        const sheet = unitSheet(kind);
+        const row = unitRow(kind);
+        const key = sheet.src + "#" + row;
+        check(
+          !rows.has(key) &&
+            row >= 0 &&
+            sheet.naturalHeight >= (row + 1) * 128 &&
+            sheet.naturalWidth === 1024,
+          "unique animated model for " + kind,
+        );
+        rows.add(key);
+      }
+      check(
+        dusk.rulers.naturalHeight === maps.length * 128,
+        "one ruler per map",
+      );
+      for (const [i, map] of maps.entries()) {
+        const terrain = dusk["map" + i];
+        check(
+          terrain.naturalWidth === 2 * W && terrain.naturalHeight === 2 * H,
+          "terrain size " + map.name,
+        );
+        field = map;
+        paintTerrain();
+        check(
+          scenery.water.length > 0 && scenery.lights.length > 0,
+          "terrain anchors " + map.name,
+        );
+        for (const [x, y] of scenery.water) {
+          check(
+            field.lanes.every((route) => Math.abs(laneX(route, y) - x) > 30),
+            "no ripples on bridges",
+          );
+        }
+      }
+      field = maps[0];
+      paintTerrain();
+      reset();
+      // Scenery must remain completely still with reduced effects.
+      const sample = document.createElement("canvas");
+      sample.width = W;
+      sample.height = H;
+      const ctx = sample.getContext("2d");
+      const previous = g;
+      function sceneryFrame(low, t) {
+        reduced = low;
+        clock = t;
+        ctx.clearRect(0, 0, W, H);
+        g = ctx;
+        try {
+          drawScenery();
+        } finally {
+          g = previous;
+        }
+        return sample.toDataURL();
+      }
+      check(
+        sceneryFrame(true, 0) === sceneryFrame(true, 1),
+        "low FX freezes scenery",
+      );
+      check(
+        sceneryFrame(false, 0) !== sceneryFrame(false, 1),
+        "animated mill and water",
+      );
+      applyMotion();
+      reset();
+    }
     // Dense waves must produce the same battle outcome at both effects settings.
     function stress(low) {
       reduced = low;
