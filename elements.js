@@ -74,7 +74,7 @@ function ignite(e) {
       !target.air &&
       Math.hypot(e.x - target.x, e.y - target.y) < 51
     )
-      damage(target, dmg * (target === e ? 4 : 1.25), color, log);
+      damage(target, dmg * (target === e ? 4 : 1.25), color, log, true);
 }
 function spirit(e) {
   const curse = e.curse;

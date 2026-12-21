@@ -51,7 +51,7 @@ let hero,
   rally = 0;
 function available(map) {
   const i = maps.indexOf(map);
-  return i === 0 || (i > 0 && maps[i - 1].best >= milestone);
+  return routeOpen(i);
 }
 // Earlier versions only stored an overall record, never a battlefield record.
 for (const map of maps) {
@@ -111,12 +111,14 @@ function recordClear() {
   const won = prior < milestone;
   field.stars = Math.max(field.stars, difficulty + 1);
   if (won && !difficulty && heroes[i]) equip(heroes[i]);
-  const next = maps[i + 1];
+  const next = nextField();
   const award = !won
     ? ""
     : difficulty
       ? "New star! "
-      : rewards[i] + " unlocked! ";
+      : i >= 10
+        ? "New star! "
+        : rewards[i] + " unlocked! ";
   return (
     "★ " +
     field.name +
@@ -125,7 +127,11 @@ function recordClear() {
     (won && !difficulty && heroes[i]
       ? "Tap open ground to move " + heroes[i].name + ". "
       : "") +
-    (next ? next.name + " available." : "Campaign complete!")
+    (i === 10
+      ? "Choose Rosewater or Saltmarsh in Maps."
+      : next
+        ? next.name + " available."
+        : "Campaign complete!")
   );
 }
 function updateCampaign() {
@@ -138,7 +144,7 @@ function updateCampaign() {
     (wave > milestone
       ? "Endless"
       : field.best < milestone
-        ? field.best + "/5 → " + (maps[i + 1]?.name || "Crown")
+        ? field.best + "/5 → " + (i >= 10 ? "★" : maps[i + 1]?.name || "Crown")
         : "Best " + field.records[difficulty]);
   $("mapButton").textContent = "Maps · " + field.name + " ▾";
   const progress = document.createElement("small");

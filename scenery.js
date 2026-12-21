@@ -33,9 +33,16 @@ function prepareScenery(index) {
   scenery = {
     lights,
     water,
-    lava: [2, 5, 9].includes(index),
-    snow: [1, 4, 8].includes(index),
-    moon: index === 7,
+    lava: [2, 5, 9, 14, 19].includes(index),
+    spark: index === 19 ? "#ff9de9" : "#ffde72",
+    leaf:
+      index === 11
+        ? "#ffd0dc"
+        : [3, 10, 17].includes(index)
+          ? "#ffba40c7"
+          : "#e4ed77bc",
+    snow: [1, 4, 8, 13, 18].includes(index),
+    moon: index === 7 || index === 16,
   };
 }
 
@@ -67,14 +74,14 @@ function millSails(x, y, t) {
 function drawScenery() {
   if (field.mill) millSails(...field.mill, reduced ? 0 : clock);
   if (reduced) return;
-  const { water, lava, snow, moon } = scenery;
+  const { water, lava, snow, moon, spark, leaf } = scenery;
   const t = clock;
   for (const [x, y] of water) {
     const light = Math.sin(2 * t + x) * 0.5 + 0.5;
     const u = x + 3 * Math.sin(x - t);
     if (lava) {
       const f = (t * 0.57 + x * 0.173) % 1;
-      ellipse(u, y - 23 * f, 1.2 * (1 - f), 1.9 * (1 - f), "#ffde72");
+      ellipse(u, y - 23 * f, 1.2 * (1 - f), 1.9 * (1 - f), spark);
     } else if (light > 0.67) {
       line(u - 3, y, u + 2, y, "#caffffab", 0.85);
       if (light > 0.95) star(u, y, 3, "#ffffffcd");
@@ -91,18 +98,11 @@ function drawScenery() {
         y,
         1.5 * r,
         1.4 * r,
-        snow ? "#eefcffce" : moon ? "#83ffe2" : "#ffb941",
+        snow ? "#eefcffce" : moon ? "#83ffe2" : spark,
       );
     else {
       const w = Math.sin(t * 3 + i) * 2.3;
-      line(
-        x,
-        y,
-        x + w,
-        y + 2.6 * r,
-        field === maps[3] ? "#ffba40c7" : "#e4ed77bc",
-        1.6 * r,
-      );
+      line(x, y, x + w, y + 2.6 * r, leaf, 1.6 * r);
     }
   }
 }

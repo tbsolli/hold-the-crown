@@ -196,6 +196,8 @@ function drawSlot(s, icon = false) {
     }
   }
   if (icon) return;
+  paintRepairs(s);
+  if (s.log?.affinity) paintAffinity(s);
   tile(x - 15, y + 1, 30, 17, 5, l === 8 ? brass : "#8c7146");
   tile(x - 14, y + 2, 28, 15, 4, ink);
   g.font = "bold 13px Barlow,system-ui";
@@ -231,7 +233,7 @@ const sizes = {
   wyvern: 1.08,
 };
 function drawEnemy(e) {
-  const s = sizes[e.kind],
+  const s = monsterScale(e, sizes[e.kind]),
     air = units[e.kind].air;
   const frame = reduced ? 0 : Math.floor(clock * (air ? 15 : 10) + e.phase) % 8;
   const y = e.y - (air ? 16 : 0);
@@ -248,7 +250,7 @@ function drawEnemy(e) {
   g.drawImage(
     e.kind === "boss" ? dusk.rulers : unitSheet(e.kind),
     frame * 128,
-    (e.kind === "boss" ? maps.indexOf(field) : row) * 128,
+    (e.kind === "boss" ? rulerRow() : row) * 128,
     128,
     128,
     e.x - 38 * s,
@@ -261,11 +263,14 @@ function drawEnemy(e) {
     const f = e.flash / 0.12;
     const u = e.x + 6 * s,
       v = y - (22 - 8 * f) * s;
-    halo(u, v, 13 * f, "#ffad41e6");
-    star(u, v, 9 * f, "#fffbd5");
+    halo(u, v, 13 * f, e.magicHit ? "#68bcffe6" : "#ffad41e6");
+    if (e.critical) star(u, v, 14 * f, "#fff272");
+    else if (e.magicHit) star(u, v, 9 * f, "#cbfaff");
+    else line(u - 6 * f, v + 5 * f, u + 6 * f, v - 5 * f, "#fff3d0", 2);
   }
   g.globalAlpha = 1;
   paintCorruption(e, y);
+  paintMonster(e, y, s);
   if (e.kind === "sapper") {
     const x = e.x + 7;
     line(x, y - 17, x + 3, y - 21, ink, 2);
@@ -310,7 +315,7 @@ function drawEnemy(e) {
       "#aa65e2",
       "#24bbff",
       "#ffc944",
-    ][maps.indexOf(field)];
+    ][rulerRow()];
     halo(e.x, y - 18, 33, tint + "40");
     for (let i = 0; i < 5; i++) {
       const angle = i * Math.PI * 0.4 + (reduced ? 0 : clock * 1.6);

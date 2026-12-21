@@ -52,6 +52,7 @@ const trials = [
     ["siege", "knight", "healer", "sapper"],
     "Mark the rams for heavy fire and keep Meteor for the column.",
   ],
+  ...conquestTrials,
 ].map(([name, kinds, tip]) => ({
   name,
   kinds,

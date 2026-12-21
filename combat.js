@@ -188,13 +188,14 @@ function offer(unlocked) {
     };
     $("options").append(button);
   }
-  const next = maps[maps.indexOf(field) + 1];
+  const next = nextField();
   $("advance").hidden = wave < milestone || !next;
   $("advance").textContent = next ? "Start new run · " + next.name : "";
   $("advance").onclick = () => selectMap(next, 0);
   $("cards").showModal();
 }
 function reset() {
+  resetRush();
   $("workshop").close();
   clearSeal();
   wildRune = null;
@@ -375,7 +376,7 @@ $("start").onclick = () => {
     champion.cd = 0;
     beginTally();
     waveKills = 0;
-    spawned = 0;
+    spawned = rush.alreadySent;
     total = waveSize(wave);
     spawnTimer = 0.15;
     cue("horn");
@@ -401,7 +402,7 @@ C.addEventListener("click", (e) => {
     }
   }
   if (!s) return moveHero(x, y);
-  if (s.type) return inspectTower(s);
+  if (s.type) return inspectTower(s, undefined, true);
   showBuilder(s);
 });
 for (const button of towerButtons) {
@@ -507,22 +508,27 @@ function float(x, y, t, c) {
   if (floats.length >= 18) floats.shift();
   floats.push({ x, y, t, c, life: 0.72 });
 }
-function damage(e, dmg, color, log) {
+function damage(e, dmg, color, log, indirect = false) {
   if (e.dead) return;
+  const infused = !!log?.affinity && !indirect && dmg > 0;
+  if (infused) dmg = infusedHit(e, log, dmg);
   if (e.sunUntil > clock) dmg *= 1.2;
   if (e.barrier && log) dmg *= 0.65;
   dmg = mitigate(e, dmg, log);
   if (log && (e.elite || e.kind === "boss") && loot.has("hammer")) dmg *= 1.25;
   if (log && e.kind === "boss" && trained(2, 3)) dmg *= 1.2;
   if (e.expires > clock) dmg *= 1 + e.exposed;
+  const actual = Math.min(e.hp, dmg);
+  hitFeedback(e, log, actual, infused && log.hits === 0);
   if (log) {
-    const actual = Math.min(e.hp, dmg);
     log.dmg += actual;
     log.total += actual;
   }
   e.hp -= dmg;
   e.flash = 0.12;
   burst(e.x, e.y, color, 4, 45);
+  // Ignition can kill the target recursively. Only that hit may collect its bounty.
+  if (e.hp > 0 && infused) return applyInfusion(e, log, actual);
   if (e.hp <= 0) {
     e.dead = true;
     waveKills++;
@@ -541,7 +547,9 @@ function damage(e, dmg, color, log) {
       ["raider", "runner", "brute", "swarm", "guard"].includes(e.kind)
     )
       fallen.push(e);
-    let reward = e.raised ? 0 : units[e.kind].gold + (e.elite ? 8 : 0);
+    let reward = e.raised
+      ? 0
+      : units[e.kind].gold + (e.elite ? 8 : 0) + monsterBounty(e);
     gold += reward;
     if (reward) {
       const nearby = floats.find(
@@ -581,6 +589,7 @@ const kings = [
   ["Glacier Knight", "Freezes rear towers for 5 seconds."],
   ["Crown Usurper", "Deals 15 damage and hastens the entire army by 25%."],
 ];
+kings.push(...sovereigns.map((name, i) => [name, kings[rulerOrder[i]][1]]));
 function ruler() {
   return kings[maps.indexOf(field)];
 }
@@ -675,8 +684,11 @@ function renderIntel() {
   list.scrollTop = 0;
   trialOffer(list);
   frontIntel(list);
+  rushIntel(list);
   corruptionIntel(list);
   eliteIntel(list);
+  monsterIntel(list);
+  omenIntel(list);
   const plan = assaultFor(wave);
   if (plan) {
     const row = document.createElement("div");
@@ -689,7 +701,7 @@ function renderIntel() {
     field.name + " · " + modes[difficulty] + " · Wave " + wave;
   const count = waveSize(wave),
     kinds = {};
-  for (let i = 0; i < count; i++) {
+  for (let i = rush.alreadySent; i < count; i++) {
     const kind = enemyKind(wave, i, count);
     kinds[kind] = (kinds[kind] || 0) + 1;
   }
@@ -797,22 +809,27 @@ function airForecast(level) {
     .filter(Boolean)
     .join(" + ");
 }
-function spawn() {
-  const plan = assaultFor(wave);
-  const kind = enemyKind(wave, spawned, total, plan);
-  const lane = inAssault(plan, spawned)
+function spawn(level = wave, index = spawned) {
+  const plan = assaultFor(level);
+  const kind = enemyKind(
+    level,
+    index,
+    level === wave ? total : waveSize(level),
+    plan,
+  );
+  const lane = inAssault(plan, index)
     ? plan.lane
     : kind === "boss"
       ? 1
-      : spawned % field.lanes.length;
-  if (plan && spawned === plan.start) cue("horn", laneX(field.lanes[lane], 48));
-  const marked = plan?.key === "trial" && inAssault(plan, spawned);
-  const elite = eliteAt(wave, spawned);
+      : index % field.lanes.length;
+  if (plan && index === plan.start) cue("horn", laneX(field.lanes[lane], 48));
+  const marked = plan?.key === "trial" && inAssault(plan, index);
+  const elite = eliteAt(level, index);
   const unit = units[kind],
     health = Math.round(
       unit.hp *
         (elite === "armored" ? 2 : elite ? 1.35 : 1) *
-        wavePressure(wave) *
+        wavePressure(level) *
         (marked ? 1.25 : 1) *
         (kind === "boss" ? 1.1 : 1),
     ),
@@ -829,8 +846,8 @@ function spawn() {
     max: health,
     v:
       (elite === "swift" ? 1.3 : 1) *
-      (unit.v + wave) *
-      (1 + 0.014 * clamp(wave - 1, 0, 5)),
+      (unit.v + level) *
+      (1 + 0.014 * clamp(level - 1, 0, 5)),
     slow: 0,
     flash: 0,
     lane,
@@ -838,8 +855,12 @@ function spawn() {
     phase: rnd(0, 6),
     dead: false,
   });
-  if (active && wave % 4 === 0 && spawned === plan?.start) weatherEvent();
-  spawned++;
+  promoteMonster(enemies[enemies.length - 1], level, index);
+  if (level === wave) {
+    if (active && index === plan?.start) triggerOmen();
+    if (active && wave % 4 === 0 && index === plan?.start) weatherEvent();
+    spawned++;
+  }
 }
 function charging(e, dt) {
   if (e.stun > 0) {
@@ -854,7 +875,7 @@ function charging(e, dt) {
   if (e.windup > 0) {
     e.windup -= dt;
     if (e.windup <= 0) {
-      const boss = ruler();
+      const boss = kings[rulerRow()];
       if (boss === kings[1]) {
         for (const s of slots)
           if (s.type) {
@@ -866,7 +887,7 @@ function charging(e, dt) {
       } else if (boss === kings[2]) {
         e.hp = Math.min(e.max, e.hp + e.max * 0.35);
         recordWound(10);
-        toast("Ash Lord healed! −10% HP");
+        toast(ruler()[0] + " healed! −10% HP");
       } else if (boss !== kings[0]) {
         const id = kings.indexOf(boss);
         if (id === 3 || id === 9) {
@@ -963,13 +984,15 @@ function updateHUD() {
         : "⚠ AIR INCOMING\n" + air
       : "Ground only";
   }
+  const waveBudget = total + revivals - rush.alreadySent + rush.called;
   $("count").textContent = active
-    ? Math.max(0, total + revivals - waveKills) + " left"
+    ? Math.max(0, waveBudget - waveKills) + " left"
     : ended
       ? "GAME OVER"
       : "READY";
   $("progress").style.width =
-    (active ? (waveKills / (total + revivals)) * 100 : 0) + "%";
+    (active ? (waveKills / waveBudget) * 100 : 0) + "%";
+  rushHUD();
   $("start").textContent = active
     ? "WAVE " + wave + " IN PROGRESS"
     : "START WAVE " + wave;
@@ -1125,7 +1148,7 @@ function step(dt) {
       const f = e.poison;
       f.timer -= dt;
       if (f.timer <= 0) {
-        damage(e, f.dmg, f.color, f.log);
+        damage(e, f.dmg, f.color, f.log, true);
         f.timer += 0.35;
         if (!--f.ticks) e.poison = null;
         if (e.dead) continue;
@@ -1152,6 +1175,7 @@ function step(dt) {
     if (e.kind === "boss") phaseTwo(e, dt);
     if (active) pulseRune(e);
     corruptionStep(e, dt);
+    monsterStep(e, dt);
     foeTrait(e, dt);
     if (e.blocker || e.root > 0) continue;
     if (e.kind === "healer" || e.kind === "necro") support(e, dt);
@@ -1183,6 +1207,7 @@ function step(dt) {
   }
   for (const s of slots) {
     if (!s.type) continue;
+    if (repairing(s)) continue;
     fireTower(s, dt);
     if (s.echo) fireTower(s.echo, dt);
   }
@@ -1280,6 +1305,7 @@ function step(dt) {
     finishTally();
     offer(unlocked);
     wave++;
+    advanceRush();
     clearSeal();
     prepareRune();
     updateCampaign();

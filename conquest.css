@@ -1,0 +1,23 @@
+#chapters button {
+  min-height: 44px;
+  margin: 0;
+}
+#world.conquest {
+  background: #201835;
+}
+#world.conquest svg path:first-child {
+  fill: #543d60;
+  stroke: #efa679;
+}
+#world.conquest svg path:nth-child(2) {
+  fill: #90778d;
+}
+#world.conquest svg path:nth-child(3) {
+  fill: #1b5472;
+}
+#world.conquest button[aria-pressed="true"] {
+  background: #633467;
+}
+#atlas #world button {
+  min-height: 44px;
+}
