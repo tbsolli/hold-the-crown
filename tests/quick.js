@@ -32,10 +32,11 @@ function testQuick(check) {
       s.log.level === 2 &&
       active &&
       !paused &&
-      !$("workshop").open,
+      $("workshop").open &&
+      $("workshop").classList.contains("quick") &&
+      selectedReach.now.range === stats(s.type, 2).range,
     "direct live upgrade",
   );
-  select();
   check($("upgrade").disabled && !selectedReach.next, "quick requires path");
   $("branches").lastChild.click();
   check(
@@ -54,8 +55,25 @@ function testQuick(check) {
     s.path === 2 && gold === 0 && s.spent === 155,
     "details charges selected path once",
   );
-  select();
-  check($("upgrade").disabled, "quick budget enforced");
+  check(
+    $("workshop").open &&
+      !$("workshop").classList.contains("quick") &&
+      $("upgrade").disabled,
+    "details stay open without enough gold",
+  );
+  gold = 385;
+  updateHUD();
+  $("upgrade").click();
+  $("upgrade").click();
+  check(
+    s.level === 5 &&
+      gold === 0 &&
+      s.path === 2 &&
+      !s.rune &&
+      $("branches").children.length === 2 &&
+      $("upgrade").disabled,
+    "repeat purchases stop at rune choice",
+  );
   $("cancelTower").click();
   reset();
 }
