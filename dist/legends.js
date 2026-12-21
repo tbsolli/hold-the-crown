@@ -64,6 +64,7 @@ function eliteIntel(list) {
   }
 }
 function clearSite(s) {
+  if (pendingLevel?.site === s) pendingLevel = null;
   Object.assign(s, {
     type: null,
     path: 0,
