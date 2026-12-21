@@ -766,6 +766,18 @@
     damage(friend, 5000, "#fff");
     support(nec, 3);
     check(enemies.at(-1).raised && revivals === 1, "raise fallen");
+    {
+      maps[9].best = 5;
+      maps[10].best = 5;
+      maps[12].best = 5;
+      check(
+        available(maps[13]) && !available(maps[14]),
+        "either road opens Glasspeak",
+      );
+      maps[11].best = 5;
+      check(available(maps[14]) && !available(maps[16]), "secret gates");
+      for (const m of maps.slice(9)) m.best = 0;
+    }
     for (const [i, map] of maps.entries()) {
       check(available(map), "unlock " + i);
       field = map;
@@ -822,7 +834,7 @@
           boss.y === 286,
           slots[6].cd === 5,
           hp === 85 && boss.v === 25,
-        ][i],
+        ][rulerRow(i)],
         "unique attack " + map.name,
       );
     }
@@ -835,6 +847,16 @@
     );
     openMaps();
     check($("world").querySelectorAll("button").length === 10, "atlas");
+    $("chapters").lastElementChild.click();
+    $("world").querySelectorAll("button")[9].click();
+    check(
+      $("travel").textContent.includes("Eclipse Keep") && !$("travel").disabled,
+      "Conquest travel",
+    );
+    check(
+      new Set(trials.map((t) => t.name)).size === maps.length,
+      "unique trials",
+    );
     $("closeMaps").click();
 
     kingdom = newKingdom();
@@ -847,7 +869,7 @@
     );
     $("leaveTown").click();
     check(
-      creditStars() === 30 && creditStars() === 0,
+      creditStars() === maps.length * modes.length && creditStars() === 0,
       "credit old records once",
     );
     const { stone, iron } = kingdom;
@@ -1481,7 +1503,7 @@
         rows.add(key);
       }
       check(
-        dusk.rulers.naturalHeight === maps.length * 128,
+        dusk.rulers.naturalHeight === 10 * 128 && kings.length === maps.length,
         "one ruler per map",
       );
       for (const [i, map] of maps.entries()) {
@@ -1535,6 +1557,49 @@
       applyMotion();
       reset();
     }
+    {
+      difficulty = 0;
+      for (let i = 10; i < 14; i++) {
+        field = maps[i];
+        reset();
+        wave = 2;
+        $("start").click();
+        hp = 75;
+        cooldown = 12;
+        const beforeGold = gold;
+        const start = assaultFor(wave).start;
+        while (spawned < start) spawn();
+        check(
+          hp === 75 && cooldown === 12 && rally === 0 && gold === beforeGold,
+          "wait for Conquest event",
+        );
+        spawn();
+        spawn();
+        check(
+          [rally === 2, hp === 81, cooldown === 4, gold === beforeGold + 18][
+            i - 10
+          ],
+          "Conquest event once " + field.name,
+        );
+      }
+    }
+    for (const test of [
+      testQuick,
+      testRush,
+      testAffinity,
+      testMonsters,
+      testExpansion,
+    ]) {
+      difficulty = 0;
+      field = maps[0];
+      kingdom = newKingdom();
+      hero = undefined;
+      reset();
+      test(check);
+    }
+    field = maps[0];
+    kingdom = newKingdom();
+    reset();
     // Dense waves must produce the same battle outcome at both effects settings.
     function stress(low) {
       reduced = low;

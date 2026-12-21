@@ -1,0 +1,71 @@
+#workshop #affinityRow {
+  margin: 3px 0;
+  min-height: 44px;
+  padding: 6px;
+  color: #ffe6aa;
+  background: linear-gradient(110deg, #253856, #23433d);
+  border: 1px solid #798473;
+  text-align: center;
+  font-size: 15px;
+}
+#altar {
+  width: min(94vw, 435px);
+  padding: 12px;
+}
+#altar .workTop {
+  justify-content: space-between;
+  gap: 8px;
+}
+#altarTitle {
+  color: var(--honey);
+  font-size: 17px;
+  text-align: left;
+}
+#altar button {
+  margin: 0;
+  min-height: 44px;
+  font-size: 16px;
+}
+#altar #leaveAltar {
+  width: 65px;
+  padding: 6px;
+  flex-shrink: 0;
+}
+#altar small {
+  display: block;
+  margin: 7px 0;
+  line-height: 1.2;
+  font-size: 14px;
+}
+#infusions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+#infusions button {
+  padding: 9px 6px;
+  text-align: left;
+}
+#infusions small {
+  font-size: 14px;
+  margin-bottom: 0;
+}
+#altar #attuneHint {
+  color: #ffde9a;
+  min-height: 2.4em;
+}
+@media (min-width: 550px) and (max-height: 500px) {
+  #workshop #affinityRow {
+    grid-column: 2;
+    margin: 0;
+  }
+  #altar {
+    width: min(94vw, 690px);
+  }
+  #infusions {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  #altar #attuneHint {
+    min-height: 0;
+  }
+}

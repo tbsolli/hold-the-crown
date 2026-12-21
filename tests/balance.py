@@ -29,7 +29,7 @@ with sync_playwright() as pw:
         *((name, 1) for name in ["Rowan", "Eira", "Kael", "Alden", "Nyx", "Vesper"]),
     ]:
         groups = []
-        for i in range(10):
+        for i in range(p.evaluate("maps.length")):
             groups.append(
                 [
                     p.evaluate(

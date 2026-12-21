@@ -1,0 +1,84 @@
+/* Keep the tower and its reach visible opposite the upgrade strip. */
+#workshop.quick[open] {
+  width: min(94vw, 386px);
+  display: block;
+  margin: auto auto max(8px, env(safe-area-inset-bottom));
+  padding: 5px 12px 12px;
+}
+#workshop.quick.north[open] {
+  margin: max(8px, env(safe-area-inset-top)) auto auto;
+}
+#workshop.quick::backdrop {
+  background: #03152321;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+#quickDetails,
+#quickStats,
+#workshop.quick .compare,
+#workshop.quick #aimControl,
+#workshop.quick #affinityRow,
+#workshop.quick #fusion,
+#workshop.quick #sell,
+#workshop.quick #branches:empty + #milestones {
+  display: none;
+}
+#workshop.quick #quickDetails {
+  display: block;
+  width: 34%;
+  text-align: center;
+  color: #bff9e6;
+  border-color: #538d80;
+}
+#workshop.quick #quickStats {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 14px;
+  padding: 6px 0;
+  margin-bottom: 3px;
+  border-top: 1px solid #b0d2be33;
+}
+#quickStats span:first-child {
+  color: #95edff;
+}
+#quickStats b {
+  color: var(--honey);
+}
+#workshop.quick #towerTitle {
+  font-size: 17px;
+  line-height: 1.1;
+}
+#workshop.quick #balance {
+  margin: -4px 0 6px;
+  font-size: 13px;
+}
+#workshop.quick #milestones {
+  margin-block: 5px;
+  line-height: 1.22;
+}
+#workshop.quick .workButtons button,
+#workshop.quick #branches button {
+  min-height: 44px;
+  margin: 0;
+}
+#workshop.quick #upgrade {
+  padding: 6px 3px;
+  font-size: 15px;
+}
+@media (min-aspect-ratio: 11/10) {
+  #workshop.quick[open] {
+    width: min(44vw, 350px);
+    margin: auto max(6px, env(safe-area-inset-right)) auto auto;
+  }
+  #workshop.quick.west[open] {
+    margin: auto auto auto max(6px, env(safe-area-inset-left));
+  }
+}
+@media (max-height: 355px) {
+  #workshop.quick #balance,
+  #workshop.quick #quickStats,
+  #workshop.quick #milestones {
+    font-size: 12px;
+  }
+}

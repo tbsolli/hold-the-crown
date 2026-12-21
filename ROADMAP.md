@@ -159,5 +159,13 @@
 - [x] Keep combat running while inspecting, upgrading or selling towers
 - [x] Refresh gold, damage and coverage without clearing the selected path
 
+## v2.1–2.5 — Conquest
+- [x] 2.1 · Quick upgrades, range previews, optional damage numbers and early patrols
+- [x] 2.2 · Four tower infusions with critical hits, matchups and combinations
+- [x] 2.3 · Ruler sigils, Red Captains, sabotage, repairs and Gilded Guards
+- [x] 2.4 · Blacksmith, Guildhall, four rare items, quests and research branches
+- [x] 2.5 · Ten new battlefields, branching routes, two secret areas, events and trials
+- [ ] Check frame pacing and touch targets on a physical iPhone
+
 ## Principles
 Short play sessions, satisfying combat, mobile-first, no pay-to-win design, original assets and an independent visual identity.

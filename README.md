@@ -5,8 +5,18 @@ Original mobile-first medieval tower-defense game. Build a fortress, survive ene
 ## Private playtest (v0.1)
 [Open the private Sites playtest](https://hold-the-crown-siege.dancingtune32.chatgpt.site) (ChatGPT sign-in may be required).
 
-## Play v2.0.1
+## Play v2.5
 [Public GitHub Pages playtest](https://tbsolli.github.io/hold-the-crown/)
+
+### Conquest · 2.5
+
+Clear wave 5 on Normal in **Crownfall** to open **Menu → Maps → Conquest**. Earlier clears count. Sunspire opens two routes. Either Rosewater or Saltmarsh leads to Glasspeak, then Jade Delta, Copper Mesa, Winterhold and Eclipse Keep. Clear both roads to reveal Ember Vault. Clear Glasspeak and the Vault to find Star Hollow.
+
+- **Scout the crossing.** Wave intel forecasts mid-wave events that can repair your gate, recharge Meteor, add gold or double your fire rate. Ten new Crown Trials bring the total to 60 crowns across three difficulties.
+- **Grow your kingdom.** Open **Kingdom → Guilds**. The Blacksmith crafts four rare items. Equip them in the Armory. The Guildhall tracks four quests and offers two permanent research choices.
+- **Stop the Red Captain.** Watch wave 3 and every fifth wave after it. From wave 8, block, root or chill the captain during its two-second cast to prevent a 2.5-second tower outage. Gilded Guards first appear on wave 6 and pay 24 bonus gold.
+- **Infuse a level 3 tower.** Choose **Details → Infuse tower**. A free infusion lasts until sale. Pair Thorns with Blood Magic, or Poison with Sunfire. Every tenth direct infused hit deals 50% extra damage. Toggle damage numbers in the menu.
+- **Upgrade on the map.** Tap a tower to see current and upgraded range. Use **Details** for targets, selling and fusion. Once two thirds of a wave have deployed, **Call W…** brings three ground troops forward from the next wave for 8–20 gold. Clear them to collect the current reward.
 
 ### Radiance
 
@@ -55,9 +65,9 @@ Choose a champion and talents under **Menu → Heroes**. The first six Normal wa
 
 ### Crown Trials
 
-- **Wave 4** offers an optional trial on each of the ten maps. Tap **♛ Crown Trial** and **Accept trial**. You can cancel before starting. The standard assault becomes a column of 12 gold-marked troops with 25% extra health. The wave size stays the same. Check the revised forecast before deploying.
+- **Wave 4** offers an optional trial on each of the twenty maps. Tap **♛ Crown Trial** and **Accept trial**. You can cancel before starting. The standard assault becomes a column of 12 gold-marked troops with 25% extra health. The wave size stays the same. Check the revised forecast before deploying.
 - **Stop all 12 and survive** for 60 extra gold. Revived troops do not count twice. A breach by an unmarked enemy does not cost you the trial. Missing a marked enemy still allows normal wave rewards if you survive.
-- **Collect 30 crowns** across ten maps and three difficulty levels. Each first success per map and mode also adds 12 stone and 4 iron. Check **Menu → Maps** for your collection. Campaign stars and map unlocks still require wave 5.
+- **Collect 60 crowns** across twenty maps and three difficulty levels. Each first success per map and mode also adds 12 stone and 4 iron. Check **Menu → Maps** for your collection. Campaign stars and map unlocks still require wave 5.
 - **Target** in the tower workshop changes firing priority for free. Auto prefers the closest enemy to the gate, except Ballistas favor flyers. Choose closest to gate, highest current HP, healers and necromancers, or flying enemies. Priority falls back to the closest eligible enemy to the gate. Ground weapons cannot shoot flyers. Fusion applies the host's order to both weapons. Selling resets the order.
 
 ### Tactical update 1.5.1
@@ -144,7 +154,7 @@ A green number in the workshop indicates an increase. An orange number indicates
 
 Open **Top DMG** on the reward screen or **Battle report** in the menu to see the latest wave. Site numbers match the labels between waves. Sold towers and their in-flight shots retain their own rows. Values are rounded after summing actual health lost, excluding overkill, Meteor and heroes. Restarting clears the report.
 
-Open **Menu → Maps** between waves to explore ten battlefields. Clear wave 5 on Normal to unlock the next map and earn a star. Hard and Nightmare each add another star in order. Choose a reward card after wave 5 to continue in Endless. Changing maps or difficulty starts a new run. The first six maps unlock heroes. Maps 4–10 also grant permanent bonuses listed on the map. Old map records count toward Normal.
+Open **Menu → Maps** between waves to explore twenty battlefields. Clear wave 5 on Normal to unlock the next map and earn a star. Hard and Nightmare each add another star in order. Choose a reward card after wave 5 to continue in Endless. Changing maps or difficulty starts a new run. The first six maps unlock heroes. Maps 4–10 also grant permanent bonuses listed on the map. Old map records count toward Normal.
 
 | Clear wave 5 on | Unlock | Hero ability |
 | --- | --- | --- |
@@ -213,7 +223,7 @@ Open http://localhost:8001/tests/ and expect PASS. The seeded browser test exerc
 Chromium portrait checks covered 320×568, 375×667, 390×844, 430×810 and 768×1024. The terrain is cached and particle counts are capped. Frame pacing, audio and touch on physical iOS devices still need playtesting. Late-wave balance remains provisional.
 
 ### Balance simulation
-With the server above and Python Playwright plus Chromium installed, run `python3 tests/balance.py http://localhost:8001/dist/`. Each strategy plays all ten maps with three seeds at 30 simulation steps per second, buying between waves and taking the first reward. The first seven strategies stop upgrading at level 5 for comparisons with 1.1.3. The rune strategy buys the first rune and level 7 when affordable. Passive strategies skip Meteor and hero skills. Veteran, Hard and Nightmare scenarios start with trained heroes and upgraded buildings.
+With the server above and Python Playwright plus Chromium installed, run `python3 tests/balance.py http://localhost:8001/dist/`. Each strategy plays all twenty maps with three seeds at 30 simulation steps per second, buying between waves and taking the first reward. The first seven strategies stop upgrading at level 5 for comparisons with 1.1.3. The rune strategy buys the first rune and level 7 when affordable. Passive strategies skip Meteor and hero skills. Veteran, Hard and Nightmare scenarios start with trained heroes and upgraded buildings.
 
 | Normal strategy | Wave 5 in 1.1.3 | Wave 5 in 1.2 | Wave 10 in 1.2 |
 | --- | ---: | ---: | ---: |
@@ -224,6 +234,8 @@ With the server above and Python Playwright plus Chromium installed, run `python
 | Mixed, rush first rune | — | 22/30 | 7/30 |
 
 The 1.3 benchmark adds a mixed Mystic lineup with an Inferno cannon. In 240 seeded runs across eight scenarios, active Classic builds on Normal cleared wave 5 in 25/30 trials and wave 10 in 14/30. The Mystic lineup cleared them in 16/30 and 10/30 respectively. Passive Archers cleared wave 5 in 11/30. Veteran builds retain level 3 districts for comparison.
+
+The 2.5 check covered 240 runs across 20 maps and three seeds. On Normal the mixed strategy cleared wave 5 in 43/60 runs and the researched veteran cleared it in 51/60, including at least one win per map. The fixed strategies skip infusions and early calls. The second chapter uses the ten ruler models and attack patterns in a new order with new names and sigils. Physical iPhone verification remains open.
 
 The 1.9 benchmark covers 570 seeded runs. On Normal, the veteran strategy cleared wave 10 in 20/30 runs. With all eight studies plus Kingsbane and Moonstone on Rowan, it cleared 21/30. Both cleared wave 5 in 27/30. This comparison covers one loadout and three seeds per map. Physical iPhone Safari verification is still pending.
 
@@ -249,12 +261,12 @@ See [ROADMAP.md](ROADMAP.md). See [AGENTS.md](AGENTS.md) for coding guidance.
 
 ### Radiance artwork
 
-Original Blender models render to fixed-angle WebP sheets. The campaign includes ten terrains, nine tower families with five base models and a legendary model each, nineteen regular enemy types and ten rulers. Canvas adds paths, runes, mill sails and water glints. Moving enemies have eight animation frames. The camera stays fixed.
+Original Blender models render to fixed-angle WebP sheets. The campaign includes twenty terrains, nine tower families with five base models and a legendary model each, nineteen regular enemy types and ten rulers. Canvas adds paths, runes, mill sails and water glints. Moving enemies have eight animation frames. The camera stays fixed.
 
 Run these commands from the project root with Blender 4.3 and ImageMagick 6 to rebuild the artwork. Radiance shares mesh helpers with the earlier Dusk renderer. To regenerate a single terrain, use `sh tools/radiance.sh map0`. Lane and mill coordinates come from `dist/maps.js`.
 
 ```sh
-sh tools/radiance.sh map0 map1 map2 map3 map4 map5 map6 map7 map8 map9 towers orders legends units rulers
+sh tools/radiance.sh map0 map1 map2 map3 map4 map5 map6 map7 map8 map9 map10 map11 map12 map13 map14 map15 map16 map17 map18 map19 towers orders legends units rulers
 for name in kingdom frontier champions corruption capital; do
   blender -b -t 2 -P tools/dusk.py -- "$name"
   convert "dist/dusk/$name.png" -quality 88 "dist/dusk/$name.webp"
