@@ -1,5 +1,5 @@
 <h1 align="center">♛ Hold the Crown</h1>
-<p align="center"><strong>Conquest · v2.5</strong></p>
+<p align="center"><strong>Conquest · v2.5.1</strong></p>
 <h2 align="center"><a href="https://tbsolli.github.io/hold-the-crown/">▶ Play Hold the Crown</a></h2>
 <p align="center">Free to play in your browser · No account required</p>
 
@@ -22,7 +22,7 @@ Clear wave 5 on Normal in **Crownfall** to open **Menu → Maps → Conquest**. 
 - **Grow your kingdom.** Open **Kingdom → Guilds**. The Blacksmith crafts four rare items. Equip them in the Armory. The Guildhall tracks four quests and offers two permanent research choices.
 - **Stop the Red Captain.** Watch wave 3 and every fifth wave after it. From wave 8, block, root or chill the captain during its two-second cast to prevent a 2.5-second tower outage. Gilded Guards first appear on wave 6 and pay 24 bonus gold.
 - **Infuse a level 3 tower.** Choose **Details → Infuse tower**. A free infusion lasts until sale. Pair Thorns with Blood Magic, or Poison with Sunfire. Every tenth direct infused hit deals 50% extra damage. Toggle damage numbers in the menu.
-- **Upgrade on the map.** Tap a tower to see current and upgraded range. Use **Details** for targets, selling and fusion. Once two thirds of a wave have deployed, **Call W…** brings three ground troops forward from the next wave for 8–20 gold. Clear them to collect the current reward.
+- **Upgrade on the map.** Tap a tower to see current and upgraded range. Keep tapping Upgrade to buy more levels. Tap outside or use × to close. Use **Details** for targets, selling and fusion. Once two thirds of a wave have deployed, **Call W…** brings three ground troops forward from the next wave for 8–20 gold. Clear them to collect the current reward.
 
 ### Live upgrades
 
@@ -62,14 +62,14 @@ Tap an existing tower during combat to upgrade it at the current game speed. Gol
 
 Open the game in Safari. Progress stays in the browser you play in. Clearing site data erases it. Use **Menu → Update game** between runs to get the latest version. Installing an update ends the current run.
 
-[Report a bug or suggest a change](https://github.com/tbsolli/hold-the-crown/issues/new) · [Roadmap](https://github.com/tbsolli/hold-the-crown/blob/conquest-v25/ROADMAP.md) · [Credits](https://github.com/tbsolli/hold-the-crown/blob/conquest-v25/dist/CREDITS.txt)
+[Report a bug or suggest a change](https://github.com/tbsolli/hold-the-crown/issues/new) · [Roadmap](https://github.com/tbsolli/hold-the-crown/blob/repeat-upgrades-v251/ROADMAP.md) · [Credits](https://github.com/tbsolli/hold-the-crown/blob/repeat-upgrades-v251/dist/CREDITS.txt)
 
 <details>
 <summary><strong>Source code and local play</strong></summary>
 
-The [2.5 source](https://github.com/tbsolli/hold-the-crown/tree/conquest-v25) includes the game, tests and art tools. GitHub Pages serves the [published build](https://github.com/tbsolli/hold-the-crown/tree/gh-pages). The game files on the default branch are an earlier prototype.
+The [2.5.1 source](https://github.com/tbsolli/hold-the-crown/tree/repeat-upgrades-v251) includes the game, tests and art tools. GitHub Pages serves the [published build](https://github.com/tbsolli/hold-the-crown/tree/gh-pages). The game files on the default branch are an earlier prototype.
 
-From a checkout of `conquest-v25`, start a local server in the repository root.
+From a checkout of `repeat-upgrades-v251`, start a local server in the repository root.
 
 ```sh
 python3 -m http.server 8000
