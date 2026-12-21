@@ -170,5 +170,9 @@
 ## v2.5.1 — Repeat upgrades
 - [x] Keep quick and detailed tower controls open after purchases and refresh the next price, range and choices
 
+## v2.6 — Tower Orders
+- [x] Queue one tower level during combat, keep the chosen path or rune and mark the tower on the map
+- [x] Allow cancellation from any tower and expire unpaid orders before the wave reward
+
 ## Principles
 Short play sessions, satisfying combat, mobile-first, no pay-to-win design, original assets and an independent visual identity.

@@ -5,8 +5,12 @@ Original mobile-first medieval tower-defense game. Build a fortress, survive ene
 ## Private playtest (v0.1)
 [Open the private Sites playtest](https://hold-the-crown-siege.dancingtune32.chatgpt.site) (ChatGPT sign-in may be required).
 
-## Play v2.5.1
+## Play v2.6
 [Public GitHub Pages playtest](https://tbsolli.github.io/hold-the-crown/)
+
+### Tower Orders · 2.6
+
+Short on gold during a wave? Pick any required path or rune, then tap **Queue upgrade this wave**. A gold arrow marks the tower. You can close the panel and keep spending gold. The tower buys one level as soon as you can afford it. Only one order can be active at a time. Tap **Cancel order** on any tower to cancel. Selling the tower also cancels it. Unfilled orders expire before the wave reward.
 
 ### Conquest · 2.5
 

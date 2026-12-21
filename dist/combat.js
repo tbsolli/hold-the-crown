@@ -195,6 +195,7 @@ function offer(unlocked) {
   $("cards").showModal();
 }
 function reset() {
+  pendingLevel = null;
   resetRush();
   $("workshop").close();
   clearSeal();
@@ -1006,6 +1007,7 @@ function updateHUD() {
     cooldown > 0 ? Math.ceil(cooldown) + " s" : "Meteor";
 }
 function end() {
+  pendingLevel = null;
   $("workshop").close();
   finishTally();
   ended = true;
@@ -1277,7 +1279,9 @@ function step(dt) {
     if (!reduced) f.y -= dt * 33;
   }
   floats = floats.filter((f) => f.life > 0);
+  if (active && pendingLevel) fillOrder();
   if (active && spawned >= total && enemies.length === 0) {
+    pendingLevel = null;
     $("workshop").close();
     active = false;
     const unlocked = wave > best && banners.find((b) => b.unlock === wave);

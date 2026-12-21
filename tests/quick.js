@@ -74,6 +74,45 @@ function testQuick(check) {
       $("upgrade").disabled,
     "repeat purchases stop at rune choice",
   );
+  const queue = $("queueLevel");
+  check(queue.hidden, "cannot queue an undecided rune");
+  $("branches").lastChild.click();
+  check(!queue.hidden, "allow order after rune choice");
+  queue.click();
   $("cancelTower").click();
+  gold = 274;
+  step(0.01);
+  check(gold === 274 && s.level === 5, "order reserves no gold");
+  select();
+  check(
+    $("branches").lastChild.disabled &&
+      $("branches").lastChild.getAttribute("aria-pressed") === "true",
+    "queued rune retained",
+  );
+  gold = 285;
+  step(0.01);
+  step(0.01);
+  check(
+    gold === 10 &&
+      s.level === 6 &&
+      s.rune === 2 &&
+      s.spent === 815 &&
+      !pendingLevel &&
+      selectedReach.now.range === stats(s.type, 6, 2).range,
+    "exactly one queued purchase and refresh",
+  );
+  queue.click();
+  queue.click();
+  check(!pendingLevel, "cancel order");
+  queue.click();
+  $("cancelTower").click();
+  spawned = total;
+  enemies = [];
+  gold = 359;
+  step(0.01);
+  check(
+    !active && !pendingLevel && gold >= 360 && s.level === 6,
+    "wave reward is never spent by an order",
+  );
   reset();
 }

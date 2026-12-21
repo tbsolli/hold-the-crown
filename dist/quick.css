@@ -82,3 +82,13 @@
     font-size: 12px;
   }
 }
+#workshop #queueLevel {
+  width: 100%;
+  min-height: 44px;
+  margin: 0 0 6px;
+  padding: 5px;
+  font-size: 14px;
+  color: #ffdf95;
+  border-color: #b59459;
+  background: #293637;
+}
