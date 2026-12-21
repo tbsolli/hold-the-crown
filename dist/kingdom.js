@@ -43,6 +43,7 @@ function newKingdom() {
       library: 0,
       armory: 0,
     },
+    wards: newWards(),
     research: [],
     gear: heroes.map(() => ({ weapon: null, charm: null })),
     training: heroes.map(() => ({ xp: 0, ward: false, path: 1 })),
@@ -79,6 +80,7 @@ function readKingdom() {
       const level = saved.levels?.[key];
       if (valid(level, construction.length)) data.levels[key] = level;
     }
+    restoreWards(data, saved);
     restoreRealm(data, saved);
     data.training.forEach((entry, i) => {
       const skill = saved.training?.[i];
@@ -118,11 +120,22 @@ function mastery(item) {
   const skill = trainingFor(item);
   return skill.ward ? 0 : rankOf(skill);
 }
+function stoneIncome() {
+  return (
+    3 +
+    kingdom.levels.mine +
+    Number(studied("quarry")) +
+    (specialized("mason") ? 2 : 0)
+  );
+}
+function bossIncome() {
+  return 2 + Number(studied("smelting")) + (specialized("ore") ? 5 : 0);
+}
 function collectResources(fighter) {
+  advanceContracts(fighter);
   const stars = creditStars();
-  const stone = 3 + kingdom.levels.mine + Number(studied("quarry"));
-  const iron =
-    1 + difficulty + (wave % 5 === 0 ? 2 + Number(studied("smelting")) : 0);
+  const stone = stoneIncome();
+  const iron = 1 + difficulty + (wave % 5 === 0 ? bossIncome() : 0);
   kingdom.stone += stone;
   kingdom.iron += iron;
   const gains = [
@@ -133,9 +146,11 @@ function collectResources(fighter) {
     const skill = trainingFor(fighter);
     if (skill.xp < 8) {
       const rank = rankOf(skill);
-      skill.xp++;
+      const gain = Math.min(8 - skill.xp, specialized("mentor") ? 2 : 1);
+      skill.xp += gain;
       gains.push(
-        fighter.name + (rankOf(skill) > rank ? " leveled up!" : " +1 XP"),
+        fighter.name +
+          (rankOf(skill) > rank ? " leveled up!" : " +" + gain + " XP"),
       );
     }
   }
@@ -152,6 +167,7 @@ function updateTreasury() {
 }
 let district = "mine";
 function showTown() {
+  updateGuildButton();
   const level = kingdom.levels[district];
   const [name, effect] = buildings[district];
   const cost = construction[level];
@@ -187,11 +203,11 @@ function showTown() {
         " iron";
   $("income").textContent =
     "Each clear earns " +
-    (3 + kingdom.levels.mine + Number(studied("quarry"))) +
+    stoneIncome() +
     " stone and " +
     (1 + difficulty) +
     " iron. Boss waves add " +
-    (studied("smelting") ? 3 : 2) +
+    bossIncome() +
     " iron. Each new star adds 3 stone and 1 iron.";
 }
 for (const key in buildings) {
@@ -237,7 +253,9 @@ function showTraining() {
       ? "Mastered. Change both talents freely between waves."
       : "Clear waves with " +
         hero.name +
-        " for +1 XP. Next level at " +
+        " for +" +
+        (specialized("mentor") ? 2 : 1) +
+        " XP. Next level at " +
         (rank ? 8 : 3) +
         " XP.";
   const kit = kits[heroes.indexOf(hero)];

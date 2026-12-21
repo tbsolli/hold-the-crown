@@ -1,0 +1,26 @@
+#kingdom #royalActions button {
+  font-size: clamp(13px, 3.5vw, 15px);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+#kingdom #guilds {
+  background: linear-gradient(145deg, #503457, #302840);
+  border-color: #bb8cb5;
+  color: #ffe2e8;
+}
+#catalog .wardTitle,
+#catalog #ward-build {
+  grid-column: 1 / -1;
+}
+#catalog .wardTitle {
+  margin: 8px 0 1px;
+  border-top: 1px solid #a88b5666;
+  padding-top: 8px;
+}
+#catalog #ward-build span {
+  color: #412816;
+}
+#catalog button.rare {
+  border-color: #bc8cdc;
+  color: #f7d6ff;
+}

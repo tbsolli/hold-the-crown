@@ -126,7 +126,7 @@ const terrainPowers = [
   ["Sunlight", "#ffda83", "Take 20% more damage for 3s"],
   ["Shock", "#ccadff", "Lose 10% of current HP and reveal Shades"],
 ];
-const mapPowers = [0, 1, 2, 3, 4, 2, 0, 4, 1, 3];
+const mapPowers = [0, 1, 2, 3, 4, 2, 0, 4, 1, 3, 3, 0, 4, 1, 2, 0, 4, 2, 1, 3];
 let wildRune = null;
 let runeRandom = () => Math.random();
 function prepareRune() {

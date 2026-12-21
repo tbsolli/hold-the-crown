@@ -96,6 +96,7 @@ function render() {
   if (warning) markAssault(plan);
   paintRune();
   healthBar();
+  paintTowerReach();
   for (const t of slots) miniature(t, drawSlot);
   if (shop.open && buildSite) {
     const { x, y } = buildSite;

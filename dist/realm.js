@@ -27,12 +27,26 @@ const equipment = {
   moon: [4, "Moonstone", "+25% vs slowed or blocked foes", "charm"],
 };
 const studied = (key) => kingdom.research.includes(key);
-const wears = (key) =>
-  hero && kingdom.gear[heroes.indexOf(hero)][equipment[key][3]] === key;
-const price = (key) => equipment[key]?.[0] || 0;
+function wears(key) {
+  if (!hero) return false;
+  const item = kingdom.gear[heroes.indexOf(hero)][equipment[key][3]];
+  const pair = patterns[item];
+  return item === key || (!!pair && (pair[2] === key || pair[3] === key));
+}
+function price(key, data = kingdom) {
+  const base = equipment[key]?.[0] || 0;
+  return patterns[key] && specialized("trade", data) ? base - 1 : base;
+}
+function gearUnlocked(key, data = kingdom) {
+  return (
+    Object.hasOwn(equipment, key) &&
+    equipment[key][0] <= data.levels.armory &&
+    (!patterns[key] || data.wards.patterns.includes(key))
+  );
+}
 function freeCrowns(data = kingdom) {
   return data.gear.reduce(
-    (n, g) => n - price(g.weapon) - price(g.charm),
+    (n, g) => n - price(g.weapon, data) - price(g.charm, data),
     data.crowns.length,
   );
 }
@@ -51,7 +65,8 @@ function restoreRealm(data, saved) {
       if (
         typeof key === "string" &&
         equipment[key]?.[3] === slot &&
-        price(key) <= Math.min(data.levels.armory, freeCrowns(data))
+        gearUnlocked(key, data) &&
+        price(key, data) <= freeCrowns(data)
       )
         g[slot] = key;
     }
@@ -80,10 +95,10 @@ function canFit(i, key) {
     !Object.hasOwn(equipment, key)
   )
     return false;
-  const [tier, , , slot] = equipment[key];
+  const slot = equipment[key][3];
   return (
-    tier <= kingdom.levels.armory &&
-    tier <= freeCrowns() + price(kingdom.gear[i][slot])
+    gearUnlocked(key) &&
+    price(key) <= freeCrowns() + price(kingdom.gear[i][slot])
   );
 }
 function fit(i, key) {
@@ -125,12 +140,15 @@ function renderHall() {
   for (const [key, [tier, name, info, slot]] of Object.entries(
     outfitting ? equipment : studies,
   )) {
+    const rare = outfitting && !!patterns[key];
+    if (rare && !kingdom.wards.patterns.length) continue;
     const button = document.createElement("button");
+    if (rare) button.classList.add("rare");
     button.id = "item-" + key;
     const learned = outfitting ? kingdom.gear[i]?.[slot] === key : studied(key);
     const [stone, iron] = tuition[tier - 1];
     const cost = outfitting
-      ? tier + (tier === 1 ? " crown" : " crowns")
+      ? price(key) + (price(key) === 1 ? " crown" : " crowns")
       : stone + " stone · " + iron + " iron";
     button.disabled = outfitting
       ? gear.disabled || !canFit(i, key)
@@ -140,7 +158,7 @@ function renderHall() {
         stone > kingdom.stone ||
         iron > kingdom.iron;
     button.setAttribute("aria-pressed", learned);
-    button.textContent = name;
+    button.textContent = (rare ? "✦ " : "") + name;
     const detail = document.createElement("small"),
       action = document.createElement("span");
     detail.textContent = info;
@@ -148,9 +166,11 @@ function renderHall() {
       ? outfitting
         ? "Remove · +" + cost
         : "✓ Learned"
-      : tier > level
-        ? buildings[section][0] + " Lv " + tier
-        : cost;
+      : rare && !kingdom.wards.patterns.includes(key)
+        ? "Craft in Guilds"
+        : tier > level
+          ? buildings[section][0] + " Lv " + tier
+          : cost;
     button.append(detail, action);
     button.onclick = () => {
       if (!$("hall").open || !(outfitting ? fit(i, key) : research(key)))

@@ -3,7 +3,7 @@
 set -eu
 for name in "$@"; do
     case "$name" in
-        map[0-9]) scene=land${name#map} ;;
+        map[0-9]|map1[0-9]) scene=land${name#map} ;;
         towers|orders|legends|units|rulers) scene=royal-"$name" ;;
         *) echo "Unknown scene $name" >&2; exit 1 ;;
     esac

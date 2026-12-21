@@ -230,7 +230,7 @@ function openBook(tab) {
           " Interrupt with Meteor. Phase II · " +
           surgeFor(i).join(" · ") +
           " Tap Break seal to counter.",
-        enemyIcon("boss", i),
+        enemyIcon("boss", rulerRow(i)),
       );
   } else if (tab === "artifacts") {
     entry(

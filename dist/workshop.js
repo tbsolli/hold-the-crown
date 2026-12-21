@@ -278,9 +278,77 @@ for (const id of ["summary", "history", "finalStats"])
   $(id).onclick = showReport;
 $("return").onclick = () => $("report").close();
 
+// Quick mode shares the workshop's purchase handler and its branch selection.
+// Keep range overlays in world coordinates so they match combat on any viewport.
+const quickDetails = document.createElement("button");
+quickDetails.id = "quickDetails";
+quickDetails.textContent = "Details";
+quickDetails.setAttribute("aria-label", "Details, targeting and selling");
+$("sell").before(quickDetails);
+const quickStats = document.createElement("div");
+quickStats.id = "quickStats";
+$("balance").after(quickStats);
+let selectedReach;
+
+function paintTowerReach() {
+  if (!$("workshop").open || !selectedReach) return;
+  const { s, now, next, second } = selectedReach;
+  g.save();
+  for (const [power, color] of [
+    [second, "#db96ff"],
+    [next, "#ffda68"],
+    [now, "#97eeff"],
+  ]) {
+    if (!power) continue;
+    g.beginPath();
+    g.arc(s.x, s.y, power.range, 0, tau);
+    g.fillStyle = color + "18";
+    g.fill();
+    g.setLineDash(power === next ? [7, 5] : []);
+    g.lineWidth = 4;
+    g.strokeStyle = "#061b289e";
+    g.stroke();
+    g.lineWidth = 2;
+    g.strokeStyle = color;
+    g.stroke();
+  }
+  g.setLineDash([]);
+  g.beginPath();
+  g.ellipse(s.x, s.y, 31, 31 / aspect, 0, 0, tau);
+  g.strokeStyle = "#fff1b2";
+  g.lineWidth = 2;
+  g.stroke();
+  g.restore();
+}
+
+function previewQuickStats(now, next, second) {
+  const dps = (power) =>
+    Math.round(
+      power.dmg / power.delay + (second ? second.dmg / second.delay : 0),
+    );
+  quickStats.replaceChildren();
+  for (const [label, get] of [
+    ["Range", (a) => a.range],
+    [second ? "Combined DPS" : "Base DPS", dps],
+  ]) {
+    const current = document.createElement("span");
+    current.textContent = label + " " + get(now);
+    if (next) {
+      const future = document.createElement("b");
+      future.textContent = " → " + get(next);
+      current.append(future);
+    }
+    quickStats.append(current);
+  }
+}
+
 // Update only the changing fields so targeting, branch and sale choices stay intact.
 let refreshWorkshop;
-function inspectTower(s, choice = s.level >= 5 ? s.rune : s.path || 0) {
+function inspectTower(
+  s,
+  choice = s.level >= 5 ? s.rune : s.path || 0,
+  quick = false,
+) {
   const workshop = $("workshop");
   const attuning = s.level >= 5;
   const picking = s.level === 2 || s.level === 5;
@@ -294,7 +362,7 @@ function inspectTower(s, choice = s.level >= 5 ? s.rune : s.path || 0) {
       btn.textContent = name;
       if (attuning) btn.style.color = options[i][2];
       btn.setAttribute("aria-pressed", choice === i + 1);
-      btn.onclick = () => inspectTower(s, i + 1);
+      btn.onclick = () => inspectTower(s, i + 1, quick);
       $("branches").append(btn);
     });
   $("milestones").textContent = attuning
@@ -338,64 +406,78 @@ function inspectTower(s, choice = s.level >= 5 ? s.rune : s.path || 0) {
     cost = costs[level],
     next = cost && !needsChoice ? stats(type, level + 1, path) : null;
   const second = s.echo && stats(s.echo.type, s.echo.level, s.echo.path);
+  workshop.classList.toggle("quick", quick);
+  workshop.classList.toggle("north", s.y > H / 2);
+  workshop.classList.toggle("west", s.x > W / 2);
+  selectedReach = quick ? { s, now, next, second } : null;
+  if (quick) previewQuickStats(now, next, second);
+  quickDetails.onclick = () => {
+    inspectTower(s, choice);
+    $("cancelTower").focus({ preventScroll: true });
+  };
   const preview = $("coverage");
   const refund = Math.floor(s.spent * 0.75);
   $("towerTitle").textContent =
     label(s.log) + " · L" + level + (cost ? " → " + (level + 1) : " · MAX");
-  $("models").replaceChildren(portrait(type, level, s.path, s.rune));
-  if (next)
-    $("models").append(
-      "→",
-      portrait(type, level + 1, path, attuning ? choice : 0),
-    );
-  $("attributes").replaceChildren();
-  const attributes = [
-    [
-      second ? "Combined DPS" : "Base DPS",
-      (a) => a.dmg / a.delay + (second ? second.dmg / second.delay : 0),
-    ],
-    ["Hit damage", (a) => a.dmg],
-    ["Shots / sec", (a) => 1 / a.delay],
-    [second ? "Host range" : "Range", (a) => a.range],
-  ];
-  for (const [name, get] of attributes) {
-    const row = document.createElement("div"),
-      val = document.createElement("b");
-    const format = (a) => Number(get(a).toFixed(2));
-    row.textContent = name;
-    val.textContent = format(now);
-    if (next) {
-      const future = document.createElement("span");
-      future.textContent = " → " + format(next);
-      future.style.color = get(next) < get(now) ? "#ffb197" : "#9be2c1";
-      val.append(future);
+  // Avoid drawing portraits and encoding data URLs for a hidden comparison.
+  if (!quick) {
+    $("models").replaceChildren(portrait(type, level, s.path, s.rune));
+    if (next)
+      $("models").append(
+        "→",
+        portrait(type, level + 1, path, attuning ? choice : 0),
+      );
+    $("attributes").replaceChildren();
+    const attributes = [
+      [
+        second ? "Combined DPS" : "Base DPS",
+        (a) => a.dmg / a.delay + (second ? second.dmg / second.delay : 0),
+      ],
+      ["Hit damage", (a) => a.dmg],
+      ["Shots / sec", (a) => 1 / a.delay],
+      [second ? "Host range" : "Range", (a) => a.range],
+    ];
+    for (const [name, get] of attributes) {
+      const row = document.createElement("div"),
+        val = document.createElement("b");
+      const format = (a) => Number(get(a).toFixed(2));
+      row.textContent = name;
+      val.textContent = format(now);
+      if (next) {
+        const future = document.createElement("span");
+        future.textContent = " → " + format(next);
+        future.style.color = get(next) < get(now) ? "#ffb197" : "#9be2c1";
+        val.append(future);
+      }
+      row.append(val);
+      $("attributes").append(row);
     }
-    row.append(val);
-    $("attributes").append(row);
   }
   const buy = $("upgrade"),
     sell = $("sell");
   refreshWorkshop = () => {
-    const ctx = preview.getContext("2d");
-    ctx.drawImage(C, 0, 0, W, H);
-    for (const [power, color] of [
-      [second, "#db96ff"],
-      [next, "#ffda68"],
-      [now, "#b8f7ff"],
-    ]) {
-      if (!power) continue;
+    if (!quick) {
+      const ctx = preview.getContext("2d");
+      ctx.drawImage(C, 0, 0, W, H);
+      for (const [power, color] of [
+        [second, "#db96ff"],
+        [next, "#ffda68"],
+        [now, "#b8f7ff"],
+      ]) {
+        if (!power) continue;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, power.range, 0, Math.PI * 2);
+        ctx.fillStyle = color + "30";
+        ctx.fill();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#fff";
       ctx.beginPath();
-      ctx.arc(s.x, s.y, power.range, 0, Math.PI * 2);
-      ctx.fillStyle = color + "30";
+      ctx.arc(s.x, s.y, 6, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 3;
-      ctx.stroke();
     }
-    ctx.fillStyle = "#fff";
-    ctx.beginPath();
-    ctx.arc(s.x, s.y, 6, 0, Math.PI * 2);
-    ctx.fill();
 
     $("balance").textContent =
       gold +
@@ -459,6 +541,7 @@ function inspectTower(s, choice = s.level >= 5 ? s.rune : s.path || 0) {
     toast("Sold · +" + refund + " gold");
     updateHUD();
   };
+  showAffinity(s);
   workshop.classList.toggle("live", active);
   if (!workshop.open) workshop.showModal();
 }

@@ -1,0 +1,27 @@
+/* Take the counter's place without shifting either ability under the thumb. */
+#rush {
+  width: 42%;
+  min-height: 48px;
+  margin: 0;
+  padding: 3px 1px;
+  border: 1px solid #e4ba69;
+  background: linear-gradient(145deg, #594425, #312825);
+  color: #ffe1a5;
+  line-height: 1.08;
+  font-size: 15px;
+}
+#rush strong,
+#rush small {
+  display: block;
+}
+#rush small {
+  color: #f2e2c4;
+  font-size: 12px;
+  margin-top: 3px;
+}
+@media (min-aspect-ratio: 11/10) {
+  #rush {
+    width: 100%;
+    font-size: 14px;
+  }
+}

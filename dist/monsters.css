@@ -1,0 +1,8 @@
+#scouts .monsterBrief {
+  margin-block: 6px;
+  padding: 8px 10px;
+  color: #ffe3a7;
+  background: linear-gradient(110deg, #53282d, #302330);
+  border-inline-start: 3px solid #fcaa60;
+  border-radius: 6px;
+}
