@@ -5,7 +5,7 @@ Original mobile-first medieval tower-defense game. Build a fortress, survive ene
 ## Private playtest (v0.1)
 [Open the private Sites playtest](https://hold-the-crown-siege.dancingtune32.chatgpt.site) (ChatGPT sign-in may be required).
 
-## Play v2.5
+## Play v2.5.1
 [Public GitHub Pages playtest](https://tbsolli.github.io/hold-the-crown/)
 
 ### Conquest · 2.5
@@ -16,7 +16,7 @@ Clear wave 5 on Normal in **Crownfall** to open **Menu → Maps → Conquest**. 
 - **Grow your kingdom.** Open **Kingdom → Guilds**. The Blacksmith crafts four rare items. Equip them in the Armory. The Guildhall tracks four quests and offers two permanent research choices.
 - **Stop the Red Captain.** Watch wave 3 and every fifth wave after it. From wave 8, block, root or chill the captain during its two-second cast to prevent a 2.5-second tower outage. Gilded Guards first appear on wave 6 and pay 24 bonus gold.
 - **Infuse a level 3 tower.** Choose **Details → Infuse tower**. A free infusion lasts until sale. Pair Thorns with Blood Magic, or Poison with Sunfire. Every tenth direct infused hit deals 50% extra damage. Toggle damage numbers in the menu.
-- **Upgrade on the map.** Tap a tower to see current and upgraded range. Use **Details** for targets, selling and fusion. Once two thirds of a wave have deployed, **Call W…** brings three ground troops forward from the next wave for 8–20 gold. Clear them to collect the current reward.
+- **Upgrade on the map.** Tap a tower to see current and upgraded range. Both upgrade panels stay open after each purchase. Choose a path before level 3 and a rune before level 6. Tap outside or use × to close. Use **Details** for targets, selling and fusion. Once two thirds of a wave have deployed, **Call W…** brings three ground troops forward from the next wave for 8–20 gold. Clear them to collect the current reward.
 
 ### Radiance
 

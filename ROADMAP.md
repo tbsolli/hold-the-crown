@@ -167,5 +167,8 @@
 - [x] 2.5 · Ten new battlefields, branching routes, two secret areas, events and trials
 - [ ] Check frame pacing and touch targets on a physical iPhone
 
+## v2.5.1 — Repeat upgrades
+- [x] Keep quick and detailed tower controls open after purchases and refresh the next price, range and choices
+
 ## Principles
 Short play sessions, satisfying combat, mobile-first, no pay-to-win design, original assets and an independent visual identity.

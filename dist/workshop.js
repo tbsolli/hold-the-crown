@@ -507,7 +507,7 @@ function inspectTower(
     if (attuning) s.rune = s.log.rune = choice;
     else s.path = s.log.path = choice;
     s.cd = 0;
-    $("workshop").close();
+    inspectTower(s, undefined, quick);
     ring(s.x, s.y, t.color, 54);
     effect("upgrade", s.x, s.y, 34, t.color, 0.84);
     burst(s.x, s.y, t.color, 32, 105);

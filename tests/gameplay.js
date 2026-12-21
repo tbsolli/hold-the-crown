@@ -51,7 +51,7 @@
     clickSlot(slots[3]);
     check(gold === 75 && $("workshop").open, "inspect without spending");
     $("upgrade").click();
-    clickSlot(slots[3]);
+    check($("workshop").open, "upgrade keeps tower selected");
     check($("upgrade").disabled, "upgrade blocked");
     $("cancelTower").click();
     check(gold === 15 && slots[3].level === 2, "upgrade and insufficient gold");
@@ -453,6 +453,7 @@
     build(slots[0], "arrow");
     clickSlot(slots[0]);
     $("upgrade").click();
+    $("cancelTower").click();
     $("start").click();
     const old = slots[0].log;
     clickSlot(slots[0]);
@@ -533,7 +534,6 @@
         build(site, type);
         clickSlot(site);
         $("upgrade").click();
-        clickSlot(site);
         check(
           $("upgrade").disabled && $("branches").children.length === 2,
           "choice required",
@@ -547,7 +547,6 @@
           "level 3 " + type,
         );
         for (let i = 0; i < 2; i++) {
-          clickSlot(site);
           $("upgrade").click();
         }
         check(site.level === 5 && site.path === path, "permanent choice");
@@ -674,6 +673,7 @@
       build(partner, "storm");
       clickSlot(partner);
       $("upgrade").click();
+      $("cancelTower").click();
       clickSlot(host);
       $("upgrade").click();
       check(!eligible(host, partner), "level gate");
