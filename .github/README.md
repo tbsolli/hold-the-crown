@@ -1,11 +1,11 @@
 <h1 align="center">♛ Hold the Crown</h1>
-<p align="center"><strong>Radiance · v2.0.1</strong></p>
+<p align="center"><strong>Conquest · v2.5</strong></p>
 <h2 align="center"><a href="https://tbsolli.github.io/hold-the-crown/">▶ Play Hold the Crown</a></h2>
 <p align="center">Free to play in your browser · No account required</p>
 
 Three roads lead to your gate. You start with one Archer, one soldier and 160 gold. Where will you hold the line?
 
-Defend **10 maps** with **9 tower families**. Send soldiers to block a charge, fuse two towers on a single site, or save Meteor for the moment a boss starts casting.
+Defend **20 maps** with **9 tower families**. Send soldiers to block a charge, fuse two towers on a single site, or save Meteor for the moment a boss starts casting.
 
 ### Your first siege
 
@@ -14,7 +14,17 @@ Defend **10 maps** with **9 tower families**. Send soldiers to block a charge, f
 3. Tap **Start Wave**. Between waves, pick a reward and tap a tower to upgrade it. At level 3, choose a specialty.
 4. On wave 5, cast **Meteor** during the boss countdown. Clear the wave to unlock **Frostpass** and **Rowan**, or stay in Kingswood for Endless.
 
-### New in 2.0.1
+### Conquest · 2.5
+
+Clear wave 5 on Normal in **Crownfall** to open **Menu → Maps → Conquest**. Earlier clears count. Sunspire opens two routes. Either Rosewater or Saltmarsh leads to Glasspeak, then Jade Delta, Copper Mesa, Winterhold and Eclipse Keep. Clear both roads to reveal Ember Vault. Clear Glasspeak and the Vault to find Star Hollow.
+
+- **Scout the crossing.** Wave intel forecasts mid-wave events that can repair your gate, recharge Meteor, add gold or double your fire rate. Ten new Crown Trials bring the total to 60 crowns across three difficulties.
+- **Grow your kingdom.** Open **Kingdom → Guilds**. The Blacksmith crafts four rare items. Equip them in the Armory. The Guildhall tracks four quests and offers two permanent research choices.
+- **Stop the Red Captain.** Watch wave 3 and every fifth wave after it. From wave 8, block, root or chill the captain during its two-second cast to prevent a 2.5-second tower outage. Gilded Guards first appear on wave 6 and pay 24 bonus gold.
+- **Infuse a level 3 tower.** Choose **Details → Infuse tower**. A free infusion lasts until sale. Pair Thorns with Blood Magic, or Poison with Sunfire. Every tenth direct infused hit deals 50% extra damage. Toggle damage numbers in the menu.
+- **Upgrade on the map.** Tap a tower to see current and upgraded range. Use **Details** for targets, selling and fusion. Once two thirds of a wave have deployed, **Call W…** brings three ground troops forward from the next wave for 8–20 gold. Clear them to collect the current reward.
+
+### Live upgrades
 
 Tap an existing tower during combat to upgrade it at the current game speed. Gold and damage update live. Tap outside to close the workshop. Opening an empty build site still pauses the wave.
 
@@ -45,21 +55,21 @@ Tap an existing tower during combat to upgrade it at the current game speed. Gol
 ### Crown Trials and tower tactics
 
 - **Take a Crown Trial.** Before wave 4, tap **♛ Crown Trial** and choose **Accept trial**. Each map has its own assault. Defeat all 12 gold-marked enemies and survive the wave for 60 extra gold.
-- **Collect 30 crowns.** Earn one per map and difficulty. Each new crown awards 12 stone and 4 iron. Check your collection under **Menu → Maps**.
+- **Collect 60 crowns.** Earn one per map and difficulty. Each new crown awards 12 stone and 4 iron. Check your collection under **Menu → Maps**.
 - **Choose your target.** Tap any tower and change **Target**. Try aiming an Archer at healers while a Cannon covers enemies closest to the gate. Both weapons on a fused tower follow your order.
 
 ### Playing on iPhone
 
 Open the game in Safari. Progress stays in the browser you play in. Clearing site data erases it. Use **Menu → Update game** between runs to get the latest version. Installing an update ends the current run.
 
-[Report a bug or suggest a change](https://github.com/tbsolli/hold-the-crown/issues/new) · [Roadmap](https://github.com/tbsolli/hold-the-crown/blob/live-upgrades-v201/ROADMAP.md) · [Credits](https://github.com/tbsolli/hold-the-crown/blob/live-upgrades-v201/dist/CREDITS.txt)
+[Report a bug or suggest a change](https://github.com/tbsolli/hold-the-crown/issues/new) · [Roadmap](https://github.com/tbsolli/hold-the-crown/blob/conquest-v25/ROADMAP.md) · [Credits](https://github.com/tbsolli/hold-the-crown/blob/conquest-v25/dist/CREDITS.txt)
 
 <details>
 <summary><strong>Source code and local play</strong></summary>
 
-The [2.0.1 source](https://github.com/tbsolli/hold-the-crown/tree/live-upgrades-v201) includes the game, tests and art tools. GitHub Pages serves the [published build](https://github.com/tbsolli/hold-the-crown/tree/gh-pages). The game files on the default branch are an earlier prototype.
+The [2.5 source](https://github.com/tbsolli/hold-the-crown/tree/conquest-v25) includes the game, tests and art tools. GitHub Pages serves the [published build](https://github.com/tbsolli/hold-the-crown/tree/gh-pages). The game files on the default branch are an earlier prototype.
 
-From a checkout of `live-upgrades-v201`, start a local server in the repository root.
+From a checkout of `conquest-v25`, start a local server in the repository root.
 
 ```sh
 python3 -m http.server 8000
