@@ -108,6 +108,16 @@ def castle(level):
         ["2d246a", "563897", "8543bd", "cf75eb"],
         slates,
         ["681925", "a52321", "df481a", "ff9322"],
+        ["076e79", "0fa29c", "2ebcb5", "facc58"],
+        ["681c47", "a72e5e", "e4547f", "ff9c95"],
+        ["1c3557", "29577c", "427c8b", "9be6d8"],
+        ["364991", "2d80dd", "62d2ff", "d4ecff"],
+        ["421932", "7d1828", "c13324", "f56822"],
+        ["034439", "007d69", "03ba76", "ffd650"],
+        ["3b1b61", "612886", "9e4fea", "edbffa"],
+        ["543428", "9d5030", "c96926", "ffc165"],
+        ["123156", "236588", "68d1c7", "e0fffe"],
+        ["271a44", "552459", "812078", "fb5ee4"],
     ][level]
     box(210, y, -2, 435, 32, 44, "625469")
     for i in range(5):
@@ -139,7 +149,27 @@ def castle(level):
             cyl(x, y, h + 3, 10, 5, iron)
             gem(x, y, h + 7, 6, 16, lamp)
         else:
-            spire(x, y, h + 3, 30, 43, roofs)
+            if level in (10, 12, 17):
+                # Bulb-shaped observatories with a gilt finial.
+                for j in range(8):
+                    r1, r2 = (23, 26, 27, 26, 23, 18, 12, 6, 2)[j : j + 2]
+                    cyl(x, y, h + 3 + 5 * j, r1, 5, roofs[j // 2], 16, r2)
+                cyl(x, y, h + 10, 27.5, 2, gold, 16)
+                gem(x, y, h + 42, 4, 10, gold)
+            elif level in (11, 15, 18):
+                # Stacked pavilion roofs.
+                for j in range(3):
+                    cyl(x, y, h + 3 + 13 * j, 30 - j * 6, 13, roofs[j], 8, 13 - j * 5)
+                    cyl(x, y, h + 2 + 13 * j, 31 - j * 6, 2, gold, 8)
+                gem(x, y, h + 40, 4, 10, gold)
+            elif level >= 10:
+                cyl(x, y, h + 3, 25, 6, roofs[0], 10)
+                for i in range(8):
+                    a = pi * i / 4
+                    cyl(x + 18 * cos(a), y + 18 * sin(a), h + 8, 6, 23, roofs[2], 5, 0.1)
+                gem(x, y, h + 6, 13, 40, roofs[3] + "+")
+            else:
+                spire(x, y, h + 3, 30, 43, roofs)
             cyl(x, y, h + 45, 1.1, 16, gold)
             mesh(
                 [
@@ -177,17 +207,64 @@ lands = [
     "315373 9281ad 23399b 16dfef 35335c 1a3969 2267a0 7b42af dc79e8",
     "6daac9 d1d4cb 0d559d 41ebff 395684 0c4871 318daa bbeaff f9fcff",
     "56344c c18459 f14514 ffd537 371e3e 672340 a32446 c84137 ffab25",
+    "e7a758 b86d41 00958c 79fff4 a7533d 0b5746 358553 47b469 e9d762",
+    "6c875a f9cb9b 146e81 7fd9cb 575768 98294e ce3a62 ff7390 ffc6c3",
+    "317e71 ccb388 1c4672 62ffe0 405562 174e48 2c7f6c 87c772 d2d24e",
+    "557fa4 e3edfb 1d458f 71ecff 273c79 233483 4184c7 49c5ff e4ffff",
+    "4d2933 a77958 f55503 ffd82a 291f31 4a1632 872631 da5220 fa9f29",
+    "19634a e8b46c 058376 b7ffe5 395053 124139 07786d 58c94d d2ef8a",
+    "27275d 917da8 52147c 70c2ff 221b3d 2d1763 533596 c960d6 64dcff",
+    "ae482a f7bc6b 274b73 7ee5f4 732838 7c2732 a34524 e38e3d f5b943",
+    "d1ecdf 7296a8 12425c 62ffcd 39566b 113f59 136474 61d8c4 dffef5",
+    "2b143b 966281 d2149b ffb7f0 27112b 431c4f 762665 cb337b fc68f3",
 ]
 
 
 def grove(x, y, r, level, colors):
-    snow = level in (1, 4, 8)
-    if level in (2, 5, 9):
+    snow = level in (1, 4, 8, 13, 18)
+    if level in (10, 12, 15):
+        # Splayed palm fronds.
+        h = 2 * r
+        cyl(x, y, -1, r * 0.19, h + 1, oak, 7, r * 0.1)
+        for j in range(9):
+            a = j * 2 * pi / 9
+            w = r * U(0.89, 1.33)
+            z = h + U(0.17, 0.72) * r
+            tip = (x + w * cos(a), y + w * sin(a), h - U(0, 0.52) * r)
+
+            def blade(side):
+                return (
+                    x + 0.6 * w * cos(a) - side * 0.24 * w * sin(a),
+                    y + 0.6 * w * sin(a) + side * 0.24 * w * cos(a),
+                    z,
+                )
+
+            mesh(
+                [(x, y, h), blade(-1), blade(0), blade(1), tip],
+                [(0, 1, 2), (0, 2, 3), (1, 4, 2), (2, 4, 3)],
+                pick(colors[:3]),
+            )
+        return
+    if level in (13, 16):
+        for j in range(4):
+            a = j * pi / 2
+            p = Vector((x, y, 0))
+            q = Vector((x + 0.56 * r * cos(a), y + 0.56 * r * sin(a), r * U(0.8, 1.8)))
+            pole(p, q, r * 0.4, colors[j % 2], 5, r * 0.33)
+            pole(q, q + (q - p) * 0.37, r * 0.33, colors[2 + j % 2], 5, 0.1)
+        return
+    if level == 17:
+        w = r
+        for j in range(4):
+            cyl(x, y, j * 0.63 * r, w, 0.65 * r, colors[j], 7, w * 0.86, 0.16)
+            w *= 0.82
+        return
+    if level in (2, 5, 9, 14, 19):
         for side in (-0.65, 0, 0.65):
             h = r * U(1.1, 2.6)
             cyl(x + side * r, y, 0, r * 0.6, h, pick(["42203b", "2c2336", "593046"]), 6, r * 0.44, 0.12)
             if not side:
-                gem(x, y, h, r * 0.35, r * 1.2, "ff6022+")
+                gem(x, y, h, r * 0.35, r * 1.2, "f257ed+" if level == 19 else "ff6022+")
         return
     cyl(x, y, -1, r * 0.23, r * 1.9, timber, 7, r * 0.11)
     if snow or (level == 0 and random.random() < 0.24):
@@ -228,8 +305,8 @@ def windmill(x, y):
 
 
 def sanctuary(x, y, level):
-    cold = level in (1, 4, 8)
-    c = sky if cold else "ff6d19+" if level in (2, 5, 9) else "c37bff+"
+    cold = level in (1, 4, 8, 13, 18)
+    c = sky if cold else "ff6d19+" if level in (2, 5, 9, 14, 19) else "c37bff+"
     for j in range(3):
         cyl(x, y, j * 3, 23 - j * 3, 3, masonry[j], 8)
     for side in (-1, 1):
@@ -267,8 +344,8 @@ def terrain(level):
     def bank(x):
         return 22 + 5 * cos(0.067 * x + level)
 
-    lava = level in (2, 5, 9)
-    snow = level in (1, 4, 8)
+    lava = level in (2, 5, 9, 14, 19)
+    snow = level in (1, 4, 8, 13, 18)
     turf, road, water, foam, rock, *colors = lands[level].split()
     camera(420, 530, "map" + str(level))
     box(210, -300, -16, 600, 1000, 11, water + "+" if lava else water)
@@ -384,6 +461,16 @@ def terrain(level):
         "8273a1",
         "bec7bd",
         "ad7454",
+        "a45934",
+        "e1b689",
+        "ac9264",
+        "c7e2f8",
+        "915d42",
+        "d0994c",
+        "82659c",
+        "e6a355",
+        "618296",
+        "804364",
     ][level]
     for k, path in enumerate(field["lanes"]):
         for v in range(0, 467, 6):
@@ -427,7 +514,23 @@ def terrain(level):
             continue
         x, v = pick(options)
         occupied.append((x, v - 4, 43))
-        if n == 0 and level in (0, 3, 6):
+        if level in (10, 12, 17):
+            y = -v / sy
+            for j in range(4):
+                box(x, y, j * 5, 40 - j * 6, 40 - j * 6, 5, masonry[j])
+            cyl(x, y, 20, 12, 23, bronze, 4, 7)
+            cyl(x, y, 43, 8, 12, gold, 4, 0.1)
+            gem(x, y - 9, 25, 3, 10, sky)
+        elif level in (11, 15, 18):
+            y = -v / sy
+            for dx in (-12, 12):
+                cyl(x + dx, y, 0, 4, 36, coral, 8)
+                cyl(x + dx, y, 0, 6, 8, iron)
+            for z in (24, 35):
+                box(x, y, z, 44, 6, 4, coral)
+            box(x, y, 39, 50, 10, 4, iron)
+            box(x, y - 4, 22, 9, 4, 16, gold)
+        elif n == 0 and level in (0, 3, 6):
             windmill(x, -v / sy)
             mill = [x, round(v + 20 * sy - 41 * cos(dusk.elev), 1)]
         elif n == 1 and level in (0, 3, 6, 7):
