@@ -204,7 +204,11 @@ function drawSlot(s, icon = false) {
   g.textAlign = "center";
   g.fillStyle = trim;
   g.fillText("L" + l, x, y + 14);
-  if (!active) {
+  if (pendingLevel?.site === s) {
+    ellipse(x - 21, y - 12, 10, 10, ink);
+    g.fillStyle = "#ffdc89";
+    g.fillText("↑", x - 21, y - 7);
+  } else if (!active) {
     ellipse(x - 21, y - 12, 9, 9, ink);
     g.fillStyle = "#ffdc89";
     g.fillText(slots.indexOf(s) + 1, x - 21, y - 8);

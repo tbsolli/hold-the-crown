@@ -342,6 +342,53 @@ function previewQuickStats(now, next, second) {
   }
 }
 
+// One optional purchase per order. Gold remains available until it executes.
+let pendingLevel = null,
+  inspectedSite;
+function purchaseLevel(s, choice) {
+  const type = s.type,
+    t = types[type],
+    cost = costs[s.level];
+  const attuning = s.level >= 5;
+  const options = (attuning ? runes : paths)[type];
+  gold -= cost;
+  s.spent += cost;
+  s.log.level = ++s.level;
+  if (s.echo && s.level === 8) award("arsenal");
+  if (attuning) s.rune = s.log.rune = choice;
+  else s.path = s.log.path = choice;
+  s.cd = 0;
+
+  ring(s.x, s.y, t.color, 54);
+  effect("upgrade", s.x, s.y, 34, t.color, 0.84);
+  burst(s.x, s.y, t.color, 32, 105);
+  float(s.x, s.y - 40, "LEVEL " + s.level, "#ffe68d");
+  cue(s.level === 3 || s.level >= 5 ? "evolve" : "upgrade");
+  toast(
+    (s.level === 8
+      ? legends[type][0]
+      : choice
+        ? options[choice - 1][0]
+        : t.name) +
+      " · Level " +
+      s.level,
+  );
+}
+
+function fillOrder() {
+  const { site, choice, level } = pendingLevel;
+  if (site.level !== level || !site.type) {
+    pendingLevel = null;
+    return;
+  }
+  if (gold < costs[level]) return;
+  pendingLevel = null;
+  purchaseLevel(site, choice);
+  if ($("workshop").open && inspectedSite === site)
+    inspectTower(site, undefined, !!selectedReach);
+  updateHUD();
+}
+
 // Update only the changing fields so targeting, branch and sale choices stay intact.
 let refreshWorkshop;
 function inspectTower(
@@ -350,6 +397,9 @@ function inspectTower(
   quick = false,
 ) {
   const workshop = $("workshop");
+  inspectedSite = s;
+  const queued = pendingLevel?.site === s;
+  if (queued) choice = pendingLevel.choice;
   const attuning = s.level >= 5;
   const picking = s.level === 2 || s.level === 5;
   const options = (attuning ? runes : paths)[s.type];
@@ -362,6 +412,7 @@ function inspectTower(
       btn.textContent = name;
       if (attuning) btn.style.color = options[i][2];
       btn.setAttribute("aria-pressed", choice === i + 1);
+      btn.disabled = queued;
       btn.onclick = () => inspectTower(s, i + 1, quick);
       $("branches").append(btn);
     });
@@ -455,7 +506,34 @@ function inspectTower(
   }
   const buy = $("upgrade"),
     sell = $("sell");
+  const queue = $("queueLevel");
+  queue.onclick = () => {
+    if (!active || !workshop.open) return;
+    if (pendingLevel) {
+      pendingLevel = null;
+      toast("Order cancelled");
+    } else {
+      if (needsChoice || !cost || gold >= cost) return;
+      pendingLevel = { site: s, level, choice };
+      toast("Upgrade queued for this wave");
+    }
+    inspectTower(s, choice, quick);
+  };
   refreshWorkshop = () => {
+    queue.hidden =
+      !active || (!pendingLevel && (needsChoice || !cost || gold >= cost));
+    if (!queue.hidden) {
+      const order = pendingLevel;
+      queue.textContent = order
+        ? "Cancel order · " +
+          types[order.site.type].name +
+          " #" +
+          (slots.indexOf(order.site) + 1) +
+          " · " +
+          costs[order.level] +
+          "g"
+        : "Queue upgrade this wave · " + cost + "g";
+    }
     if (!quick) {
       const ctx = preview.getContext("2d");
       ctx.drawImage(C, 0, 0, W, H);
@@ -486,7 +564,7 @@ function inspectTower(
       Math.round(active ? s.log.dmg : s.log.previous) +
       " DMG · Total " +
       Math.round(s.log.total);
-    buy.disabled = needsChoice || !cost || gold < cost;
+    buy.disabled = queued || needsChoice || !cost || gold < cost;
     buy.textContent = needsChoice
       ? attuning
         ? "Choose rune · 275 gold"
@@ -499,29 +577,10 @@ function inspectTower(
   };
   refreshWorkshop();
   buy.onclick = () => {
-    if (needsChoice || !cost || gold < cost || !$("workshop").open) return;
-    gold -= cost;
-    s.spent += cost;
-    s.log.level = ++s.level;
-    if (s.echo && s.level === 8) award("arsenal");
-    if (attuning) s.rune = s.log.rune = choice;
-    else s.path = s.log.path = choice;
-    s.cd = 0;
+    if (queued || needsChoice || !cost || gold < cost || !$("workshop").open)
+      return;
+    purchaseLevel(s, choice);
     inspectTower(s, undefined, quick);
-    ring(s.x, s.y, t.color, 54);
-    effect("upgrade", s.x, s.y, 34, t.color, 0.84);
-    burst(s.x, s.y, t.color, 32, 105);
-    float(s.x, s.y - 40, "LEVEL " + s.level, "#ffe68d");
-    cue(s.level === 3 || s.level >= 5 ? "evolve" : "upgrade");
-    toast(
-      (s.level === 8
-        ? legends[type][0]
-        : choice
-          ? options[choice - 1][0]
-          : t.name) +
-        " · Level " +
-        s.level,
-    );
     updateHUD();
   };
   sell.textContent = "Sell · +" + refund + "g";
