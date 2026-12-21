@@ -1,5 +1,5 @@
 <h1 align="center">♛ Hold the Crown</h1>
-<p align="center"><strong>Conquest · v2.5.1</strong></p>
+<p align="center"><strong>Tower Orders · v2.6</strong></p>
 <h2 align="center"><a href="https://tbsolli.github.io/hold-the-crown/">▶ Play Hold the Crown</a></h2>
 <p align="center">Free to play in your browser · No account required</p>
 
@@ -25,6 +25,8 @@ Clear wave 5 on Normal in **Crownfall** to open **Menu → Maps → Conquest**. 
 - **Upgrade on the map.** Tap a tower to see current and upgraded range. Keep tapping Upgrade to buy more levels. Tap outside or use × to close. Use **Details** for targets, selling and fusion. Once two thirds of a wave have deployed, **Call W…** brings three ground troops forward from the next wave for 8–20 gold. Clear them to collect the current reward.
 
 ### Live upgrades
+
+Short on gold during a wave? Pick any required path or rune, then tap **Queue upgrade this wave**. A gold arrow marks the tower. You can close the panel and keep spending gold. The tower buys one level as soon as you can afford it. Only one order can be active at a time. Tap **Cancel order** on any tower to cancel. Selling the tower also cancels it. Unfilled orders expire before the wave reward.
 
 Tap an existing tower during combat to upgrade it at the current game speed. Gold and damage update live. Tap outside to close the workshop. Opening an empty build site still pauses the wave.
 
@@ -62,14 +64,14 @@ Tap an existing tower during combat to upgrade it at the current game speed. Gol
 
 Open the game in Safari. Progress stays in the browser you play in. Clearing site data erases it. Use **Menu → Update game** between runs to get the latest version. Installing an update ends the current run.
 
-[Report a bug or suggest a change](https://github.com/tbsolli/hold-the-crown/issues/new) · [Roadmap](https://github.com/tbsolli/hold-the-crown/blob/repeat-upgrades-v251/ROADMAP.md) · [Credits](https://github.com/tbsolli/hold-the-crown/blob/repeat-upgrades-v251/dist/CREDITS.txt)
+[Report a bug or suggest a change](https://github.com/tbsolli/hold-the-crown/issues/new) · [Roadmap](https://github.com/tbsolli/hold-the-crown/blob/orders-v26/ROADMAP.md) · [Credits](https://github.com/tbsolli/hold-the-crown/blob/orders-v26/dist/CREDITS.txt)
 
 <details>
 <summary><strong>Source code and local play</strong></summary>
 
-The [2.5.1 source](https://github.com/tbsolli/hold-the-crown/tree/repeat-upgrades-v251) includes the game, tests and art tools. GitHub Pages serves the [published build](https://github.com/tbsolli/hold-the-crown/tree/gh-pages). The game files on the default branch are an earlier prototype.
+The [2.6 source](https://github.com/tbsolli/hold-the-crown/tree/orders-v26) includes the game, tests and art tools. GitHub Pages serves the [published build](https://github.com/tbsolli/hold-the-crown/tree/gh-pages). The game files on the default branch are an earlier prototype.
 
-From a checkout of `repeat-upgrades-v251`, start a local server in the repository root.
+From a checkout of `orders-v26`, start a local server in the repository root.
 
 ```sh
 python3 -m http.server 8000
