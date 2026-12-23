@@ -1,11 +1,16 @@
 <h1 align="center">♛ Hold the Crown</h1>
 <p align="center"><strong>Tower Orders · v2.6</strong></p>
 <h2 align="center"><a href="https://tbsolli.github.io/hold-the-crown/">▶ Play Hold the Crown</a></h2>
-<p align="center">Free to play in your browser · No account required</p>
+<p align="center">Mobile-first tower defense · Free to play · No account required</p>
+<p align="center"><a href="#your-first-siege">Quick start</a> · <a href="#playing-on-iphone">iPhone guide</a> · <a href="https://github.com/tbsolli/hold-the-crown/tree/orders-v26">Current source</a> · <a href="https://tbsolli.github.io/">All projects</a></p>
 
 Three roads lead to your gate. You start with one Archer, one soldier and 160 gold. Where will you hold the line?
 
 Defend **20 maps** with **9 tower families**. Send soldiers to block a charge, fuse two towers on a single site, or save Meteor for the moment a boss starts casting.
+
+| Defend | Command | Progress |
+| --- | --- | --- |
+| 20 maps and 9 tower families | Heroes, soldiers, fusions and Meteor | Crown Trials, Conquest and kingdom upgrades |
 
 ### Your first siege
 
