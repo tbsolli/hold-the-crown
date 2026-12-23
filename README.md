@@ -1,10 +1,12 @@
-# Hold the Crown · Development notes
+# Hold the Crown · Original prototype (v0.1)
 
-**[Play the current game](https://tbsolli.github.io/hold-the-crown/)** · [Player guide](.github/README.md)
+**[Play the current game](https://tbsolli.github.io/hold-the-crown/)** · [Player guide](.github/README.md) · [Current v2.6 source](https://github.com/tbsolli/hold-the-crown/tree/orders-v26) · [All projects](https://tbsolli.github.io/)
+
+> This branch contains the original prototype. See the player guide and current source above for the published game's features and development.
 
 Original mobile-first medieval tower-defense game. Build a fortress, survive enemy hordes, and create powerful tower combinations. The priority is satisfying combat, not timers or pay-to-win.
 
-## Play v0.1
+## Original v0.1 playtest
 [Open the private Sites playtest](https://hold-the-crown-siege.dancingtune32.chatgpt.site) (ChatGPT sign-in may be required).
 
 The current prototype is a standalone HTML5 Canvas game in `dist/index.html`. No dependencies or build step.
@@ -15,7 +17,7 @@ python3 -m http.server 8000 --directory dist
 
 Open `http://localhost:8000` to play locally.
 
-## Current features
+## Prototype features
 - Three enemy lanes and endless waves
 - Archer, cannon and frost towers; five upgrade levels
 - Automatic targeting, splash damage, slow effects, meteor ability
