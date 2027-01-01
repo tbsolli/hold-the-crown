@@ -1,8 +1,8 @@
 <h1 align="center">♛ Hold the Crown</h1>
-<p align="center"><strong>United · v2.8</strong></p>
+<p align="center"><strong>Runeforge · v3.0</strong></p>
 <h2 align="center"><a href="https://tbsolli.github.io/hold-the-crown/">▶ Play Hold the Crown</a></h2>
 <p align="center">Mobile-first tower defense · Free to play · No account required</p>
-<p align="center"><a href="#your-first-siege">Quick start</a> · <a href="#playing-on-iphone">iPhone guide</a> · <a href="https://github.com/tbsolli/hold-the-crown/tree/united-v28">Current source</a> · <a href="https://tbsolli.github.io/">All projects</a></p>
+<p align="center"><a href="#your-first-siege">Quick start</a> · <a href="#playing-on-iphone">iPhone guide</a> · <a href="https://github.com/tbsolli/hold-the-crown/tree/crowns-v30">Current source</a> · <a href="https://tbsolli.github.io/">All projects</a></p>
 
 Three roads lead to your gate. You start with one Archer, one soldier and 160 gold. Where will you hold the line?
 
@@ -12,13 +12,14 @@ Defend **20 maps** with **9 tower families**. Send soldiers to block a charge, f
 | --- | --- | --- |
 | 20 maps and 9 tower families | Heroes, soldiers, fusions and Meteor | Crown Trials, Conquest and kingdom upgrades |
 
-### One campaign · 2.8
+### Runeforge · 3.0
 
-Start a wave on any map. All nine tower families are available from the start. **Deck** holds your five picks and **Reserve** holds the other four. Between waves, open **Menu → Battle deck** and tap a highlighted family to swap it. The starter Archer stays in your deck. Swapping keeps your towers, ranks, roads and gold. Your deck is saved on this device.
+Drag a tower from the bottom row onto a **+** before a wave. Hold it over the site to preview its range. You can also tap the tower and then tap the site. Tap an empty site directly to open **Reserve**. Edit your five picks between waves in **Menu → Battle deck**.
 
-- After each wave, choose one reward from a perk and two rank cards drawn from your deck. Each rank adds 18% of base damage to the family for this run. Every third rank adds 8 range. Spend 20 gold once per hand for a different perk and two new families.
-- After odd waves, pick a road, a bend and a direction. Gold previews the route. Circles show tower range. Longer roads delay ground troops. Flyers keep their direct route. Mint trails mark the routes after a change. Keep the roads unchanged to gain 20 gold instead.
-- A new run clears ranks and bends. Campaign records, heroes and kingdom progress carry over.
+- **Pick a card.** Choose one perk or one of two family ranks. A rank adds 18% of base damage. Every third rank adds 8 range. Rank 3 also unlocks a family ability for this run, including fused weapons. Spend 20 gold to redraw once.
+- **Forge a ward.** After odd waves, your chosen card also grants a ward. Drag a junction sideways or use the road controls. Check the change in ground travel time, then forge the ward or skip it for 20 gold. A new ward at the same junction replaces the old one.
+- **Set up a combo.** Place an Ember ward beyond an Alchemist to ignite poison, chill troops with Winter before a Storm tower, or place Sun near the gate to amplify damage by 20% for four seconds. Ground troops trigger wards every six seconds at most. Flyers ignore them.
+- **Check the results.** Open **Tower damage → Defense** to see activations and hits at each junction. A fresh run clears wards, ranks and road changes. Your deck, heroes, records and kingdom progress carry over.
 
 ### Your first siege
 
@@ -45,7 +46,7 @@ Tap an existing tower during combat to upgrade it at the current game speed. Gol
 
 ### Radiance
 
-- **Follow the bridges.** All ten maps have new terrain, from the windmill in Kingswood to the lava channels of Crownfall. Lane routes and build sites stay the same.
+- **Follow the bridges.** All ten maps have new terrain, from the windmill in Kingswood to the lava channels of Crownfall. Arrows follow your current roads.
 - **Read the battle.** All nine tower families have new models. Look for the healer’s green robes, the necromancer’s violet staff and the siege ram’s red roof. The segmented boss bar shows how close you are to the next phase.
 - **Control motion.** Choose **Menu → FX low** for still scenery and fewer effects. The game also respects Reduce Motion on iPhone.
 
@@ -77,14 +78,14 @@ Tap an existing tower during combat to upgrade it at the current game speed. Gol
 
 Open the game in Safari. Progress stays in the browser you play in. Clearing site data erases it. Use **Menu → Update game** between runs to get the latest version. Installing an update ends the current run.
 
-[Report a bug or suggest a change](https://github.com/tbsolli/hold-the-crown/issues/new) · [Roadmap](https://github.com/tbsolli/hold-the-crown/blob/united-v28/ROADMAP.md) · [Credits](https://github.com/tbsolli/hold-the-crown/blob/united-v28/dist/CREDITS.txt)
+[Report a bug or suggest a change](https://github.com/tbsolli/hold-the-crown/issues/new) · [Roadmap](https://github.com/tbsolli/hold-the-crown/blob/crowns-v30/ROADMAP.md) · [Credits](https://github.com/tbsolli/hold-the-crown/blob/crowns-v30/dist/CREDITS.txt)
 
 <details>
 <summary><strong>Source code and local play</strong></summary>
 
-The [2.8 source](https://github.com/tbsolli/hold-the-crown/tree/united-v28) includes the game, tests and art tools. GitHub Pages serves the [published build](https://github.com/tbsolli/hold-the-crown/tree/gh-pages). The game files on the default branch are an earlier prototype.
+The [3.0 source](https://github.com/tbsolli/hold-the-crown/tree/crowns-v30) includes the game, tests and art tools. GitHub Pages serves the [published build](https://github.com/tbsolli/hold-the-crown/tree/gh-pages). The game files on the default branch are an earlier prototype.
 
-From a checkout of `united-v28`, start a local server in the repository root.
+From a checkout of `crowns-v30`, start a local server in the repository root.
 
 ```sh
 python3 -m http.server 8000
