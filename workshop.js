@@ -64,6 +64,7 @@ function stats(type, level, path = 0) {
   return {
     dmg:
       t.dmg *
+      (roadcraft ? 1 + 0.18 * (ranks[type] || 0) : 1) *
       (1 + 0.04 * kingdom.levels.forge) *
       (trained(1, 2) ? 1.05 : 1) *
       multiplier *
@@ -79,6 +80,7 @@ function stats(type, level, path = 0) {
       Math.pow(1.08, level - 1),
     range:
       t.range +
+      (roadcraft ? 8 * Math.floor((ranks[type] || 0) / 3) : 0) +
       (trained(1, 1) ? 6 : 0) +
       (loot.has("lens") ? 14 : 0) +
       level * 6 +
