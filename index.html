@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="2800">
+<html lang="en" data-build="3000">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -1571,14 +1571,15 @@
         }
       }
     </style>
-    <link rel="stylesheet" href="court.css?v=2800" />
-    <link rel="stylesheet" href="conquest.css?v=2800" />
-    <link rel="stylesheet" href="expansion.css?v=2800" />
-    <link rel="stylesheet" href="quick.css?v=2800" />
-    <link rel="stylesheet" href="affinity.css?v=2800" />
-    <link rel="stylesheet" href="monsters.css?v=2800" />
-    <link rel="stylesheet" href="roadcraft.css?v=2800" />
-    <link rel="stylesheet" href="rush.css?v=2800" />
+    <link rel="stylesheet" href="court.css?v=3000" />
+    <link rel="stylesheet" href="conquest.css?v=3000" />
+    <link rel="stylesheet" href="expansion.css?v=3000" />
+    <link rel="stylesheet" href="quick.css?v=3000" />
+    <link rel="stylesheet" href="affinity.css?v=3000" />
+    <link rel="stylesheet" href="monsters.css?v=3000" />
+    <link rel="stylesheet" href="roadcraft.css?v=3000" />
+    <link rel="stylesheet" href="rush.css?v=3000" />
+    <link rel="stylesheet" href="runeforge.css?v=3000" />
   </head>
   <body>
     <div id="loading" role="status">Preparing the battlefield…</div>
@@ -1629,6 +1630,7 @@
       </div>
       <div role="status" class="toast" id="toast"></div>
       <footer>
+        <div id="hand" role="group" aria-label="Tap a tower then a site, or drag to build"></div>
         <button id="planning" aria-haspopup="dialog">
           <strong id="forecast"></strong><span id="intelLabel">Wave intel ›</span>
         </button>
@@ -1724,7 +1726,7 @@
           <path fill="#342438" d="M24 10l4 6-4 5-4-5Z" />
         </svg>
         <h1 id="menuTitle">Hold the Crown</h1>
-        <small>UNITED · 2.8</small>
+        <small>RUNEFORGE · 3.0</small>
       </div>
       <button class="primary" id="resume" autofocus>Return to game</button>
       <button id="roadMode" aria-haspopup="dialog">Battle deck</button>
@@ -1756,7 +1758,7 @@
         <button id="update">Update game</button>
       </div>
       <small id="menuStatus" role="status"
-        >Tap + to choose a tower. Tap a tower to upgrade or sell.</small
+        >Drag a tower onto + or tap it to build. Tap a built tower to upgrade.</small
       >
     </dialog>
     <dialog id="kingdom" aria-labelledby="kingdomTitle">
@@ -1817,6 +1819,7 @@
           <option value="air">Flying enemies</option>
         </select>
       </label>
+      <small id="awakened" hidden></small>
       <div id="branches"></div>
       <div id="milestones"></div>
       <button id="fusion" hidden>Fuse towers · 90g</button>
@@ -1867,17 +1870,18 @@
     </dialog>
     <dialog id="survey" aria-labelledby="surveyTitle">
       <div>
-        <strong id="surveyTitle">Bend the road</strong>
-        <canvas id="blueprint" width="840" height="940" aria-label="Gold shows the proposed route. Dots mark tower sites."></canvas>
+        <strong id="surveyTitle">Forge a ward</strong>
+        <canvas id="blueprint" width="840" height="940" aria-label="Gold shows the proposed route. Drag a junction left or right to place a ward."></canvas>
       </div>
       <div>
-        <small>Choose a road and a bend. Longer routes delay ground troops. Flyers ignore bends.</small>
+        <small>Drag a bend or use the controls. Ground only · 6s recharge.</small>
+        <p id="wardInfo"></p>
         <div id="lanes"></div>
         <div id="bends"></div>
         <div id="turns"></div>
         <p id="distance" aria-live="polite"></p>
-        <button class="primary" id="applyBend">Build detour</button>
-        <button id="skipBend">Keep roads · +20g</button>
+        <button class="primary" id="applyBend">Forge ward</button>
+        <button id="skipBend">Skip ward · +20g</button>
       </div>
     </dialog>
     <dialog id="cards" aria-labelledby="reward">
@@ -1936,34 +1940,36 @@
       <div id="warBody"></div>
       <button id="leaveCouncil">Back</button>
     </dialog>
-    <script src="elements.js?v=2800"></script>
-    <script src="conquest.js?v=2800"></script>
-    <script src="combat.js?v=2800"></script>
-    <script src="samples.js?v=2800"></script>
-    <script src="audio.js?v=2800"></script>
-    <script src="effects.js?v=2800"></script>
-    <script src="maps.js?v=2800"></script>
-    <script src="trials.js?v=2800"></script>
-    <script src="siege.js?v=2800"></script>
-    <script src="champions.js?v=2800"></script>
-    <script src="corruption.js?v=2800"></script>
-    <script src="campaign.js?v=2800"></script>
-    <script src="war.js?v=2800"></script>
-    <script src="realm.js?v=2800"></script>
-    <script src="expansion.js?v=2800"></script>
-    <script src="kingdom.js?v=2800"></script>
-    <script src="banners.js?v=2800"></script>
-    <script src="update.js?v=2800"></script>
-    <script src="runes.js?v=2800"></script>
-    <script src="workshop.js?v=2800"></script>
-    <script src="legends.js?v=2800"></script>
-    <script src="scenery.js?v=2800"></script>
-    <script src="affinity.js?v=2800"></script>
-    <script src="monsters.js?v=2800"></script>
-    <script src="rush.js?v=2800"></script>
-    <script src="art.js?v=2800"></script>
-    <script src="frontier.js?v=2800"></script>
-    <script src="roadcraft.js?v=2800"></script>
-    <script src="render.js?v=2800"></script>
+    <script src="elements.js?v=3000"></script>
+    <script src="conquest.js?v=3000"></script>
+    <script src="combat.js?v=3000"></script>
+    <script src="samples.js?v=3000"></script>
+    <script src="audio.js?v=3000"></script>
+    <script src="effects.js?v=3000"></script>
+    <script src="maps.js?v=3000"></script>
+    <script src="trials.js?v=3000"></script>
+    <script src="siege.js?v=3000"></script>
+    <script src="champions.js?v=3000"></script>
+    <script src="corruption.js?v=3000"></script>
+    <script src="campaign.js?v=3000"></script>
+    <script src="war.js?v=3000"></script>
+    <script src="realm.js?v=3000"></script>
+    <script src="expansion.js?v=3000"></script>
+    <script src="kingdom.js?v=3000"></script>
+    <script src="banners.js?v=3000"></script>
+    <script src="update.js?v=3000"></script>
+    <script src="runes.js?v=3000"></script>
+    <script src="workshop.js?v=3000"></script>
+    <script src="legends.js?v=3000"></script>
+    <script src="scenery.js?v=3000"></script>
+    <script src="affinity.js?v=3000"></script>
+    <script src="monsters.js?v=3000"></script>
+    <script src="rush.js?v=3000"></script>
+    <script src="art.js?v=3000"></script>
+    <script src="frontier.js?v=3000"></script>
+    <script src="roadcraft.js?v=3000"></script>
+    <script src="deployment.js?v=3000"></script>
+    <script src="wards.js?v=3000"></script>
+    <script src="render.js?v=3000"></script>
   </body>
 </html>

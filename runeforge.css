@@ -1,0 +1,347 @@
+/* Runeforge • lacquer, hammered brass and the colours of each family */
+:root {
+  --surface: linear-gradient(155deg, #32435a, #192434 82%);
+  --gold: linear-gradient(168deg, #ffeda9, #ffc055 70%, #de873f);
+  --mint: #96efda;
+}
+header,
+footer,
+dialog,
+#cards,
+#builder,
+#workshop,
+#survey {
+  background:
+    radial-gradient(ellipse at 35% -25%, #344363, transparent 74%),
+    linear-gradient(115deg, #182438, #0b101e 95%);
+  border-color: #c19a61;
+}
+header,
+footer {
+  box-shadow:
+    inset 0 1px #fdda9144,
+    0 0 18px #060c1b99;
+}
+#speed,
+#planning,
+#menu #roadMode,
+#cards #redraw,
+#workshop #queueLevel {
+  background: linear-gradient(#324668, #1d2d46);
+  border-color: #7586a4;
+  color: #f3e5bd;
+}
+#start,
+#applyBend {
+  text-shadow: 0 1px #fff1bc;
+}
+#hand {
+  width: 100%;
+  flex: 0 0 100%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+#hand button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  touch-action: none;
+  font: 600 13px/1.05 var(--body);
+  color: #fff6dd;
+  margin: 0;
+  padding: 0 0 4px;
+  min-width: 0;
+  border: 1px solid #737f90;
+  border-top: 2px solid var(--tone);
+  border-radius: 9px;
+  background: radial-gradient(
+    ellipse at 50% 10%,
+    color-mix(in srgb, var(--tone) 33%, #18253a),
+    #121e30 79%
+  );
+  box-shadow:
+    inset 0 -3px #03081750,
+    0 2px 3px #0004;
+}
+#hand button > * {
+  pointer-events: none;
+}
+#hand img {
+  width: clamp(36px, 6.6dvh, 60px);
+  margin: -5px 0 -3px;
+  filter: drop-shadow(0 3px 3px #02061490);
+}
+#hand b {
+  color: #ffcf6d;
+  font-size: 13px;
+  margin-top: 2px;
+}
+#hand button[aria-pressed="true"] {
+  transform: translateY(-5px);
+  border-color: #ffedb3;
+  box-shadow:
+    0 0 0 2px var(--tone),
+    0 0 15px var(--tone);
+}
+#hand [data-rank]:not([data-rank="0"])::after {
+  content: attr(data-rank);
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  background: #162030;
+  color: var(--tone);
+  border: 1px solid;
+  border-radius: 50%;
+  width: 16px;
+  line-height: 16px;
+}
+#hand button:disabled {
+  opacity: 0.62;
+}
+#hand button:disabled b {
+  color: #ffa69e;
+}
+@media (max-aspect-ratio: 11/10) {
+  footer {
+    flex-wrap: wrap;
+    padding: 7px 8px;
+    gap: 6px;
+  }
+  #hand {
+    max-width: 530px;
+    margin: auto;
+  }
+  footer .actions {
+    min-width: 0;
+  }
+}
+@media (min-aspect-ratio: 11/10) {
+  #hand {
+    grid-template-columns: 1fr 1fr;
+    flex: auto;
+    gap: 4px;
+  }
+  #hand img {
+    width: 35px;
+  }
+  #hand button {
+    font-size: 11px;
+    min-height: 44px;
+  }
+  #hand b {
+    font-size: 11px;
+  }
+  footer {
+    max-height: 96dvh;
+    overflow: auto;
+    gap: 6px;
+  }
+  #hand button:last-child {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+}
+@media (max-height: 360px) and (min-aspect-ratio: 11/10) {
+  #hand button span {
+    display: none;
+  }
+  #hand img {
+    width: 31px;
+  }
+}
+@media (max-width: 355px) {
+  #hand button {
+    font-size: 11px;
+  }
+}
+#survey[open],
+#cards[open] {
+  text-align: center;
+  width: min(96vw, 500px);
+  padding: 14px;
+}
+#cards #options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+#cards #options button {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  position: relative;
+  min-width: 0;
+  text-align: center;
+  gap: 6px;
+  padding: 6px 4px;
+  background:
+    radial-gradient(
+      ellipse 90% 45% at 50% 12%,
+      color-mix(in srgb, var(--tone) 38%, #152433),
+      transparent
+    ),
+    linear-gradient(#213448, #101829);
+  border: 1px solid color-mix(in srgb, var(--tone) 70%, #233246);
+  box-shadow:
+    inset 0 0 0 2px #0b1421,
+    inset 0 0 0 3px #ffffff20;
+}
+#cards #options button b {
+  font-size: 15px;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+#cards #options button small {
+  font-size: 13px;
+  line-height: 1.2;
+  color: #d9e2ef;
+  padding: 0 2px 6px;
+}
+#cards #options em {
+  margin-top: auto;
+  color: var(--tone);
+  font-style: normal;
+  font-size: 13px;
+  line-height: 1.3;
+  border-top: 1px solid #ffffff2b;
+  padding: 5px 1px 2px;
+}
+#cards #options .perkIcon {
+  background: none;
+  box-shadow: none;
+  width: 100%;
+  height: clamp(44px, 10dvh, 86px);
+  font-size: 38px;
+}
+#cards #options img {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 4px #0007);
+}
+#cards #options .stack {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  background: #112034;
+  padding: 2px;
+}
+#cards .prizes {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+#cards #pickTitle {
+  color: var(--honey);
+  letter-spacing: 0.08em;
+}
+#cards #redraw {
+  text-align: center;
+  order: 2;
+}
+#surveyTitle {
+  font: 800 20px var(--display);
+  color: var(--tone);
+}
+#survey #wardInfo {
+  margin: 5px 0;
+  color: var(--tone);
+  font-size: 15px;
+}
+#survey button {
+  text-align: center;
+  line-height: 1.1;
+}
+#survey #blueprint {
+  touch-action: none;
+  width: min(100%, 38dvh);
+  height: auto;
+  max-height: none;
+  border: 1px solid #e7c58d80;
+}
+#survey small {
+  display: block;
+}
+#survey #distance {
+  font-size: 15px;
+}
+@media (min-aspect-ratio: 11/10) {
+  #survey[open],
+  #cards[open] {
+    width: min(96vw, 800px);
+    padding: 10px;
+    gap: 10px;
+    grid-template-columns: 40% 1fr;
+  }
+  #survey #blueprint {
+    width: auto;
+    height: min(71dvh, 355px);
+  }
+  #cards #options button {
+    padding: 5px 3px;
+    gap: 4px;
+  }
+  #survey small,
+  #survey #wardInfo,
+  #survey #distance {
+    font-size: 13px;
+    margin: 4px 0;
+  }
+}
+@media (max-width: 355px) {
+  #cards[open],
+  #survey[open] {
+    padding: 9px;
+  }
+  #cards #options button b,
+  #cards #options button small,
+  #cards #options em {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #cards #options button {
+    animation: deal 0.24s ease-out backwards;
+  }
+  #cards #options button:nth-child(2) {
+    animation-delay: 50ms;
+  }
+  #cards #options button:nth-child(3) {
+    animation-delay: 100ms;
+  }
+  @keyframes deal {
+    from {
+      opacity: 0.3;
+      transform: translateY(12px) scale(0.92);
+    }
+  }
+}
+#workshop #awakened {
+  display: block;
+  color: #ffdc87;
+  margin: 3px 0;
+  font-size: 13px;
+}
+#cards #options .perkIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#cards #options img {
+  height: 100%;
+  max-width: 100%;
+  width: auto;
+}
+@media (max-aspect-ratio: 11/10) {
+  .wrap:has(#hand:not([hidden])) #toast {
+    bottom: calc(153px + env(safe-area-inset-bottom));
+    z-index: 2;
+  }
+}

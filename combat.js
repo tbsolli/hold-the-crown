@@ -137,7 +137,7 @@ function offer(unlocked) {
     .join(" · ");
   $("airNotice").classList.toggle("air", !!air);
   $("pickTitle").textContent =
-    wave === milestone ? "Choose one to play Endless" : "Choose one reward";
+    wave % 2 ? "Pick one reward + ward" : "Pick one reward";
   draftCards(wave, unlocked);
   const next = nextField();
   $("advance").hidden = wave < milestone || !next;
@@ -184,7 +184,7 @@ function perkCard([key, title, info], finish) {
       hp = Math.min(100, hp + 25);
       gold += 35;
     }
-    finish(title);
+    finish(title, button);
   };
   return button;
 }
@@ -334,6 +334,7 @@ function resumeGame() {
 $("pause").onclick = () => {
   if (ended) return;
   if (paused) return resumeGame();
+  selectBlueprint(null);
   paused = true;
   sealHUD();
   $("resume").textContent = active ? "Resume wave" : "Return to game";
@@ -363,6 +364,7 @@ if (document.fullscreenEnabled) {
 }
 $("start").onclick = () => {
   if (!active && !ended && !paused) {
+    for (const w of roadWards) w.ready = w.hits = w.triggers = 0;
     spent = false;
     rally = 0;
     active = true;
@@ -384,8 +386,7 @@ $("start").onclick = () => {
   }
 };
 $("restart").onclick = reset;
-C.addEventListener("click", (e) => {
-  if (ended || paused || shop.open) return;
+function siteAt(e, radius = 22) {
   const b = C.getBoundingClientRect(),
     x = ((e.clientX - b.left) * W) / b.width,
     y = ((e.clientY - b.top) * H) / b.height;
@@ -394,37 +395,55 @@ C.addEventListener("click", (e) => {
     distance = Infinity;
   for (const t of slots) {
     const d = Math.hypot(((t.x - x) * b.width) / W, ((t.y - y) * b.height) / H);
-    if (d < distance && (d < 22 || Math.hypot(t.x - x, t.y - y) < 28)) {
+    if (d < distance && (d < radius || Math.hypot(t.x - x, t.y - y) < 28)) {
       s = t;
       distance = d;
     }
   }
-  if (!s) return moveHero(x, y);
+  return s;
+}
+C.addEventListener("click", (e) => {
+  if (ended || paused || shop.open) return;
+  const s = siteAt(e);
+  if (armedTower) {
+    const key = armedTower;
+    selectBlueprint(null);
+    if (!s) return;
+    if (!s.type) return placeTower(s, key);
+  }
+  if (!s) {
+    const b = C.getBoundingClientRect();
+    return moveHero(
+      ((e.clientX - b.left) * W) / b.width,
+      ((e.clientY - b.top) * H) / b.height,
+    );
+  }
   if (s.type) return inspectTower(s, undefined, true);
   showBuilder(s);
 });
 for (const button of towerButtons) {
   button.onclick = () => {
-    const s = buildSite,
-      selected = button.dataset.type;
-    if (!shop.open || !s || s.type || ended || paused) return;
-    const t = types[selected];
-    if (gold < t.cost) {
-      toast("Not enough gold");
-      return;
-    }
-    shop.close();
-    gold -= t.cost;
-    s.type = selected;
-    s.level = 1;
-    registerTower(s, t.cost);
-    s.cd = 0.1;
-    burst(s.x, s.y, t.color, 20, 55);
-    ring(s.x, s.y, t.color, 35);
-    toast(t.name + " built!");
-    cue("build");
-    updateHUD();
+    if (shop.open) placeTower(buildSite, button.dataset.type);
   };
+}
+function placeTower(s, selected) {
+  if (!s || s.type || ended || paused) return;
+  const t = types[selected];
+  if (gold < t.cost) {
+    toast("Not enough gold");
+    return;
+  }
+  shop.close();
+  gold -= t.cost;
+  s.type = selected;
+  s.level = 1;
+  registerTower(s, t.cost);
+  s.cd = 0.1;
+  burst(s.x, s.y, t.color, 20, 55);
+  ring(s.x, s.y, t.color, 35);
+  toast(t.name + " built!");
+  cue("build");
+  updateHUD();
 }
 $("meteor").onclick = () => {
   if (!active || cooldown > 0 || paused || !enemies.length) return;
@@ -941,6 +960,7 @@ function charging(e, dt) {
   return false;
 }
 function updateHUD() {
+  handHUD();
   if (active && $("workshop").open) refreshWorkshop();
   sealHUD();
   $("hp").textContent = Math.ceil(hp) + "%";
@@ -1109,7 +1129,12 @@ function chainLightning(tower, first, dmg, color, limit) {
       ring(target.x, target.y, "#91faff", 20);
       if (hit.length === 1) float(target.x, target.y - 24, "SHOCK", "#92edff");
     }
-    damage(target, dmg * (target.slow > 0 ? 1.2 : 1), color, tower.log);
+    damage(
+      target,
+      dmg * (target.slow > 0 ? (awakened("storm") ? 1.5 : 1.2) : 1),
+      color,
+      tower.log,
+    );
     dmg *= 0.8;
     from = target;
     target = null;
@@ -1181,6 +1206,7 @@ function step(dt) {
     if (e.kind === "healer" || e.kind === "necro") support(e, dt);
     const sprint = e.kind === "sapper" && e.y >= 255 && e.slow <= 0 ? 1.7 : 1;
     const route = field.lanes[e.lane];
+    const from = e.y;
     const pace = !e.air ? roadPace(route, e.y) : 1;
     e.y += e.v * dt * sprint * (e.slow > 0 ? 0.48 : 1) * pace;
     const progress = clamp((e.y - 48) / 397, 0, 1);
@@ -1191,6 +1217,8 @@ function step(dt) {
       center + e.off * (1 - progress) + Math.sin(e.y / 33 + e.phase) * 5;
     const stride = e.v * dt * sprint * 2.5;
     e.x += clamp(desired - e.x, -stride, stride);
+    if (roadWards.length) triggerWards(e, from);
+    if (e.dead) continue;
     if (e.y > 475) {
       e.dead = true;
       waveKills++;
@@ -1237,7 +1265,7 @@ function step(dt) {
         shake = Math.max(shake, 3);
         for (const e of enemies)
           if (!e.dead && !e.air && Math.hypot(e.x - x, e.y - y) < radius) {
-            if (p.burn) ignite(e);
+            if (p.burn || awakened("cannon")) ignite(e);
             impact(e, p);
             if (!e.dead && p.burn)
               e.fire = {

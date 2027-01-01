@@ -114,7 +114,7 @@ function orderAttack(s, target, dmg) {
   cue(s.type, target.x);
   effect(s.type, target.x, target.y - 8, 24, color, 0.42);
   if (s.type === "alchemist") {
-    const radius = a ? (elite ? 69 : 56) : 39;
+    const radius = (a ? (elite ? 69 : 56) : 39) + (awakened(s.type) ? 18 : 0);
     ring(target.x, target.y, color, radius);
     for (const foe of enemies)
       if (
@@ -124,7 +124,10 @@ function orderAttack(s, target, dmg) {
       )
         applyGas(foe, dmg * (b ? (elite ? 0.72 : 0.55) : 0.35), s.log);
   } else if (s.type === "necromancer") {
-    target.curse = { log: s.log, dmg: dmg * (a ? (elite ? 2 : 1.5) : 0.85) };
+    target.curse = {
+      log: s.log,
+      dmg: dmg * (awakened(s.type) ? 2 : 1) * (a ? (elite ? 2 : 1.5) : 0.85),
+    };
     if (b && target.hp < target.max * 0.5) dmg *= elite ? 2.4 : 1.85;
   } else if (s.type === "druid") {
     const radius = a ? (elite ? 58 : 42) : 0;
@@ -136,9 +139,13 @@ function orderAttack(s, target, dmg) {
         (foe === target ||
           Math.hypot(foe.x - target.x, foe.y - target.y) < radius)
       )
-        foe.root = Math.max(foe.root || 0, b ? (elite ? 0.75 : 0.55) : 0.29);
+        foe.root = Math.max(
+          foe.root || 0,
+          (b ? (elite ? 0.75 : 0.55) : 0.29) + (awakened(s.type) ? 0.2 : 0),
+        );
   } else {
-    const amount = a ? (elite ? 0.32 : 0.24) : 0.15;
+    const amount =
+      (a ? (elite ? 0.32 : 0.24) : 0.15) + (awakened(s.type) ? 0.08 : 0);
     for (const foe of enemies)
       if (
         foe === target ||
