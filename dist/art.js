@@ -61,8 +61,7 @@ function loadDusk() {
 function landscape() {
   const map = maps.indexOf(field);
   g.drawImage(dusk["map" + map], 0, 0, W, H);
-  if (field.lanes.some((route) => travelPace.has(route)))
-    traceRoads(g, field.lanes);
+  if (field.lanes.some((route) => travelPace.has(route))) paveBends();
   prepareScenery(map);
   rect(0, 0, W, 115, fade(0, 0, 0, 115, "#709abe57", "#688db600"));
   for (const [x, y] of scenery.lights) halo(x, y, 19, "#ff942541");
@@ -127,6 +126,12 @@ function drawSlot(s, icon = false) {
     line(12 * u, -24 + 12 * v, 21 * u, -24 + 21 * v, c, 2);
   }
   g.restore();
+  if (!icon && awakened(type)) {
+    const height = y - 59;
+    halo(x, height, 16, c + "99");
+    star(x, height, reduced ? 7 : 7 + Math.sin(clock * 3), c);
+    star(x, height, 4, "#ffffff");
+  }
   if (s.echo) {
     const u = x + 24,
       v = y - 12,

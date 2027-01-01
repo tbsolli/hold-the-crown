@@ -44,6 +44,22 @@ const paths = {
     ["Thunderstrike", "One heavy strike for 2.5× damage. 3.5× at L5."],
   ],
 };
+// Rank is shared by the whole family, including the second weapon in a fusion.
+const awakenings = {
+  arrow: ["Quickdraw", "15% faster shots"],
+  cannon: ["Siegebreaker", "Blasts ignite gas"],
+  frost: ["Glacier", "Chill radius +25"],
+  ballista: ["Skewer", "Pierce one more foe"],
+  storm: ["Tempest", "Extra +30% vs chilled"],
+  alchemist: ["Miasma", "Gas radius +18"],
+  necromancer: ["Reaper", "Double curse damage"],
+  druid: ["Briar", "Root lasts 0.2s longer"],
+  shrine: ["Eclipse", "Expose +8 percentage points"],
+};
+function awakened(type) {
+  return ranks[type] >= 3;
+}
+
 function stats(type, level, path = 0) {
   const t = types[type],
     max = level >= 5;
@@ -73,6 +89,7 @@ function stats(type, level, path = 0) {
       [0, 1, 1.65, 2.25, 3.05, 4.1, 5.15, 6.25, 7.45][level],
     delay:
       t.rate /
+      (type === "arrow" && awakened(type) ? 1.15 : 1) /
       (trained(1, 3) ? 1.06 : 1) /
       (loot.has("crest") ? 1.09 : 1) /
       speed /
@@ -89,11 +106,17 @@ function stats(type, level, path = 0) {
       (sniper ? 60 : mortar ? 35 : 0),
     radius: (banner.splash || 47) + (mortar ? (max ? 34 : 20) : 0),
     burn: type === "cannon" && b ? (max ? 0.5 : 0.3) : 0,
-    chill: (banner.radius || 0) + (a ? (max ? 70 : 48) : 0),
+    chill:
+      (type === "frost" && awakened(type) ? 25 : 0) +
+      (banner.radius || 0) +
+      (a ? (max ? 70 : 48) : 0),
     slow: 2.3 + (perks.frost || 0) + (max && a ? 1 : 0),
     root: b ? (max ? 0.65 : 0.45) : 0,
     air: a ? (max ? 4 : 3) : 2,
-    pierce: type === "ballista" && b ? (max ? 4 : 2) : 0,
+    pierce:
+      type === "ballista"
+        ? (b ? (max ? 4 : 2) : 0) + Number(awakened(type))
+        : 0,
     chain: b ? 1 : a ? (max ? 7 : 5) : 3,
   };
 }
@@ -130,7 +153,11 @@ function beginTally() {
 }
 let lastDefense;
 function finishTally() {
-  lastDefense = { ...defense, blocked: blocks };
+  lastDefense = {
+    ...defense,
+    blocked: blocks,
+    roadWards: roadWards.map((w) => ({ ...w })),
+  };
   reportDuration = Math.max(0.01, clock - waveStart);
   reportWave = wave;
   for (const t of waveTowers) t.previous = t.dmg;
@@ -243,6 +270,20 @@ function showDefense(d) {
       d.fighter.color,
       100,
     );
+  for (const w of d.roadWards) {
+    const kind = wardKinds[w.kind];
+    lineItem(
+      kind.glyph + " " + kind.name + " · Road " + (w.lane + 1),
+      w.hits + " hits",
+      ["Upper", "Mid", "Lower"][w.bend - 2] +
+        " · " +
+        w.triggers +
+        " activations · " +
+        kind.power,
+      kind.color,
+      w.hits ? 100 : 0,
+    );
+  }
   if (d.surge) lineItem("Phase II", "", d.surge, "#d89dfc", 0);
   const threats = {};
   d.lanes.forEach((lane, i) => {
@@ -469,6 +510,14 @@ function inspectTower(
     inspectTower(s, choice);
     $("cancelTower").focus({ preventScroll: true });
   };
+  const rank = ranks[type] || 0;
+  $("awakened").hidden = !rank;
+  $("awakened").textContent =
+    "Rank " +
+    rank +
+    " · " +
+    (rank < 3 ? "At 3 · " : "") +
+    awakenings[type].join(" · ");
   const preview = $("coverage");
   const refund = Math.floor(s.spent * 0.75);
   $("towerTitle").textContent =

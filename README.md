@@ -5,16 +5,17 @@ Original mobile-first medieval tower-defense game. Build a fortress, survive ene
 ## Private playtest (v0.1)
 [Open the private Sites playtest](https://hold-the-crown-siege.dancingtune32.chatgpt.site) (ChatGPT sign-in may be required).
 
-## Play v2.8
+## Play v3.0
 [Public GitHub Pages playtest](https://tbsolli.github.io/hold-the-crown/)
 
-### One campaign · 2.8
+### Runeforge · 3.0
 
-Start a wave on any map. All nine tower families are available from the start. **Deck** holds your five picks and **Reserve** holds the other four. Between waves, open **Menu → Battle deck** and tap a highlighted family to swap it. The starter Archer stays in your deck. Swapping keeps your towers, ranks, roads and gold. Your deck is saved on this device.
+Drag a tower from the bottom row onto a **+** before a wave. Hold it over the site to preview its range. You can also tap the tower and then tap the site. Tap an empty site directly to open **Reserve**. Edit your five picks between waves in **Menu → Battle deck**.
 
-- After each wave, choose one reward from a perk and two rank cards drawn from your deck. Each rank adds 18% of base damage to the family for this run. Every third rank adds 8 range. Spend 20 gold once per hand for a different perk and two new families.
-- After odd waves, pick a road, a bend and a direction. Gold previews the route. Circles show tower range. Longer roads delay ground troops. Flyers keep their direct route. Mint trails mark the routes after a change. Keep the roads unchanged to gain 20 gold instead.
-- A new run clears ranks and bends. Campaign records, heroes and kingdom progress carry over.
+- **Pick a card.** Choose one perk or one of two family ranks. A rank adds 18% of base damage. Every third rank adds 8 range. Rank 3 also unlocks a family ability for this run, including fused weapons. Spend 20 gold to redraw once.
+- **Forge a ward.** After odd waves, your chosen card also grants a ward. Drag a junction sideways or use the road controls. Check the change in ground travel time, then forge the ward or skip it for 20 gold. A new ward at the same junction replaces the old one.
+- **Set up a combo.** Place an Ember ward beyond an Alchemist to ignite poison, chill troops with Winter before a Storm tower, or place Sun near the gate to amplify damage by 20% for four seconds. Ground troops trigger wards every six seconds at most. Flyers ignore them.
+- **Check the results.** Open **Tower damage → Defense** to see activations and hits at each junction. A fresh run clears wards, ranks and road changes. Your deck, heroes, records and kingdom progress carry over.
 
 ### Tower Orders · 2.6
 
@@ -32,7 +33,7 @@ Clear wave 5 on Normal in **Crownfall** to open **Menu → Maps → Conquest**. 
 
 ### Radiance
 
-- **Follow the bridges.** All ten maps have new terrain, from the windmill in Kingswood to the lava channels of Crownfall. Lane routes and build sites stay the same.
+- **Follow the bridges.** All ten maps have new terrain, from the windmill in Kingswood to the lava channels of Crownfall. Arrows follow your current roads.
 - **Read the battle.** All nine tower families have new models. Look for the healer’s green robes, the necromancer’s violet staff and the siege ram’s red roof. The segmented boss bar shows how close you are to the next phase.
 - **Control motion.** Choose **Menu → FX low** for still scenery and fewer effects. The game also respects Reduce Motion on iPhone.
 
@@ -231,6 +232,8 @@ python3 -m http.server 8001
 ```
 
 Open http://localhost:8001/tests/ and expect PASS. The seeded browser test exercises buying, upgrades, pause, speed, wave rewards, card selection, boss timing, Meteor, synergy, defeat, records and restart.
+
+Run `python3 tests/touch.py http://localhost:8001/dist/` with Python Playwright and Chromium to test tower placement, road dragging and immediate follow-up taps.
 
 Chromium portrait checks covered 320×568, 375×667, 390×844, 430×810 and 768×1024. The terrain is cached and particle counts are capped. Frame pacing, audio and touch on physical iOS devices still need playtesting. Late-wave balance remains provisional.
 
