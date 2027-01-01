@@ -1,6 +1,6 @@
 # Hold the Crown · Original prototype (v0.1)
 
-**[Play the current game](https://tbsolli.github.io/hold-the-crown/)** · [Player guide](.github/README.md) · [Current v2.7 source](https://github.com/tbsolli/hold-the-crown/tree/roadcraft-v27) · [All projects](https://tbsolli.github.io/)
+**[Play the current game](https://tbsolli.github.io/hold-the-crown/)** · [Player guide](.github/README.md) · [Current v2.8 source](https://github.com/tbsolli/hold-the-crown/tree/united-v28) · [All projects](https://tbsolli.github.io/)
 
 > This branch contains the original prototype. See the player guide and current source above for the published game's features and development.
 

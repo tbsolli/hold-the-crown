@@ -1,8 +1,8 @@
 <h1 align="center">♛ Hold the Crown</h1>
-<p align="center"><strong>Roadcraft · v2.7</strong></p>
+<p align="center"><strong>United · v2.8</strong></p>
 <h2 align="center"><a href="https://tbsolli.github.io/hold-the-crown/">▶ Play Hold the Crown</a></h2>
 <p align="center">Mobile-first tower defense · Free to play · No account required</p>
-<p align="center"><a href="#your-first-siege">Quick start</a> · <a href="#playing-on-iphone">iPhone guide</a> · <a href="https://github.com/tbsolli/hold-the-crown/tree/roadcraft-v27">Current source</a> · <a href="https://tbsolli.github.io/">All projects</a></p>
+<p align="center"><a href="#your-first-siege">Quick start</a> · <a href="#playing-on-iphone">iPhone guide</a> · <a href="https://github.com/tbsolli/hold-the-crown/tree/united-v28">Current source</a> · <a href="https://tbsolli.github.io/">All projects</a></p>
 
 Three roads lead to your gate. You start with one Archer, one soldier and 160 gold. Where will you hold the line?
 
@@ -12,13 +12,13 @@ Defend **20 maps** with **9 tower families**. Send soldiers to block a charge, f
 | --- | --- | --- |
 | 20 maps and 9 tower families | Heroes, soldiers, fusions and Meteor | Crown Trials, Conquest and kingdom upgrades |
 
-### Roadcraft · 2.7
+### One campaign · 2.8
 
-Between waves, open **Menu → Roadcraft**. Starting this mode resets the current run on your selected map. Keep the Archer and pick four more tower families. Tap a highlighted tower to swap it. Your deck is saved on this device.
+Start a wave on any map. All nine tower families are available from the start. **Deck** holds your five picks and **Reserve** holds the other four. Between waves, open **Menu → Battle deck** and tap a highlighted family to swap it. The starter Archer stays in your deck. Swapping keeps your towers, ranks, roads and gold. Your deck is saved on this device.
 
-- After each wave, choose one of three cards from your deck in place of the usual reward. Each rank adds 18% base damage to that family for the run. Every third rank adds 8 range. Spend 20 gold once per hand to see both missing families and one returning card.
-- After odd waves, pick a road, an upper, middle or lower bend and a direction. The gold line previews the route. Circles show tower range. Longer routes delay ground troops, while flyers head straight to the gate. Follow the mint trail on the battlefield over the original terrain. Keep the roads unchanged to take 20 gold instead.
-- Roadcraft shares campaign progress. Restarting clears ranks and bends. To leave, open **Menu → Roadcraft → Restart in Classic** between waves. Reloading also returns to Classic.
+- After each wave, choose one reward from a perk and two rank cards drawn from your deck. Each rank adds 18% of base damage to the family for this run. Every third rank adds 8 range. Spend 20 gold once per hand for a different perk and two new families.
+- After odd waves, pick a road, a bend and a direction. Gold previews the route. Circles show tower range. Longer roads delay ground troops. Flyers keep their direct route. Mint trails mark the routes after a change. Keep the roads unchanged to gain 20 gold instead.
+- A new run clears ranks and bends. Campaign records, heroes and kingdom progress carry over.
 
 ### Your first siege
 
@@ -77,14 +77,14 @@ Tap an existing tower during combat to upgrade it at the current game speed. Gol
 
 Open the game in Safari. Progress stays in the browser you play in. Clearing site data erases it. Use **Menu → Update game** between runs to get the latest version. Installing an update ends the current run.
 
-[Report a bug or suggest a change](https://github.com/tbsolli/hold-the-crown/issues/new) · [Roadmap](https://github.com/tbsolli/hold-the-crown/blob/roadcraft-v27/ROADMAP.md) · [Credits](https://github.com/tbsolli/hold-the-crown/blob/roadcraft-v27/dist/CREDITS.txt)
+[Report a bug or suggest a change](https://github.com/tbsolli/hold-the-crown/issues/new) · [Roadmap](https://github.com/tbsolli/hold-the-crown/blob/united-v28/ROADMAP.md) · [Credits](https://github.com/tbsolli/hold-the-crown/blob/united-v28/dist/CREDITS.txt)
 
 <details>
 <summary><strong>Source code and local play</strong></summary>
 
-The [2.7 source](https://github.com/tbsolli/hold-the-crown/tree/roadcraft-v27) includes the game, tests and art tools. GitHub Pages serves the [published build](https://github.com/tbsolli/hold-the-crown/tree/gh-pages). The game files on the default branch are an earlier prototype.
+The [2.8 source](https://github.com/tbsolli/hold-the-crown/tree/united-v28) includes the game, tests and art tools. GitHub Pages serves the [published build](https://github.com/tbsolli/hold-the-crown/tree/gh-pages). The game files on the default branch are an earlier prototype.
 
-From a checkout of `roadcraft-v27`, start a local server in the repository root.
+From a checkout of `united-v28`, start a local server in the repository root.
 
 ```sh
 python3 -m http.server 8000
