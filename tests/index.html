@@ -9,7 +9,7 @@
     const result = document.getElementById("result");
 
     const run = () => {
-      for (const name of ["quick","rush","affinity","monsters","expansion","gameplay"]) {
+      for (const name of ["roadcraft","quick","rush","affinity","monsters","expansion","gameplay"]) {
         const script = frame.contentDocument.createElement("script");
         script.async=false;
         script.src = new URL(name+".js", location.href);

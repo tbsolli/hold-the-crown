@@ -1,0 +1,96 @@
+#menu #roadMode,
+#cards #redraw {
+  background: linear-gradient(120deg, #275849, #173b39);
+  border-color: #79c9a9;
+  color: #c9ffe3;
+}
+#loadout,
+#survey {
+  width: min(94vw, 410px);
+  max-height: 92dvh;
+  overflow: auto;
+  padding: 14px;
+  color: #fff0cc;
+}
+#loadout p,
+#survey small,
+#distance {
+  margin: 7px 0;
+  font-size: 14px;
+  line-height: 1.25;
+  color: #cee2db;
+}
+#pack {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+#pack button,
+#survey button,
+#loadout button,
+#cards #redraw {
+  min-height: 44px;
+  padding: 5px 2px;
+  font-size: 14px;
+  margin: 5px 0 0;
+}
+#pack button {
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  line-height: 1.2;
+}
+#pack button img {
+  width: clamp(36px, 7dvh, 58px);
+}
+#pack small {
+  color: #bbd4cc;
+  font-size: 12px;
+}
+#pack [aria-pressed="true"],
+#survey [aria-pressed="true"] {
+  border-color: #ffda80;
+  color: #ffe4a2;
+  background: #28584d;
+  box-shadow: inset 0 0 0 1px #fbd174;
+  opacity: 1;
+  filter: none;
+}
+#pack button:disabled[aria-pressed="false"] {
+  opacity: 0.6;
+}
+#blueprint {
+  display: block;
+  margin: 6px auto;
+  width: auto;
+  height: clamp(142px, 35dvh, 290px);
+  max-width: 100%;
+  border-radius: 10px;
+}
+#survey :is(#lanes, #bends, #turns) {
+  display: flex;
+  gap: 4px;
+}
+#survey button {
+  flex: 1;
+}
+#survey #distance {
+  color: #ffda80;
+}
+@media (min-aspect-ratio: 11/10) {
+  #survey[open],
+  #loadout[open] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    column-gap: 12px;
+    width: min(94vw, 680px);
+  }
+  #pack {
+    grid-area: 1/2/6/3;
+  }
+  #blueprint {
+    height: min(68dvh, 330px);
+  }
+}

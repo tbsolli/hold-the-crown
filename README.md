@@ -5,8 +5,16 @@ Original mobile-first medieval tower-defense game. Build a fortress, survive ene
 ## Private playtest (v0.1)
 [Open the private Sites playtest](https://hold-the-crown-siege.dancingtune32.chatgpt.site) (ChatGPT sign-in may be required).
 
-## Play v2.6
+## Play v2.7
 [Public GitHub Pages playtest](https://tbsolli.github.io/hold-the-crown/)
+
+### Roadcraft · 2.7
+
+Between waves, open **Menu → Roadcraft**. Starting this mode resets the current run on your selected map. Keep the Archer and pick four more tower families. Tap a highlighted tower to swap it. Your deck is saved on this device.
+
+- After each wave, choose one of three cards from your deck in place of the usual reward. Each rank adds 18% base damage to that family for the run. Every third rank adds 8 range. Spend 20 gold once per hand to see both missing families and one returning card.
+- After odd waves, pick a road, an upper, middle or lower bend and a direction. The gold line previews the route. Circles show tower range. Longer routes delay ground troops, while flyers head straight to the gate. Follow the mint trail on the battlefield over the original terrain. Keep the roads unchanged to take 20 gold instead.
+- Roadcraft shares campaign progress. Restarting clears ranks and bends. To leave, open **Menu → Roadcraft → Restart in Classic** between waves. Reloading also returns to Classic.
 
 ### Tower Orders · 2.6
 
