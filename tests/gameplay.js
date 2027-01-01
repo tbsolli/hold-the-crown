@@ -1589,6 +1589,7 @@
     }
     for (const test of [
       testRoadcraft,
+      testWards,
       testQuick,
       testRush,
       testAffinity,

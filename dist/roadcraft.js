@@ -25,10 +25,12 @@ function resetRoadcraft() {
   }
   originalRoads = { map: field, lanes: field.lanes };
   ranks = {};
+  roadWards.length = 0;
   arrangeDeck();
 }
 
 function arrangeDeck() {
+  fillHand();
   const first = shop.querySelector(".choices");
   for (const b of towerButtons)
     (roster.includes(b.dataset.type) ? first : $("orders")).append(b);
@@ -76,6 +78,7 @@ $("roadMode").onclick = () => {
       localStorage.setItem("htc-roster", JSON.stringify(roster));
     } catch {}
     arrangeDeck();
+    handHUD();
     $("loadout").close();
     resumeGame();
     toast("Deck updated · Ranks kept");
@@ -91,10 +94,10 @@ function draftCards(cleared, unlocked) {
   function take(pool) {
     return pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
   }
-  function finish(title) {
+  function finish(title, card) {
     $("cards").close();
     updateHUD();
-    if (cleared % 2) surveyRoad();
+    if (cleared % 2) surveyRoad(Number(card.dataset.ward));
     else toast(unlocked ? "Menu · Banners · " + unlocked.name : title);
   }
   function showHand() {
@@ -122,13 +125,34 @@ function draftCards(cleared, unlocked) {
         (rank % 3 === 0
           ? "+8 range now"
           : "Range up at rank " + (rank + 3 - (rank % 3)));
+      if (rank === 3)
+        info.textContent =
+          "+54% damage · +8 range · " + awakenings[key].join(" · ");
+      else if (rank < 3)
+        info.textContent =
+          "+" + 18 * rank + "% damage · " + awakenings[key][0] + " at rank 3";
       b.append(icon, title, info);
       b.onclick = () => {
         if (!$("cards").open || !b.isConnected) return;
         ranks[key] = rank;
-        finish(title.textContent);
+        if (rank === 3) cue("evolve");
+        finish(title.textContent, b);
       };
       $("options").append(b);
+    }
+    for (const [index, b] of [...$("options").children].entries()) {
+      const kind = (index + Math.floor(cleared / 2)) % 3;
+      const k = wardKinds[kind];
+      b.style.setProperty(
+        "--tone",
+        cleared % 2 ? k.color : types[b.dataset.family]?.color || "#ffdc85",
+      );
+      if (cleared % 2) {
+        b.dataset.ward = kind;
+        const label = document.createElement("em");
+        label.textContent = k.glyph + " " + k.name + " · " + k.power;
+        b.append(label);
+      }
     }
   }
   showHand();
@@ -176,24 +200,73 @@ function traceRoads(ctx, routes, focus = -1) {
   }
   ctx.restore();
 }
-function surveyRoad() {
+function surveyRoad(kind = 0) {
+  const ward = wardKinds[kind];
+  $("surveyTitle").textContent = ward.glyph + " " + ward.name + " ward";
+  $("wardInfo").textContent = ward.hint;
+  $("survey").style.setProperty("--tone", ward.color);
   let lane = 0,
     bend = 3,
-    direction = 1;
+    direction = 1,
+    offset = 84,
+    dragging = null;
+  const icons = slots.map((s) =>
+    s.type ? portrait(s.type, s.level, s.path, s.rune) : null,
+  );
   const canvas = $("blueprint"),
     ctx = canvas.getContext("2d");
+  function point(e) {
+    const r = canvas.getBoundingClientRect();
+    return [
+      ((e.clientX - r.left) * W) / r.width,
+      ((e.clientY - r.top) * 470) / r.height,
+    ];
+  }
+  canvas.onpointerdown = (e) => {
+    if (!e.isPrimary) return;
+    const [x, y] = point(e);
+    // The gold handle can be dragged again after the first preview.
+    const handle = Number(canvas.dataset.handle);
+    if (Math.hypot(x - handle, y - depths[bend]) > 28) {
+      let best = Infinity;
+      field.lanes.forEach((r, i) => {
+        for (const j of [2, 3, 4]) {
+          const d = Math.hypot(x - r[j], y - depths[j]);
+          if (d < best) {
+            best = d;
+            lane = i;
+            bend = j;
+          }
+        }
+      });
+      direction = field.lanes[lane][bend] > 210 ? -1 : 1;
+      offset = 84;
+      preview();
+    }
+    dragging = e.pointerId;
+    canvas.setPointerCapture(dragging);
+  };
+  canvas.onpointermove = (e) => {
+    if (dragging !== e.pointerId) return;
+    const shift = point(e)[0] - field.lanes[lane][bend];
+    direction = shift < 0 ? -1 : 1;
+    offset = clamp(Math.abs(shift), 16, 100);
+    preview();
+  };
+  canvas.onpointerup = canvas.onpointercancel = () => (dragging = null);
   function buttons(id, labels, current, change) {
     const row = $(id);
-    row.replaceChildren();
+    if (row.children.length !== labels.length) row.replaceChildren();
     labels.forEach((text, i) => {
-      const b = document.createElement("button");
-      b.textContent = text;
+      const b = row.children[i] || document.createElement("button");
+      if (!b.isConnected) b.textContent = text;
       b.setAttribute("aria-pressed", i === current);
       b.onclick = () => {
+        offset = 84;
         change(i);
         preview();
       };
-      row.append(b);
+      if (!b.isConnected) row.append(b);
     });
   }
   function preview() {
@@ -220,19 +293,23 @@ function surveyRoad() {
     // Keep both adjacent slopes within the lateral speed limit.
     const low = Math.max(38, next[bend - 1] - 140, next[bend + 1] - 140);
     const high = Math.min(382, next[bend - 1] + 140, next[bend + 1] + 140);
-    const x = clamp(old[bend] + direction * 84, low, high);
+    const x = clamp(old[bend] + direction * offset, low, high);
     const valid = low <= high && (x - old[bend]) * direction >= 16;
     if (valid) next[bend] = x;
     const routes = field.lanes.slice();
     routes[lane] = next;
-    const delta = Math.round(roadLength(next) - roadLength(old));
+    const delta = Math.round(100 * (roadLength(next) / roadLength(old) - 1));
+    const replacing = roadWards.some((w) => w.lane === lane && w.bend === bend);
+    canvas.dataset.handle = next[bend];
+    $("applyBend").textContent =
+      (replacing ? "Replace" : "Forge") + " " + ward.name + " ward";
     $("distance").textContent = valid
       ? "Road " +
         (lane + 1) +
         " · " +
         (delta >= 0 ? "+" : "") +
         delta +
-        " distance"
+        "% travel time"
       : "Blocked · Try another bend";
     $("applyBend").disabled = !valid;
     ctx.setTransform(2, 0, 0, 2, 0, 0);
@@ -255,16 +332,49 @@ function surveyRoad() {
         ctx.stroke();
       }
     }
+    for (const [i, site] of slots.entries()) {
+      if (icons[i]?.naturalWidth)
+        ctx.drawImage(icons[i], site.x - 36, site.y - 56, 72, 72);
+    }
+    for (const r of routes)
+      for (const j of [2, 3, 4]) {
+        ctx.beginPath();
+        ctx.arc(r[j], depths[j], 8, 0, tau);
+        ctx.fillStyle = "#0f1926";
+        ctx.fill();
+        ctx.strokeStyle = "#fbe4b2";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    for (const w of roadWards)
+      if (w.lane !== lane || w.bend !== bend)
+        paintWard(
+          ctx,
+          routes[w.lane][w.bend],
+          depths[w.bend],
+          w.kind,
+          true,
+          true,
+        );
+    ctx.beginPath();
+    ctx.arc(next[bend], depths[bend], wardRadius, 0, tau);
+    ctx.fillStyle = ward.color + "35";
+    ctx.fill();
+    ctx.strokeStyle = ward.color;
+    ctx.stroke();
+    paintWard(ctx, next[bend], depths[bend], kind, valid, true);
     $("applyBend").onclick = () => {
       if (!valid || !$("survey").open) return;
       travelPace.set(
         next,
         roadLength(originalRoads.lanes[lane]) / roadLength(next),
       );
+      inscribe(lane, bend, kind);
       field.lanes = routes;
       paintTerrain();
       $("survey").close();
-      toast("Road " + (lane + 1) + " rebuilt");
+      cue("evolve", x);
+      toast(ward.name + " ward · Road " + (lane + 1));
     };
   }
   $("skipBend").onclick = () => {
@@ -275,5 +385,11 @@ function surveyRoad() {
   };
   preview();
   $("survey").showModal();
+  Promise.all(icons.filter(Boolean).map((icon) => icon.decode()))
+    .then(() => {
+      if ($("survey").open && $("applyBend").onclick === initial) preview();
+    })
+    .catch(() => {});
+  const initial = $("applyBend").onclick;
 }
 $("survey").oncancel = (e) => e.preventDefault();

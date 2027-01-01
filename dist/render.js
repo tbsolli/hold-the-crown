@@ -95,9 +95,12 @@ function render() {
   const warning = plan && (!active || spawned < plan.end);
   if (warning) markAssault(plan);
   paintRune();
+  paintApproach();
+  paintWards();
   healthBar();
   paintTowerReach();
   for (const t of slots) miniature(t, drawSlot);
+  paintBlueprint();
   if (shop.open && buildSite) {
     const { x, y } = buildSite;
     ellipse(x, y, 31, 31 / aspect, "#ffdc7538");
@@ -212,7 +215,12 @@ function render() {
         laneName(plan) +
         (active && spawned >= plan.start ? " · NOW" : " · Mid-wave");
       plaque(text, plan.color, 16, 144);
-    } else plaque(field.name, "#ffe7a1", 18);
+    } else
+      plaque(
+        armedTower ? "Tap a site · " + types[armedTower].name : field.name,
+        "#ffe7a1",
+        armedTower ? 14 : 18,
+      );
     g.restore();
   }
 }

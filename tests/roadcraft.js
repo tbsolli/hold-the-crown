@@ -45,7 +45,9 @@ function testRoadcraft(check) {
   );
   $("applyBend").click();
   check(
-    field.lanes[0][3] !== original[0][3] && roadPace(field.lanes[0], 180) < 1,
+    roadWards[0]?.kind === 1 &&
+      field.lanes[0][3] !== original[0][3] &&
+      roadPace(field.lanes[0], 180) < 1,
     "bend changes ground travel",
   );
   const funds = gold,

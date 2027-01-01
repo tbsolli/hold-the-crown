@@ -203,3 +203,65 @@ function createPad() {
   return pad;
 }
 const buildPad = createPad();
+
+// Stamp only rerouted sections into the terrain cache. The old tracks remain
+// as scenery. Moving markers identify the current attack routes.
+function paveBends() {
+  for (const [i, r] of field.lanes.entries()) {
+    if (!travelPace.has(r)) continue;
+    const base = originalRoads.lanes[i];
+    for (let j = 1; j < depths.length; j++) {
+      if (base[j] === r[j] && base[j - 1] === r[j - 1]) continue;
+      const x = r[j - 1],
+        y = depths[j - 1],
+        dx = r[j] - x,
+        dy = depths[j] - y;
+      const len = Math.hypot(dx, dy);
+      g.save();
+      g.translate(x, y);
+      g.rotate(Math.atan2(dy, dx));
+      for (const [width, col] of [
+        [33, "#171f2580"],
+        [29, "#44342d"],
+        [26, "#b69a73"],
+        [22, "#786451"],
+      ])
+        line(0, 0, len, 0, col, width);
+      for (let k = 0; k < len - 3; k += 10) {
+        for (let m = 0; m < 3; m++) {
+          tile(
+            k + (m % 2) * 4,
+            -10 + m * 7,
+            9,
+            6,
+            1,
+            ["#aa8e6f", "#8f765e", "#a78868", "#967a61"][(k / 10 + m + j) % 4],
+          );
+        }
+      }
+      g.restore();
+    }
+  }
+}
+function paintApproach() {
+  if (ended || shop.open || $("workshop").open) return;
+  for (const r of field.lanes) {
+    if (active && !travelPace.has(r)) continue;
+    const start = reduced ? 0 : (clock * 14) % 94;
+    for (let y = 56 + start; y < 400; y += 94) {
+      const x = laneX(r, y);
+      g.save();
+      g.translate(x, y);
+      g.rotate(-Math.atan2(laneX(r, y + 4) - laneX(r, y - 4), 8));
+      g.globalAlpha = active ? 0.45 : 0.8;
+      for (const [c, w] of [
+        ["#241d1d99", 5],
+        ["#ffebad", 2],
+      ]) {
+        line(-5, -3, 0, 1, c, w);
+        line(0, 1, 5, -3, c, w);
+      }
+      g.restore();
+    }
+  }
+}

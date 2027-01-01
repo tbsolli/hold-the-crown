@@ -185,5 +185,12 @@
 - [x] Build from Deck and Reserve, edit the deck between waves and retain earned ranks
 - [x] Offer road planning after odd waves regardless of the reward selected
 
+## v3.0 — Runeforge
+- [x] Deploy from a five-tower hand with touch dragging, range previews and a tap alternative
+- [x] Link reward cards to Ember, Winter and Sun wards, reshape roads by touch and preview travel time
+- [x] Show ward activations and hits in the Defense report
+- [x] Awaken a unique ability at rank 3 in each of the nine families
+- [ ] Tune late-wave ward stacking after longer playtests and verify gestures on physical iPhones
+
 ## Principles
 Short play sessions, satisfying combat, mobile-first, no pay-to-win design, original assets and an independent visual identity.
