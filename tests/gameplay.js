@@ -130,6 +130,8 @@
       Object.keys(perks).length === 1 && !$("cards").open,
       "card selection",
     );
+    check($("survey").open,"perk also leads to road choice");
+    $("skipBend").click();
     check(+localStorage.getItem("htc-best") >= 1, "record");
     reset();
     for (const level of [4, 5, 10]) {
@@ -718,6 +720,7 @@
       );
       $("return").click();
       $("options").firstChild.click();
+      if ($("survey").open) $("skipBend").click();
       const balance = gold;
       clickSlot(host);
       $("sell").click();

@@ -64,11 +64,12 @@ function stats(type, level, path = 0) {
   return {
     dmg:
       t.dmg *
-      (roadcraft ? 1 + 0.18 * (ranks[type] || 0) : 1) *
       (1 + 0.04 * kingdom.levels.forge) *
       (trained(1, 2) ? 1.05 : 1) *
       multiplier *
-      (type === "frost" ? 1 : 1 + 0.25 * (perks[type] || 0)) *
+      (1 +
+        0.18 * (ranks[type] || 0) +
+        (type === "frost" ? 0 : 0.25 * (perks[type] || 0))) *
       [0, 1, 1.65, 2.25, 3.05, 4.1, 5.15, 6.25, 7.45][level],
     delay:
       t.rate /
@@ -80,7 +81,7 @@ function stats(type, level, path = 0) {
       Math.pow(1.08, level - 1),
     range:
       t.range +
-      (roadcraft ? 8 * Math.floor((ranks[type] || 0) / 3) : 0) +
+      8 * Math.floor((ranks[type] || 0) / 3) +
       (trained(1, 1) ? 6 : 0) +
       (loot.has("lens") ? 14 : 0) +
       level * 6 +

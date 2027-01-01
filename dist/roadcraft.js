@@ -1,7 +1,6 @@
 "use strict";
 
-let roadcraft = false,
-  ranks = {},
+let ranks = {},
   originalRoads;
 const travelPace = new WeakMap();
 let roster = ["arrow", "cannon", "frost", "storm", "druid"];
@@ -20,22 +19,19 @@ try {
 function resetRoadcraft() {
   $("survey").close();
   $("loadout").close();
-  const repaint = roadcraft || originalRoads;
-  if (originalRoads) originalRoads.map.lanes = originalRoads.lanes;
-  originalRoads = roadcraft ? { map: field, lanes: field.lanes } : null;
-  ranks = {};
-  $("roadMode").textContent = roadcraft
-    ? "Roadcraft · Edit deck"
-    : "Roadcraft · New mode";
-  const classic = shop.querySelector(".choices");
-  for (const b of towerButtons) {
-    const key = b.dataset.type;
-    b.hidden = roadcraft && !roster.includes(key);
-    (roadcraft || !orders[key] ? classic : $("orders")).append(b);
+  if (originalRoads && originalRoads.map.lanes !== originalRoads.lanes) {
+    originalRoads.map.lanes = originalRoads.lanes;
+    if (originalRoads.map === field) paintTerrain();
   }
-  $("arsenal").textContent = roadcraft ? "Deck" : "Classic";
-  $("magic").hidden = roadcraft;
-  if (repaint) paintTerrain();
+  originalRoads = { map: field, lanes: field.lanes };
+  ranks = {};
+  arrangeDeck();
+}
+
+function arrangeDeck() {
+  const first = shop.querySelector(".choices");
+  for (const b of towerButtons)
+    (roster.includes(b.dataset.type) ? first : $("orders")).append(b);
 }
 
 $("roadMode").onclick = () => {
@@ -50,9 +46,7 @@ $("roadMode").onclick = () => {
         b.dataset.family === "arrow" || (!chosen && picks.size === 5);
     }
     $("playPack").textContent =
-      picks.size === 5
-        ? "Start Roadcraft · " + field.name
-        : "Choose " + (5 - picks.size) + " more";
+      picks.size === 5 ? "Save deck" : "Choose " + (5 - picks.size) + " more";
     $("playPack").disabled = picks.size !== 5;
   }
   for (const {
@@ -61,7 +55,11 @@ $("roadMode").onclick = () => {
     const b = document.createElement("button");
     b.dataset.family = type;
     const detail = document.createElement("small");
-    detail.textContent = type === "arrow" ? "Starter" : types[type].cost + "g";
+    detail.textContent = ranks[type]
+      ? "Rank " + ranks[type]
+      : type === "arrow"
+        ? "Starter"
+        : types[type].cost + "g";
     b.append(portrait(type, 3), types[type].short || types[type].name, detail);
     b.onclick = () => {
       if (picks.has(type)) picks.delete(type);
@@ -71,42 +69,42 @@ $("roadMode").onclick = () => {
     $("pack").append(b);
   }
   refresh();
-  function begin(enabled) {
-    if (active || !$("loadout").open) return;
-    if (
-      (wave > 1 ||
-        slots.some((s) => s.level > 1) ||
-        slots.filter((s) => s.type).length !== 1) &&
-      !confirm("Start a new run? Current towers and gold will reset.")
-    )
-      return;
-    roadcraft = enabled;
-    if (enabled) {
-      roster = [...picks];
-      try {
-        localStorage.setItem("htc-roster", JSON.stringify(roster));
-      } catch {}
-    }
-    reset();
-    toast(enabled ? "Roadcraft · Win a wave to draft" : "Classic mode");
-  }
-  $("playPack").onclick = () => begin(true);
-  $("classicRun").hidden = !roadcraft;
-  $("classicRun").onclick = () => begin(false);
+  $("playPack").onclick = () => {
+    if (active || !$("loadout").open || picks.size !== 5) return;
+    roster = [...picks];
+    try {
+      localStorage.setItem("htc-roster", JSON.stringify(roster));
+    } catch {}
+    arrangeDeck();
+    $("loadout").close();
+    resumeGame();
+    toast("Deck updated · Ranks kept");
+  };
   $("loadout").showModal();
 };
 $("closePack").onclick = () => $("loadout").close();
 
-function draftCards(cleared) {
-  $("pickTitle").textContent = "Roadcraft · Pick a family to strengthen";
+function draftCards(cleared, unlocked) {
   const draw = roster.slice();
   const hand = [];
+  let previousPerk;
   function take(pool) {
     return pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
   }
-  while (hand.length < 3) hand.push(take(draw));
+  function finish(title) {
+    $("cards").close();
+    updateHUD();
+    if (cleared % 2) surveyRoad();
+    else toast(unlocked ? "Menu · Banners · " + unlocked.name : title);
+  }
   function showHand() {
-    $("options").replaceChildren();
+    hand.length = 0;
+    hand.push(take(draw), take(draw));
+    const perk = take(
+      deck.filter(([key]) => key !== previousPerk && !hand.includes(key)),
+    );
+    previousPerk = perk[0];
+    $("options").replaceChildren(perkCard(perk, finish));
     for (const key of hand) {
       const rank = (ranks[key] || 0) + 1;
       const b = document.createElement("button");
@@ -128,10 +126,7 @@ function draftCards(cleared) {
       b.onclick = () => {
         if (!$("cards").open || !b.isConnected) return;
         ranks[key] = rank;
-        $("cards").close();
-        updateHUD();
-        if (cleared % 2) surveyRoad();
-        else toast(title.textContent);
+        finish(title.textContent);
       };
       $("options").append(b);
     }
@@ -144,8 +139,6 @@ function draftCards(cleared) {
     gold -= 20;
     $("redraw").disabled = true;
     $("redraw").textContent = "Redrawn · " + gold + "g left";
-    const retained = take(hand);
-    hand.splice(0, hand.length, ...draw, retained);
     showHand();
     updateHUD();
   };
