@@ -174,5 +174,11 @@
 - [x] Queue one tower level during combat, keep the chosen path or rune and mark the tower on the map
 - [x] Allow cancellation from any tower and expire unpaid orders before the wave reward
 
+## v2.7 — Roadcraft
+- [x] Optional five-family deck and three-card drafts across all 20 maps
+- [x] Family ranks, range milestones and a paid redraw using run gold
+- [x] Preview and adjust one bend after odd waves with ground travel based on segment length
+- [ ] Playtest route readability and late-wave difficulty on physical phones
+
 ## Principles
 Short play sessions, satisfying combat, mobile-first, no pay-to-win design, original assets and an independent visual identity.

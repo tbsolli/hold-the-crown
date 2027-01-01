@@ -2,6 +2,7 @@
   const result = parent.document.getElementById("result");
   const saveKeys = [
     kingdomKey,
+    "htc-roster",
     "htc-best",
     "htc-banner",
     "htc-hero",
@@ -1584,6 +1585,7 @@
       }
     }
     for (const test of [
+      testRoadcraft,
       testQuick,
       testRush,
       testAffinity,

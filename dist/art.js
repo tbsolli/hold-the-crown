@@ -61,6 +61,7 @@ function loadDusk() {
 function landscape() {
   const map = maps.indexOf(field);
   g.drawImage(dusk["map" + map], 0, 0, W, H);
+  if (roadcraft) traceRoads(g, field.lanes);
   prepareScenery(map);
   rect(0, 0, W, 115, fade(0, 0, 0, 115, "#709abe57", "#688db600"));
   for (const [x, y] of scenery.lights) halo(x, y, 19, "#ff942541");
