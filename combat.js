@@ -111,8 +111,6 @@ $("cards").oncancel = (e) => e.preventDefault();
 function offer(unlocked) {
   showDrop();
   updateCouncil();
-  const pool = deck.slice();
-  $("redraw").hidden = !roadcraft;
   $("options").replaceChildren();
   $("reward").textContent = "Wave " + wave + " cleared";
   const goldReward = document.createElement("span");
@@ -140,62 +138,55 @@ function offer(unlocked) {
   $("airNotice").classList.toggle("air", !!air);
   $("pickTitle").textContent =
     wave === milestone ? "Choose one to play Endless" : "Choose one reward";
-  if (roadcraft) draftCards(wave);
-  else
-    for (let i = 0; i < 3; i++) {
-      const [[key, title, info]] = pool.splice(
-        Math.floor(Math.random() * pool.length),
-        1,
-      );
-      const button = document.createElement("button");
-      const icon = document.createElement("span");
-      icon.className = "perkIcon";
-      icon.setAttribute("aria-hidden", "true");
-      if (Object.hasOwn(types, key)) icon.append(portrait(key, 3));
-      else
-        icon.textContent = {
-          repair: "✚",
-          bounty: "♛",
-          haste: "»",
-          fire: "✦",
-          shatter: "❄",
-        }[key];
-      icon.style.color =
-        types[key]?.color ||
-        { repair: "#88dabc", fire: "#ff9768", shatter: "#95ddff" }[key] ||
-        "#ffda81";
-      const name = document.createElement("b");
-      name.textContent = title;
-      button.append(icon, name);
-      const detail = document.createElement("small");
-      detail.textContent = info;
-      button.append(detail);
-      if (perks[key] && key !== "bounty" && key !== "repair") {
-        const stack = document.createElement("span");
-        stack.className = "stack";
-        stack.textContent = "×" + (perks[key] + 1);
-        stack.setAttribute("aria-label", "New stack count " + (perks[key] + 1));
-        button.append(stack);
-      }
-      button.onclick = () => {
-        if (!$("cards").open) return;
-        perks[key] = (perks[key] || 0) + 1;
-        if (key === "bounty") gold += 90;
-        if (key === "repair") {
-          hp = Math.min(100, hp + 25);
-          gold += 35;
-        }
-        $("cards").close();
-        updateHUD();
-        toast(unlocked ? "Menu · Banners · " + unlocked.name : title);
-      };
-      $("options").append(button);
-    }
+  draftCards(wave, unlocked);
   const next = nextField();
   $("advance").hidden = wave < milestone || !next;
   $("advance").textContent = next ? "Start new run · " + next.name : "";
   $("advance").onclick = () => selectMap(next, 0);
   $("cards").showModal();
+}
+function perkCard([key, title, info], finish) {
+  const button = document.createElement("button");
+  const icon = document.createElement("span");
+  icon.className = "perkIcon";
+  icon.setAttribute("aria-hidden", "true");
+  if (Object.hasOwn(types, key)) icon.append(portrait(key, 3));
+  else
+    icon.textContent = {
+      repair: "✚",
+      bounty: "♛",
+      haste: "»",
+      fire: "✦",
+      shatter: "❄",
+    }[key];
+  icon.style.color =
+    types[key]?.color ||
+    { repair: "#88dabc", fire: "#ff9768", shatter: "#95ddff" }[key] ||
+    "#ffda81";
+  const name = document.createElement("b");
+  name.textContent = title;
+  button.append(icon, name);
+  const detail = document.createElement("small");
+  detail.textContent = info;
+  button.append(detail);
+  if (perks[key] && key !== "bounty" && key !== "repair") {
+    const stack = document.createElement("span");
+    stack.className = "stack";
+    stack.textContent = "×" + (perks[key] + 1);
+    stack.setAttribute("aria-label", "New stack count " + (perks[key] + 1));
+    button.append(stack);
+  }
+  button.onclick = () => {
+    if (!$("cards").open || !button.isConnected) return;
+    perks[key] = (perks[key] || 0) + 1;
+    if (key === "bounty") gold += 90;
+    if (key === "repair") {
+      hp = Math.min(100, hp + 25);
+      gold += 35;
+    }
+    finish(title);
+  };
+  return button;
 }
 function reset() {
   resetRoadcraft();
@@ -298,11 +289,9 @@ function buildTab(magic) {
   $("orders").hidden = !magic;
   $("magic").setAttribute("aria-pressed", magic);
   $("arsenal").setAttribute("aria-pressed", !magic);
-  $("buildTip").textContent = roadcraft
-    ? "Roadcraft · Five families"
-    : magic
-      ? "Gas + fire explodes · Shrine marks foes for +15% DMG"
-      : "Frost + Storm deals +20% · Cannon hits ground only";
+  $("buildTip").textContent = magic
+    ? "Swap families in Menu → Battle deck"
+    : "Your deck · Earn ranks after each wave";
 }
 $("magic").onclick = () => buildTab(true);
 $("arsenal").onclick = () => buildTab(false);
@@ -418,7 +407,6 @@ for (const button of towerButtons) {
   button.onclick = () => {
     const s = buildSite,
       selected = button.dataset.type;
-    if (roadcraft && !roster.includes(selected)) return;
     if (!shop.open || !s || s.type || ended || paused) return;
     const t = types[selected];
     if (gold < t.cost) {
@@ -1193,7 +1181,7 @@ function step(dt) {
     if (e.kind === "healer" || e.kind === "necro") support(e, dt);
     const sprint = e.kind === "sapper" && e.y >= 255 && e.slow <= 0 ? 1.7 : 1;
     const route = field.lanes[e.lane];
-    const pace = roadcraft && !e.air ? roadPace(route, e.y) : 1;
+    const pace = !e.air ? roadPace(route, e.y) : 1;
     e.y += e.v * dt * sprint * (e.slow > 0 ? 0.48 : 1) * pace;
     const progress = clamp((e.y - 48) / 397, 0, 1);
     const center = e.air
