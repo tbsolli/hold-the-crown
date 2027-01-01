@@ -180,5 +180,10 @@
 - [x] Preview and adjust one bend after odd waves with ground travel based on segment length
 - [ ] Playtest route readability and late-wave difficulty on physical phones
 
+## v2.8 — United
+- [x] Combine the campaign and Roadcraft across all maps with one perk and two rank cards per hand
+- [x] Build from Deck and Reserve, edit the deck between waves and retain earned ranks
+- [x] Offer road planning after odd waves regardless of the reward selected
+
 ## Principles
 Short play sessions, satisfying combat, mobile-first, no pay-to-win design, original assets and an independent visual identity.

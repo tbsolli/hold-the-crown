@@ -47,8 +47,7 @@
         : undefined;
   banner = full || mapIndex ? banners[1] : banners[0];
   best = mapIndex || full ? 5 : 0;
-  roadcraft = strategy === "roadcraft";
-  if (roadcraft) roster = ["arrow", "cannon", "storm", "ballista", "frost"];
+  roster = ["arrow", "cannon", "storm", "ballista", "frost"];
   reset();
   reduced = true;
   const result = [];
@@ -152,7 +151,7 @@
     if (active) throw new Error("Wave timeout");
     result.push([hp, low, gold, trialKills, seals]);
     if (ended) break;
-    $("options").firstChild.click();
+    $("options").children[strategy === "roadcraft" ? 1 : 0].click();
     if ($("survey").open) {
       if ($("applyBend").disabled) $("skipBend").click();
       else $("applyBend").click();

@@ -5,16 +5,16 @@ Original mobile-first medieval tower-defense game. Build a fortress, survive ene
 ## Private playtest (v0.1)
 [Open the private Sites playtest](https://hold-the-crown-siege.dancingtune32.chatgpt.site) (ChatGPT sign-in may be required).
 
-## Play v2.7
+## Play v2.8
 [Public GitHub Pages playtest](https://tbsolli.github.io/hold-the-crown/)
 
-### Roadcraft · 2.7
+### One campaign · 2.8
 
-Between waves, open **Menu → Roadcraft**. Starting this mode resets the current run on your selected map. Keep the Archer and pick four more tower families. Tap a highlighted tower to swap it. Your deck is saved on this device.
+Start a wave on any map. All nine tower families are available from the start. **Deck** holds your five picks and **Reserve** holds the other four. Between waves, open **Menu → Battle deck** and tap a highlighted family to swap it. The starter Archer stays in your deck. Swapping keeps your towers, ranks, roads and gold. Your deck is saved on this device.
 
-- After each wave, choose one of three cards from your deck in place of the usual reward. Each rank adds 18% base damage to that family for the run. Every third rank adds 8 range. Spend 20 gold once per hand to see both missing families and one returning card.
-- After odd waves, pick a road, an upper, middle or lower bend and a direction. The gold line previews the route. Circles show tower range. Longer routes delay ground troops, while flyers head straight to the gate. Follow the mint trail on the battlefield over the original terrain. Keep the roads unchanged to take 20 gold instead.
-- Roadcraft shares campaign progress. Restarting clears ranks and bends. To leave, open **Menu → Roadcraft → Restart in Classic** between waves. Reloading also returns to Classic.
+- After each wave, choose one reward from a perk and two rank cards drawn from your deck. Each rank adds 18% of base damage to the family for this run. Every third rank adds 8 range. Spend 20 gold once per hand for a different perk and two new families.
+- After odd waves, pick a road, a bend and a direction. Gold previews the route. Circles show tower range. Longer roads delay ground troops. Flyers keep their direct route. Mint trails mark the routes after a change. Keep the roads unchanged to gain 20 gold instead.
+- A new run clears ranks and bends. Campaign records, heroes and kingdom progress carry over.
 
 ### Tower Orders · 2.6
 
@@ -108,7 +108,7 @@ Open **Menu → War Council** between waves. Existing kingdom saves keep their u
 
 
 ### Mystic towers
-Tap a build site and choose **Mystic**. All four towers support both level 3 paths and an independent level 6 rune choice.
+Find the Mystic towers in **Deck** or **Reserve**. All four towers support both level 3 paths and an independent level 6 rune choice.
 
 | Tower | Price | Ability | Specializations | Runes |
 | --- | ---: | --- | --- | --- |
@@ -157,7 +157,7 @@ Each clear awards 3 stone and 1, 2 or 3 iron on Normal, Hard or Nightmare. Boss 
 The equipped hero earns 1 XP per wave cleared. At 3 and 8 XP, Focus improves Rally or Blizzard by 1 and 2 seconds respectively, or Wildfire to 35% and 40% of current enemy health. For Alden, Nyx and Vesper the two Focus ranks add 4/8 HP, 1/2 targets and 2/4 arrows respectively. Guardian instead repairs 6 or 12 HP when casting. Switch freely in **Menu → Heroes** between waves.
 
 ### Building on a phone
-Tap an empty + to pause the action and open the Classic and Mystic tower choices. Tap a tower to purchase it immediately. Dismiss with × or tap outside to cancel for free. The shop changes sides in landscape. During combat the bottom bar shows progress, remaining enemies, the equipped skill and Meteor recharge. The menu button pauses the game.
+Tap an empty + to pause the action and open the Deck and Reserve tabs. Tap a tower to purchase it immediately. Dismiss with × or tap outside to cancel for free. The shop changes sides in landscape. During combat the bottom bar shows progress, remaining enemies, the equipped skill and Meteor recharge. The menu button pauses the game.
 
 ### Tower workshop
 Tap a built tower to inspect its current and next models, damage per hit, shots per second and range. Combat continues at the selected speed while the workshop is open. Gold, tower damage and the range preview update live. Tap outside to return to battle. The workshop closes automatically on victory or defeat. Upgrades cost 60, 95, 150, 235, 275, 360 and 480 gold. At level 3 choose one of two permanent paths per tower. Level 5 strengthens it. The range preview compares current (blue) and upgraded (gold) reach. Base DPS is direct single-target damage before enemy modifiers, temporary boosts and secondary effects. Tap Sell twice to recover 75% of the actual build and upgrade spend, rounded down. The starting archer is free.
